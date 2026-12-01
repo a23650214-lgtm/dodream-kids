@@ -1,9 +1,12 @@
 # ⭐ EP03 Twinkle Twinkle Little Star — 업로드 패키지
 
+> ⚠️ **아직 업로드 금지.** 합성 보컬 버전은 폐기했다. Suno 노래로 교체한 최종본이 나오면 이 문서를 갱신한다.
+> 최종 편집 때는 클립에 들어 있는 **아기 원본 소리**(클립 2 "Wow!", 클립 3 "Hmm", 클립 4 웃음)를 노래 아래에 살려서 섞는다.
+
 ## 파일
 | 파일 | 설명 |
 |---|---|
-| `ep03_twinkle_twinkle_little_star.mp4` | 최종 영상 · 1080×1920 · 28.9초 · H.264/AAC · -14 LUFS |
+| `ep03_draft_tts_vocal_DO_NOT_UPLOAD.mp4` | ❌ 합성 보컬 시안 (폐기, 업로드 금지) |
 | `thumb_star_top.jpg` | ⭐ 추천 썸네일: 목마를 탄 아기가 꼭대기에 별을 꽂는 장면 |
 | `thumb_wow.jpg` | 썸네일 후보 2: 손끝에서 별이 켜지고 "우와" 하는 장면 |
 | `thumb_glow_tree.jpg` | 썸네일 후보 3: 트리 전체에 불이 켜진 장면 |
@@ -25,7 +28,6 @@ Sing along with DoDream this Christmas! 🎄
 Can you point to the stars too? 👆⭐
 
 🎵 Twinkle Twinkle Little Star (Traditional) · Arranged by DoDream
-🎤 Vocal voice: Piper TTS, LibriTTS-R voice (CC BY 4.0)
 
 #shorts #twinkletwinklelittlestar #christmas #nurseryrhymes #kidssongs #toddler #christmastree #dodream
 ```
