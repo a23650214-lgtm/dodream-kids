@@ -103,11 +103,11 @@ How I wonder what you are!
 ```
 *(3D 픽사풍, 세로 9:16, 저녁의 아늑한 거실, 은은하게 빛나는 벽돌 벽난로, 눈 오는 창문, 푹신한 베이지 러그. 트리 전구는 꺼져 있고, 무광 금색 별 오너먼트 5개가 달려 있으며, 꼭대기는 비어 있다. 참조 이미지와 같은 아기: 헝클어진 연갈색 머리, 큰 눈, 빨강·초록 체크 잠옷. 부드럽고 따뜻한 조명, 잔잔한 카메라)*
 
-**클립 1 — 별 2개 (①)**
+**클립 1 — 별이 하나씩 켜짐 (①)** · 시작 `scene1.webp` → 끝 `scene3.webp`
 ```
-The toddler stands in front of the dark tree, points his index finger at a gold star ornament, the star instantly lights up with a warm golden glow and tiny sparkles, he giggles, then points at a second star which also lights up. Medium shot from behind-side, then his delighted face.
+3D animated Pixar-style, vertical 9:16, cozy living room at evening. The same toddler (curly ginger-brown hair, red and cream striped long-sleeve shirt, denim overalls) stands in front of a dark Christmas tree. He points his index finger at one gold star ornament and it softly lights up with a warm golden glow and a few tiny sparkles. He giggles, then points at the next star, and it lights up too. One by one, the star ornaments glow as he points. The small string lights on the tree stay OFF the whole time. The very top of the tree stays EMPTY and DARK, no star or light appears at the top. Gentle, calm glow, no bright flare. Slow, steady camera.
 ```
-*(어두운 트리 앞에 선 아기가 검지로 금색 별을 가리키면, 별이 바로 따뜻한 금빛으로 켜지고 작은 반짝임이 인다. 아기가 키득 웃고 두 번째 별을 가리키면 그 별도 켜진다. 옆 뒤쪽에서 찍은 미디엄 샷에서 기뻐하는 얼굴로 이어진다.)*
+*(3D 픽사풍, 세로 9:16, 저녁의 아늑한 거실. 같은 아기(주황빛 곱슬머리, 빨강·크림 줄무늬 긴팔 티, 청 멜빵바지)가 어두운 트리 앞에 서 있다. 아기가 검지로 금색 별 오너먼트 하나를 가리키면, 별이 따뜻한 금빛으로 은은하게 켜지고 작은 반짝임이 조금 인다. 아기가 키득 웃고 다음 별을 가리키면 그 별도 켜진다. 아기가 가리키는 대로 별이 하나씩 빛난다. 트리의 꼬마전구는 끝까지 꺼져 있다. 트리 맨 꼭대기는 끝까지 비어 있고 어두우며, 꼭대기에 별이나 빛이 나타나지 않는다. 눈부신 섬광 없이 잔잔하게 빛난다. 카메라는 천천히, 흔들림 없이 움직인다.)*
 
 **클립 2 — 별 2개 더 (②)**
 ```
