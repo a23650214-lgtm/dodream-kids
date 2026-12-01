@@ -73,6 +73,12 @@ def sing(x, hz, dur_s, prev_hz, diph=False):
     vmask = f0n[np0:] > 0
     vmask[: len(cidx)] = True  # keep core voiced
     f0n[np0:] = np.where(vmask, seg, 0)
+    alpha = float(os.environ.get('FORMANT', '1.0'))
+    if alpha != 1.0:  # vocal-tract shortening: move formants up (child-like)
+        K = spn.shape[1]; src = np.arange(K) / alpha
+        lsp = np.log(spn + 1e-12)
+        spn = np.exp(np.stack([np.interp(src, np.arange(K), r) for r in lsp]))
+        apn = np.stack([np.interp(src, np.arange(K), r) for r in apn])
     y = pw.synthesize(f0n, np.ascontiguousarray(spn), np.ascontiguousarray(apn), FS, FP)
     # fade out tail
     fl = min(len(y), int(0.04 * FS)); y[-fl:] *= np.linspace(1, 0, fl)
