@@ -121,11 +121,11 @@ How I wonder what you are!
 ```
 *(3D 픽사풍, 세로 9:16, 저녁의 아늑한 거실. 같은 아기(주황빛 곱슬머리, 빨강·크림 줄무늬 긴팔 티, 청 멜빵바지)가 트리 옆에 서 있다. 금색 별 오너먼트는 이미 모두 은은하게 빛나고 있다. 아기가 천천히 트리 맨 꼭대기를 올려다보는데, 꼭대기는 별 없이 비어 있고 어둡다. 아기가 꼭대기를 가리키고, 까치발을 들어 팔을 힘껏 뻗지만 키가 너무 작아 닿지 않는다. 다시 발을 내리고, 여전히 위를 가리키며 갸우뚱 귀엽게 입을 삐죽인다. 트리의 꼬마전구는 꺼진 채로 둔다. 새로 켜지는 불빛은 없고, 꼭대기에 별이 생기지 않는다. 카메라는 비어 있는 꼭대기 쪽으로 천천히 올려다본다.)*
 
-**클립 4 — 아빠의 목마 (④)**
+**클립 4 — 아빠의 목마 (④)** · 시작 `scene4.webp` → 끝 `scene5.webp`
 ```
-A friendly young dad (short dark brown hair, light stubble, green knit sweater, jeans) kneels beside the toddler and hands him a big shiny gold tree-topper star; the toddler hugs the star happily; the dad gently lifts him up onto his shoulders, the toddler laughs holding the star. Warm, safe, tender moment.
+3D animated Pixar-style, vertical 9:16, cozy living room at evening. A friendly young dad (short dark brown hair, light stubble, green knit sweater, jeans) kneels beside the toddler (curly ginger-brown hair, red and cream striped long-sleeve shirt, denim overalls) and gently hands him a big shiny gold tree-topper star. The toddler takes it with both hands, eyes wide, and hugs it to his chest with a big happy smile. The dad smiles, carefully lifts him up and sets him on his shoulders, holding his legs securely with both hands. The toddler laughs, holding the star high. All the gold star ornaments on the tree keep glowing softly, the small string lights stay OFF, and the very top of the tree stays EMPTY. Warm, safe, tender moment, slow steady camera.
 ```
-*(친근한 젊은 아빠(짧은 짙은 갈색 머리, 옅은 수염, 초록 니트, 청바지)가 아기 옆에 무릎을 꿇고 반짝이는 큰 금색 꼭대기 별을 건넨다. 아기가 별을 품에 안고 기뻐한다. 아빠가 아기를 살며시 들어 어깨 위에 앉히고, 아기는 별을 든 채 웃는다. 따뜻하고 안전하고 다정한 순간.)*
+*(3D 픽사풍, 세로 9:16, 저녁의 아늑한 거실. 친근한 젊은 아빠(짧은 짙은 갈색 머리, 옅은 수염, 초록 니트, 청바지)가 아기(주황빛 곱슬머리, 빨강·크림 줄무늬 긴팔 티, 청 멜빵바지) 옆에 무릎을 꿇고, 반짝이는 큰 금색 꼭대기 별을 살며시 건넨다. 아기가 두 손으로 받아 눈이 동그래지고, 별을 가슴에 꼭 안으며 활짝 웃는다. 아빠가 미소 지으며 아기를 조심스럽게 들어 어깨 위에 앉히고, 두 손으로 아기 다리를 단단히 잡는다. 아기가 웃으며 별을 높이 든다. 트리의 금색 별 오너먼트는 계속 은은하게 빛나고, 꼬마전구는 꺼진 채이며, 트리 맨 꼭대기는 계속 비어 있다. 따뜻하고 안전하고 다정한 순간, 카메라는 천천히 흔들림 없이 움직인다.)*
 
 **클립 5 — 꼭대기 별 + 전체 점등 (⑤)** ⭐ 하이라이트
 ```
