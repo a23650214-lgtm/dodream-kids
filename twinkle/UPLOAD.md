@@ -1,7 +1,7 @@
 # ⭐ EP03 Twinkle Twinkle Little Star — 업로드 패키지
 
 > 🎵 **아기 노래 버전.** 아기 톤 목소리가 원래 가사 6줄을 부른다. 화면 자막은 없다.
-> `tools/sing.py`로 Piper TTS(LibriTTS-R 화자 396, CC BY 4.0)를 음절별로 읽힌다. F장조 멜로디에 맞추고 포먼트를 1.25배 올려 아기 톤으로 만든다(`SPK=396 NS=0.0 FORMANT=1.25`, 키 65). 반주는 `tools/music_bed_F.py`다.
+> `tools/sing2.py`로 Piper TTS(LibriTTS-R 화자 396, CC BY 4.0)가 단어를 이어서 읽게 한다. 그 소리를 음절별로 늘이고 F장조 멜로디에 맞춘 뒤, 포먼트를 1.2배 올려 아기 톤으로 만든다(`FORMANT=1.2`). 반주는 `tools/music_bed_F.py`다.
 
 ## 파일
 | 파일 | 설명 |
