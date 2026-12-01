@@ -5,7 +5,8 @@
 
 ## 한 줄 줄거리
 불 꺼진 트리에 **별 오너먼트**가 달려 있다. 아기가 손가락으로 별을 하나씩 가리킬 때마다 **별에 불이 켜진다.**
-트리 꼭대기만 비어 있다. 마지막에 **아빠가 목마를 태워 주고**, 아기가 꼭대기에 **큰 별을 꽂으면** 트리 전체가 반짝이며 끝난다.
+트리 꼭대기만 비어 있다. **아빠가 목마를 태워 주고**, 아기가 꼭대기에 **큰 별을 꽂으면** 트리 전체가 반짝인다.
+마지막에 아기가 창밖 **밤하늘의 진짜 별**을 가리키면, 그 별이 **반짝 윙크하듯 빛나고 별똥별이 지나가며** 끝난다.
 
 ## 캐릭터와 배경 (시리즈 연결)
 - **아기:** EP02 선물 편의 그 아이다. 갈색 곱슬머리, 빨강·초록 체크무늬 잠옷을 입었다. → `ref_boy_livingroom.jpg`를 참조 이미지로 넣는다.
@@ -41,7 +42,7 @@ How I wonder what you are!
 | 8.8–13.2 | Up above the world so high | ③ 다섯 번째 별 → 불이 켜진다. 고개를 들어 **빈 꼭대기**를 가리킨다. 까치발을 들어도 손이 닿지 않는다 | ⭐⭐⭐⭐⭐ |
 | 13.2–17.6 | Like a diamond in the sky | ④ 아빠가 와서 큰 별을 건네고 **목마를 태운다** | — |
 | 17.6–22.0 | Twinkle, twinkle, little star | ⑤ 아기가 꼭대기에 별을 꽂는다 → **트리 전체에 불이 켜진다** ✨ | 🌟 전체 |
-| 22.0–26.4 | How I wonder what you are | ⑥ 목마를 탄 채 둘이 트리를 바라본다. 아기가 아빠 머리를 꼭 안는다 (끝) | — |
+| 22.0–26.4 | How I wonder what you are | ⑥ 목마를 탄 아기가 창밖 밤하늘의 별을 가리킨다 → **하늘의 별이 반짝 화답하고 별똥별이 지나간다.** 아기가 깜짝 놀라 아빠를 내려다본다 (끝) | 🌠 하늘의 별 |
 
 > 💡 **편집 팁:** "가리키면 → 켜지는" 순간을 **박자(twin-, kle, lit-, star)에 맞춰 컷**하면 아기들이 따라 하기 좋다.
 > 불 켜지는 타이밍이 생성 영상에서 어긋나면, 편집기에서 **반짝임(✨) 효과와 '띵' 효과음**을 박자에 맞춰 덧입힌다.
@@ -89,14 +90,15 @@ On dad's shoulders, the toddler carefully places the big gold star on the very t
 
 **클립 6 — 엔딩 (⑥)**
 ```
-Wide shot from behind: dad with the toddler on his shoulders, both looking at the fully lit, twinkling Christmas tree; the toddler wraps his arms around dad's head in a hug; fireplace glow, snow falling outside the window, slow gentle camera pull-back.
+On dad's shoulders next to the glowing tree, the toddler turns to the window and points his finger at one bright star in the clear night sky outside; that real star twinkles brightly back at him like a wink, then a shooting star streaks across the sky; the toddler gasps with a big open-mouth smile and looks down at dad, eyes sparkling. Camera slowly pushes toward the window.
 ```
-*(뒤에서 찍은 와이드 샷. 아기를 목마 태운 아빠와 아기가 불이 다 켜져 반짝이는 트리를 함께 바라본다. 아기가 두 팔로 아빠 머리를 감싸 안는다. 벽난로 불빛, 창밖에 내리는 눈. 카메라가 천천히 뒤로 빠진다.)*
+*(빛나는 트리 옆, 아빠 어깨 위의 아기가 창문 쪽으로 몸을 돌려 맑은 밤하늘의 밝은 별 하나를 손가락으로 가리킨다. 하늘의 진짜 별이 윙크하듯 환하게 반짝이고, 별똥별이 하늘을 가로지른다. 아기가 입을 크게 벌리고 활짝 웃으며 아빠를 내려다본다. 눈이 반짝인다. 카메라가 창문 쪽으로 천천히 다가간다.)*
 
 ### 생성할 때 주의할 점
 - **꼭대기가 비어 있어야 한다.** EP02의 트리에는 꼭대기 별이 있으니, 클립 1~4 프롬프트에 `tree top is EMPTY, no star on top`(꼭대기가 비어 있고, 위에 별이 없음)을 꼭 넣는다.
 - **켜진 별 개수를 이어지게 한다.** 클립 2·3을 생성할 때는 앞 클립의 마지막 프레임을 시작 이미지로 넣으면 이미 켜진 별이 그대로 유지된다.
 - **목마 장면은 안전하게 보여야 한다.** 아빠가 아기의 다리를 두 손으로 잡고 있어야 한다. 프롬프트에 `dad holding his legs securely`(아빠가 아기 다리를 단단히 잡고 있음)를 추가해도 좋다.
+- 클립 6은 창밖 하늘이 **눈 오는 하늘이 아니라 맑은 밤하늘**이어야 별이 보인다. 프롬프트에 `snow has stopped, clear starry night sky`(눈이 그치고 별이 보이는 맑은 밤하늘)를 넣는다.
 - 손가락이 6개이거나 뭉개진 컷은 버린다(손 클로즈업인 클립 2에서 특히 확인).
 
 ---
@@ -104,6 +106,7 @@ Wide shot from behind: dad with the toddler on his shoulders, both looking at th
 ## 썸네일 후보 (영상 완성 후 추출)
 1. ⭐ 목마를 탄 아기가 꼭대기에 별을 꽂고, 트리 전체에 불이 켜지는 순간 (클립 5)
 2. 손가락 끝에서 별이 반짝 켜지는 클로즈업 (클립 2)
+3. 창밖 별을 가리키는데 별똥별이 지나가는 장면 (클립 6)
 
 ## 업로드 정보 (초안)
 
@@ -119,6 +122,7 @@ Point... and the stars light up! ✨
 One, two, three, four, five...
 But the top is too high! 🎄
 Daddy, up we go! 💛
+And look... the sky star winks back! 🌠
 
 Sing along with DoDream this Christmas! 🎄
 Can you point to the stars too? 👆⭐
