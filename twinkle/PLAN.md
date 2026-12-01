@@ -1,0 +1,143 @@
+# EP03 · Twinkle Twinkle Little Star ⭐ — 제작 기획서
+
+> 상태: **기획 완료 · 영상 생성 전**
+> 목표 길이: 약 **26초** (1080×1920, 세로 쇼츠)
+
+## 한 줄 줄거리
+불 꺼진 트리에 **별 오너먼트**가 달려 있다. 아기가 손가락으로 별을 하나씩 가리킬 때마다 **별에 불이 켜진다.**
+트리 꼭대기만 비어 있다. 마지막에 **아빠가 목마를 태워 주고**, 아기가 꼭대기에 **큰 별을 꽂으면** 트리 전체가 반짝이며 끝난다.
+
+## 캐릭터와 배경 (시리즈 연결)
+- **아기:** EP02 선물 편의 그 아이다. 갈색 곱슬머리, 빨강·초록 체크무늬 잠옷을 입었다. → `ref_boy_livingroom.jpg`를 참조 이미지로 넣는다.
+- **배경:** EP02와 같은 거실이다(벽돌 벽난로, 눈 내리는 창문, 푹신한 러그). 단, 이번 편은 **저녁이라 조금 어둡고**, 트리 전구는 **꺼져 있다.**
+- **아빠:** 이번 편에 처음 나온다. 다음 편에도 쓸 수 있도록 외모를 고정한다.
+  > `friendly young dad, short dark brown hair, light stubble, cozy green knit sweater, jeans` *(친근한 젊은 아빠, 짧은 짙은 갈색 머리, 옅은 수염, 포근한 초록 니트, 청바지)*
+- **별 오너먼트:** 금색 별 5개가 트리에 달려 있다. 처음에는 불이 꺼져 있다(무광 금색).
+- **꼭대기 별:** 아기 손바닥 두 개만 한 큰 금색 별이다.
+
+---
+
+## 노래 · 가사 타이밍
+**Twinkle Twinkle Little Star**의 가사와 멜로디는 **퍼블릭 도메인**이다. 그래도 **남이 녹음한 음원은 저작권이 있으니 쓰지 않는다.**
+→ Suno 유료 요금제로 직접 만든다(EP02와 같은 방식).
+
+**Suno 설정**
+- Style: `gentle lullaby, toddler sing-along, music box, soft piano, glockenspiel, warm female vocal, 104 bpm, Christmas sleigh bells`
+- Lyrics (1절만 사용):
+```
+Twinkle, twinkle, little star,
+How I wonder what you are!
+Up above the world so high,
+Like a diamond in the sky.
+Twinkle, twinkle, little star,
+How I wonder what you are!
+```
+> 104bpm 기준으로 한 줄은 약 4.4초, 6줄은 약 26초다. 결과물의 앞뒤 무음은 잘라낸다.
+
+| 시간 | 가사 | 장면 | 불 켜지는 별 |
+|---|---|---|---|
+| 0.0–4.4 | Twinkle, twinkle, little star | ① 아기가 첫 번째 별을 가리킨다 → 불이 켜진다. 두 번째 별 → 불이 켜진다 | ⭐⭐ (2/5) |
+| 4.4–8.8 | How I wonder what you are | ② 세 번째, 네 번째 별을 가리킨다 → 불이 켜진다. "우와" 하는 표정 | ⭐⭐⭐⭐ (4/5) |
+| 8.8–13.2 | Up above the world so high | ③ 다섯 번째 별 → 불이 켜진다. 고개를 들어 **빈 꼭대기**를 가리킨다. 까치발을 들어도 손이 닿지 않는다 | ⭐⭐⭐⭐⭐ |
+| 13.2–17.6 | Like a diamond in the sky | ④ 아빠가 와서 큰 별을 건네고 **목마를 태운다** | — |
+| 17.6–22.0 | Twinkle, twinkle, little star | ⑤ 아기가 꼭대기에 별을 꽂는다 → **트리 전체에 불이 켜진다** ✨ | 🌟 전체 |
+| 22.0–26.4 | How I wonder what you are | ⑥ 목마를 탄 채 둘이 트리를 바라본다. 아기가 아빠 머리를 꼭 안는다 (끝) | — |
+
+> 💡 **편집 팁:** "가리키면 → 켜지는" 순간을 **박자(twin-, kle, lit-, star)에 맞춰 컷**하면 아기들이 따라 하기 좋다.
+> 불 켜지는 타이밍이 생성 영상에서 어긋나면, 편집기에서 **반짝임(✨) 효과와 '띵' 효과음**을 박자에 맞춰 덧입힌다.
+
+---
+
+## 클립별 영상 생성 프롬프트
+공통으로 참조 이미지 `ref_boy_livingroom.jpg`를 넣는다. 각 클립은 5~6초로 생성한 뒤 잘라 쓴다.
+
+**공통 스타일 (모든 프롬프트 앞에 붙인다)**
+```
+3D animated Pixar-style, vertical 9:16, cozy living room at evening, brick fireplace glowing softly, snowy window, fluffy beige rug, Christmas tree with its string lights OFF, five matte gold star ornaments hanging on the tree, tree top is EMPTY, same toddler boy as reference: messy light-brown hair, big eyes, red-green plaid pajamas, soft warm lighting, gentle camera
+```
+*(3D 픽사풍, 세로 9:16, 저녁의 아늑한 거실, 은은하게 빛나는 벽돌 벽난로, 눈 오는 창문, 푹신한 베이지 러그. 트리 전구는 꺼져 있고, 무광 금색 별 오너먼트 5개가 달려 있으며, 꼭대기는 비어 있다. 참조 이미지와 같은 아기: 헝클어진 연갈색 머리, 큰 눈, 빨강·초록 체크 잠옷. 부드럽고 따뜻한 조명, 잔잔한 카메라)*
+
+**클립 1 — 별 2개 (①)**
+```
+The toddler stands in front of the dark tree, points his index finger at a gold star ornament, the star instantly lights up with a warm golden glow and tiny sparkles, he giggles, then points at a second star which also lights up. Medium shot from behind-side, then his delighted face.
+```
+*(어두운 트리 앞에 선 아기가 검지로 금색 별을 가리키면, 별이 바로 따뜻한 금빛으로 켜지고 작은 반짝임이 인다. 아기가 키득 웃고 두 번째 별을 가리키면 그 별도 켜진다. 옆 뒤쪽에서 찍은 미디엄 샷에서 기뻐하는 얼굴로 이어진다.)*
+
+**클립 2 — 별 2개 더 (②)**
+```
+Close-up of the toddler's tiny finger pointing at a gold star ornament, it lights up with a soft "pop" of sparkles; cut to him pointing at another star lower on the tree, it lights up; he gasps "wow" with round mouth and sparkling eyes, the glow reflecting on his cheeks.
+```
+*(아기의 작은 손가락이 금색 별을 가리키는 클로즈업. 별이 작은 "퐁" 반짝임과 함께 켜진다. 트리 아래쪽의 다른 별을 가리키는 장면으로 넘어가면 그 별도 켜진다. 아기가 입을 동그랗게 벌리고 "우와" 하며 감탄하고, 눈이 반짝이며, 볼에 불빛이 비친다.)*
+
+**클립 3 — 마지막 별 + 빈 꼭대기 (③)**
+```
+The toddler points at the fifth star, it lights up. Then he looks up at the empty top of the tree, points up, stands on tiptoes stretching his arm high but can't reach, cute puzzled pout. Low angle looking up at the tall tree.
+```
+*(아기가 다섯 번째 별을 가리키면 별이 켜진다. 아기가 트리의 빈 꼭대기를 올려다보며 위를 가리키고, 까치발로 팔을 쭉 뻗지만 닿지 않아 귀엽게 입을 삐죽인다. 키 큰 트리를 올려다보는 로우 앵글.)*
+
+**클립 4 — 아빠의 목마 (④)**
+```
+A friendly young dad (short dark brown hair, light stubble, green knit sweater, jeans) kneels beside the toddler and hands him a big shiny gold tree-topper star; the toddler hugs the star happily; the dad gently lifts him up onto his shoulders, the toddler laughs holding the star. Warm, safe, tender moment.
+```
+*(친근한 젊은 아빠(짧은 짙은 갈색 머리, 옅은 수염, 초록 니트, 청바지)가 아기 옆에 무릎을 꿇고 반짝이는 큰 금색 꼭대기 별을 건넨다. 아기가 별을 품에 안고 기뻐한다. 아빠가 아기를 살며시 들어 어깨 위에 앉히고, 아기는 별을 든 채 웃는다. 따뜻하고 안전하고 다정한 순간.)*
+
+**클립 5 — 꼭대기 별 + 전체 점등 (⑤)** ⭐ 하이라이트
+```
+On dad's shoulders, the toddler carefully places the big gold star on the very top of the tree; the moment it touches, the star bursts into bright light and a wave of golden lights spreads down the whole tree, all ornaments glowing, magical sparkles floating. Toddler's face lit with pure joy.
+```
+*(아빠 어깨 위의 아기가 큰 금색 별을 트리 맨 꼭대기에 조심스럽게 꽂는다. 별이 닿는 순간 환하게 빛나고, 금빛 불빛이 물결처럼 트리 전체로 퍼진다. 모든 오너먼트가 빛나고 마법 같은 반짝임이 떠다닌다. 기쁨이 가득한 아기의 얼굴에 불빛이 비친다.)*
+
+**클립 6 — 엔딩 (⑥)**
+```
+Wide shot from behind: dad with the toddler on his shoulders, both looking at the fully lit, twinkling Christmas tree; the toddler wraps his arms around dad's head in a hug; fireplace glow, snow falling outside the window, slow gentle camera pull-back.
+```
+*(뒤에서 찍은 와이드 샷. 아기를 목마 태운 아빠와 아기가 불이 다 켜져 반짝이는 트리를 함께 바라본다. 아기가 두 팔로 아빠 머리를 감싸 안는다. 벽난로 불빛, 창밖에 내리는 눈. 카메라가 천천히 뒤로 빠진다.)*
+
+### 생성할 때 주의할 점
+- **꼭대기가 비어 있어야 한다.** EP02의 트리에는 꼭대기 별이 있으니, 클립 1~4 프롬프트에 `tree top is EMPTY, no star on top`(꼭대기가 비어 있고, 위에 별이 없음)을 꼭 넣는다.
+- **켜진 별 개수를 이어지게 한다.** 클립 2·3을 생성할 때는 앞 클립의 마지막 프레임을 시작 이미지로 넣으면 이미 켜진 별이 그대로 유지된다.
+- **목마 장면은 안전하게 보여야 한다.** 아빠가 아기의 다리를 두 손으로 잡고 있어야 한다. 프롬프트에 `dad holding his legs securely`(아빠가 아기 다리를 단단히 잡고 있음)를 추가해도 좋다.
+- 손가락이 6개이거나 뭉개진 컷은 버린다(손 클로즈업인 클립 2에서 특히 확인).
+
+---
+
+## 썸네일 후보 (영상 완성 후 추출)
+1. ⭐ 목마를 탄 아기가 꼭대기에 별을 꽂고, 트리 전체에 불이 켜지는 순간 (클립 5)
+2. 손가락 끝에서 별이 반짝 켜지는 클로즈업 (클립 2)
+
+## 업로드 정보 (초안)
+
+**제목**
+1. `Twinkle Twinkle Little Star ⭐ Light Up the Christmas Tree! #shorts` ⭐ 추천
+2. `Daddy, Help Me Reach the Star! 🎄⭐ #shorts`
+3. `Point & Twinkle! Magic Christmas Stars ✨ #shorts`
+
+**설명**
+```
+Twinkle, twinkle, little star ⭐
+Point... and the stars light up! ✨
+One, two, three, four, five...
+But the top is too high! 🎄
+Daddy, up we go! 💛
+
+Sing along with DoDream this Christmas! 🎄
+Can you point to the stars too? 👆⭐
+
+🎵 Twinkle Twinkle Little Star (Traditional) · Arranged by DoDream
+
+#shorts #twinkletwinklelittlestar #christmas #nurseryrhymes #kidssongs #toddler #christmastree #dodream
+```
+
+**태그**
+```
+twinkle twinkle little star, nursery rhymes, christmas tree, christmas for kids, kids songs, toddler songs, sing along, lullaby, daddy and baby, 3d animation, dodream
+```
+
+**업로드 설정**
+- [ ] 시청자층: **"예, 아동용입니다"**
+- [ ] 변경되거나 합성된 콘텐츠: **아니요** (3D 애니메이션)
+- [ ] 언어: 영어
+- [ ] 재생목록: **"Christmas with DoDream 🎄"** (EP02와 같은 재생목록)
+- [ ] 확인(Checks) 단계에서 **저작권 문제 없음** 확인
+  - 동요 자체는 퍼블릭 도메인이지만, 음원은 반드시 직접 만든 Suno 음원을 쓴다.
+- [ ] 예약 업로드: EP02 다음 순서로, **한국 시간 오전 7~9시**
