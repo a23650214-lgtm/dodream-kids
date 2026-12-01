@@ -127,11 +127,11 @@ How I wonder what you are!
 ```
 *(3D 픽사풍, 세로 9:16, 저녁의 아늑한 거실. 친근한 젊은 아빠(짧은 짙은 갈색 머리, 옅은 수염, 초록 니트, 청바지)가 아기(주황빛 곱슬머리, 빨강·크림 줄무늬 긴팔 티, 청 멜빵바지) 옆에 무릎을 꿇고, 반짝이는 큰 금색 꼭대기 별을 살며시 건넨다. 아기가 두 손으로 받아 눈이 동그래지고, 별을 가슴에 꼭 안으며 활짝 웃는다. 아빠가 미소 지으며 아기를 조심스럽게 들어 어깨 위에 앉히고, 두 손으로 아기 다리를 단단히 잡는다. 아기가 웃으며 별을 높이 든다. 트리의 금색 별 오너먼트는 계속 은은하게 빛나고, 꼬마전구는 꺼진 채이며, 트리 맨 꼭대기는 계속 비어 있다. 따뜻하고 안전하고 다정한 순간, 카메라는 천천히 흔들림 없이 움직인다.)*
 
-**클립 5 — 꼭대기 별 + 전체 점등 (⑤)** ⭐ 하이라이트
+**클립 5 — 꼭대기 별 + 전체 점등 (⑤)** ⭐ 하이라이트 · 시작 `scene5.webp`
 ```
-On dad's shoulders, the toddler carefully places the big gold star on the very top of the tree; the moment it touches, the star bursts into bright light and a wave of golden lights spreads down the whole tree, all ornaments glowing, magical sparkles floating. Toddler's face lit with pure joy.
+3D animated Pixar-style, vertical 9:16, cozy living room at evening. The toddler (curly ginger-brown hair, red and cream striped long-sleeve shirt, denim overalls) sits on his dad's shoulders; the dad (short dark brown hair, light stubble, green knit sweater) holds his legs securely with both hands. The toddler reaches up and carefully places the big gold star on the very top of the Christmas tree. The moment it touches, the top star bursts into bright warm light, and a wave of golden light flows down the whole tree: all the small string lights turn on from top to bottom, every ornament glows, and magical golden sparkles float in the air. The toddler gasps with pure joy, the dad looks up smiling. The room fills with warm golden light. Slow camera pull-back to show the whole glowing tree.
 ```
-*(아빠 어깨 위의 아기가 큰 금색 별을 트리 맨 꼭대기에 조심스럽게 꽂는다. 별이 닿는 순간 환하게 빛나고, 금빛 불빛이 물결처럼 트리 전체로 퍼진다. 모든 오너먼트가 빛나고 마법 같은 반짝임이 떠다닌다. 기쁨이 가득한 아기의 얼굴에 불빛이 비친다.)*
+*(3D 픽사풍, 세로 9:16, 저녁의 아늑한 거실. 아기(주황빛 곱슬머리, 빨강·크림 줄무늬 긴팔 티, 청 멜빵바지)가 아빠 어깨 위에 앉아 있고, 아빠(짧은 짙은 갈색 머리, 옅은 수염, 초록 니트)가 두 손으로 아기 다리를 단단히 잡고 있다. 아기가 손을 뻗어 큰 금색 별을 트리 맨 꼭대기에 조심스럽게 꽂는다. 별이 닿는 순간 꼭대기 별이 따뜻하고 환하게 빛나고, 금빛 물결이 트리 전체로 흘러내린다. 꼬마전구가 위에서부터 아래로 차례차례 켜지고, 모든 오너먼트가 빛나며, 마법 같은 금빛 반짝임이 공중에 떠다닌다. 아기는 기쁨에 차서 숨을 들이켜고, 아빠는 올려다보며 웃는다. 방 안이 따뜻한 금빛으로 가득 찬다. 카메라가 천천히 뒤로 빠지며 빛나는 트리 전체를 보여 준다.)*
 
 **클립 6 — 엔딩 (⑥)**
 ```
