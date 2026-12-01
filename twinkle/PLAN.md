@@ -109,11 +109,11 @@ How I wonder what you are!
 ```
 *(3D 픽사풍, 세로 9:16, 저녁의 아늑한 거실. 같은 아기(주황빛 곱슬머리, 빨강·크림 줄무늬 긴팔 티, 청 멜빵바지)가 어두운 트리 앞에 서 있다. 아기가 검지로 금색 별 오너먼트 하나를 가리키면, 별이 따뜻한 금빛으로 은은하게 켜지고 작은 반짝임이 조금 인다. 아기가 키득 웃고 다음 별을 가리키면 그 별도 켜진다. 아기가 가리키는 대로 별이 하나씩 빛난다. 트리의 꼬마전구는 끝까지 꺼져 있다. 트리 맨 꼭대기는 끝까지 비어 있고 어두우며, 꼭대기에 별이나 빛이 나타나지 않는다. 눈부신 섬광 없이 잔잔하게 빛난다. 카메라는 천천히, 흔들림 없이 움직인다.)*
 
-**클립 2 — 별 2개 더 (②)**
+**클립 2 — 손가락 클로즈업 (②)** · 시작 `scene2.webp`
 ```
-Close-up of the toddler's tiny finger pointing at a gold star ornament, it lights up with a soft "pop" of sparkles; cut to him pointing at another star lower on the tree, it lights up; he gasps "wow" with round mouth and sparkling eyes, the glow reflecting on his cheeks.
+3D animated Pixar-style, vertical 9:16, close-up. The same toddler (curly ginger-brown hair, red and cream striped long-sleeve shirt) slowly reaches his tiny index finger toward a matte gold star ornament hanging on the Christmas tree. The moment his fingertip almost touches it, the star softly lights up with a warm golden glow and a small puff of sparkles. The warm light reflects on his face, his eyes go wide and sparkly, and he opens his mouth in a round "wow". The small string lights on the tree stay OFF. Gentle, calm glow, no bright flare. Fireplace softly blurred in the background, slow steady camera.
 ```
-*(아기의 작은 손가락이 금색 별을 가리키는 클로즈업. 별이 작은 "퐁" 반짝임과 함께 켜진다. 트리 아래쪽의 다른 별을 가리키는 장면으로 넘어가면 그 별도 켜진다. 아기가 입을 동그랗게 벌리고 "우와" 하며 감탄하고, 눈이 반짝이며, 볼에 불빛이 비친다.)*
+*(3D 픽사풍, 세로 9:16, 클로즈업. 같은 아기(주황빛 곱슬머리, 빨강·크림 줄무늬 긴팔 티)가 트리에 매달린 무광 금색 별에 작은 검지를 천천히 뻗는다. 손끝이 거의 닿는 순간 별이 따뜻한 금빛으로 은은하게 켜지고 작은 반짝임이 퐁 하고 퍼진다. 따뜻한 빛이 얼굴에 비치고, 아기의 눈이 동그래지며 반짝이고, 입을 동그랗게 벌려 "우와" 한다. 트리의 꼬마전구는 꺼진 채로 둔다. 눈부신 섬광 없이 잔잔하게 빛난다. 배경의 벽난로는 부드럽게 흐리고, 카메라는 천천히 흔들림 없이 움직인다.)*
 
 **클립 3 — 빈 꼭대기 (③)** · 시작 이미지 `scene3.webp`
 ```
