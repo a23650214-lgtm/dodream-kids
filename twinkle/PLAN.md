@@ -73,7 +73,7 @@ How I wonder what you are!
 |---|---|---|
 | 1 | `scene1.webp` | ✅ 사용 · EP02의 자동차·공룡 장난감이 바닥에 있음 (시리즈 연결) |
 | 2 | `scene2.webp` | ✅ 사용 |
-| 3 | `scene3.webp` | ⚠️ 트리 전구가 켜져 있음 → 전구 끈 버전으로 다시 만들기 |
+| 3 | `scene3.webp` | ✅ 사용 · 장면 1과 같은 구도에서 별이 모두 켜진 버전 (예전 이미지는 `unused/`로 옮김) |
 | 4 | `scene4.webp` | ✅ 사용 · 아빠 참조 이미지로 저장 |
 | 5 | `scene5.webp` | ✅ 사용 |
 | 6 | `scene6.webp` | ⚠️ 트리가 절정 이후처럼 환하지 않음 → 다시 만들거나, 클립 5 마지막 장면으로 시작 |
@@ -105,9 +105,9 @@ Close-up of the toddler's tiny finger pointing at a gold star ornament, it light
 ```
 *(아기의 작은 손가락이 금색 별을 가리키는 클로즈업. 별이 작은 "퐁" 반짝임과 함께 켜진다. 트리 아래쪽의 다른 별을 가리키는 장면으로 넘어가면 그 별도 켜진다. 아기가 입을 동그랗게 벌리고 "우와" 하며 감탄하고, 눈이 반짝이며, 볼에 불빛이 비친다.)*
 
-**클립 3 — 마지막 별 + 빈 꼭대기 (③)**
+**클립 3 — 빈 꼭대기 (③)** · 시작 이미지 `scene3.webp`
 ```
-The toddler points at the fifth star, it lights up. Then he looks up at the empty top of the tree, points up, stands on tiptoes stretching his arm high but can't reach, cute puzzled pout. Low angle looking up at the tall tree.
+All the star ornaments are already glowing. The toddler looks up at the empty top of the tree, points up, stands on tiptoes stretching his arm high but can't reach, cute puzzled pout. Low angle looking up at the tall tree.
 ```
 *(아기가 다섯 번째 별을 가리키면 별이 켜진다. 아기가 트리의 빈 꼭대기를 올려다보며 위를 가리키고, 까치발로 팔을 쭉 뻗지만 닿지 않아 귀엽게 입을 삐죽인다. 키 큰 트리를 올려다보는 로우 앵글.)*
 
