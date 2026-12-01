@@ -115,11 +115,11 @@ How I wonder what you are!
 ```
 *(3D 픽사풍, 세로 9:16, 클로즈업. 같은 아기(주황빛 곱슬머리, 빨강·크림 줄무늬 긴팔 티)가 트리에 매달린 무광 금색 별에 작은 검지를 천천히 뻗는다. 손끝이 거의 닿는 순간 별이 따뜻한 금빛으로 은은하게 켜지고 작은 반짝임이 퐁 하고 퍼진다. 따뜻한 빛이 얼굴에 비치고, 아기의 눈이 동그래지며 반짝이고, 입을 동그랗게 벌려 "우와" 한다. 트리의 꼬마전구는 꺼진 채로 둔다. 눈부신 섬광 없이 잔잔하게 빛난다. 배경의 벽난로는 부드럽게 흐리고, 카메라는 천천히 흔들림 없이 움직인다.)*
 
-**클립 3 — 빈 꼭대기 (③)** · 시작 이미지 `scene3.webp`
+**클립 3 — 빈 꼭대기, 손이 안 닿음 (③)** · 시작 `scene3.webp` → 끝 `scene3_end.webp`
 ```
-All the star ornaments are already glowing. The toddler looks up at the empty top of the tree, points up, stands on tiptoes stretching his arm high but can't reach, cute puzzled pout. Low angle looking up at the tall tree.
+3D animated Pixar-style, vertical 9:16, cozy living room at evening. The same toddler (curly ginger-brown hair, red and cream striped long-sleeve shirt, denim overalls) stands beside the Christmas tree. All the gold star ornaments are already glowing softly. He slowly looks up at the very top of the tree, which is EMPTY and DARK with no star. He points up at it, then rises on his tiptoes and stretches his arm as high as he can, but he is far too small to reach. He lowers back down and makes a cute puzzled pout, still pointing up. The small string lights on the tree stay OFF. No new lights, no star appears at the top. Slow camera tilt up toward the empty treetop.
 ```
-*(아기가 다섯 번째 별을 가리키면 별이 켜진다. 아기가 트리의 빈 꼭대기를 올려다보며 위를 가리키고, 까치발로 팔을 쭉 뻗지만 닿지 않아 귀엽게 입을 삐죽인다. 키 큰 트리를 올려다보는 로우 앵글.)*
+*(3D 픽사풍, 세로 9:16, 저녁의 아늑한 거실. 같은 아기(주황빛 곱슬머리, 빨강·크림 줄무늬 긴팔 티, 청 멜빵바지)가 트리 옆에 서 있다. 금색 별 오너먼트는 이미 모두 은은하게 빛나고 있다. 아기가 천천히 트리 맨 꼭대기를 올려다보는데, 꼭대기는 별 없이 비어 있고 어둡다. 아기가 꼭대기를 가리키고, 까치발을 들어 팔을 힘껏 뻗지만 키가 너무 작아 닿지 않는다. 다시 발을 내리고, 여전히 위를 가리키며 갸우뚱 귀엽게 입을 삐죽인다. 트리의 꼬마전구는 꺼진 채로 둔다. 새로 켜지는 불빛은 없고, 꼭대기에 별이 생기지 않는다. 카메라는 비어 있는 꼭대기 쪽으로 천천히 올려다본다.)*
 
 **클립 4 — 아빠의 목마 (④)**
 ```
