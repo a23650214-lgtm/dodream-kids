@@ -1,6 +1,6 @@
 # EP03 · Twinkle Twinkle Little Star ⭐ — 제작 기획서
 
-> 상태: **기획 확정 · 영상 생성 전**
+> 상태: **완성 · 업로드 대기** (`ep03_twinkle_twinkle_little_star.mp4`, `UPLOAD.md` 참고)
 > 목표 길이: 약 **26초** (1080×1920, 세로 쇼츠)
 
 ## 한 줄 줄거리
