@@ -49,6 +49,25 @@ How I wonder what you are!
 
 ---
 
+## 시작 이미지 프롬프트 (이미지 먼저 만들 때)
+각 클립의 **첫 장면**을 이미지로 먼저 만들고, 그 이미지를 영상 생성기의 시작 프레임으로 넣는다.
+켜진 별 개수를 이미지마다 정해 두면 클립을 이어 붙였을 때 개수가 맞는다.
+참조 이미지 `ref_boy_livingroom.jpg`를 넣고, 아래 **공통 스타일**을 각 프롬프트 앞에 붙인다.
+
+| # | 켜진 별 | 프롬프트 |
+|---|---|---|
+| 1 | 0/5 | `The toddler stands in front of the dark Christmas tree, raising his index finger toward a gold star ornament, curious face, all five star ornaments unlit, tree top empty.` |
+| 2 | 2/5 | `Close-up of the toddler's tiny index finger almost touching a matte gold star ornament on the tree, two other star ornaments already glowing warm gold nearby, soft glow on his cheek.` |
+| 3 | 4/5 | `The toddler looking up at the tall tree, four star ornaments glowing, one star still unlit, the very top of the tree empty, low angle shot.` |
+| 4 | 5/5 | `A friendly young dad (short dark brown hair, light stubble, green knit sweater, jeans) kneels beside the toddler, holding out a big shiny gold tree-topper star; all five star ornaments glowing, tree string lights still off, tree top empty.` |
+| 5 | 5/5 | `The toddler sits on dad's shoulders, dad holding his legs securely, the toddler holds the big gold star up with both hands just below the empty top of the tree, excited face.` |
+| 6 | 🌟 전체 | `The toddler on dad's shoulders beside the fully lit, twinkling Christmas tree with the gold star on top; he turns toward the window, pointing at one bright star in the clear starry night sky; snow has stopped.` |
+
+> 이미지 1, 2, 3은 손가락 모양과 개수를 꼭 확인한다.
+> 이미지 4에서 정한 아빠 얼굴이 마음에 들면 **그 이미지를 아빠 참조 이미지로 저장**해 두고, 이미지 5·6과 다음 편에도 넣는다.
+
+---
+
 ## 클립별 영상 생성 프롬프트
 공통으로 참조 이미지 `ref_boy_livingroom.jpg`를 넣는다. 각 클립은 5~6초로 생성한 뒤 잘라 쓴다.
 
