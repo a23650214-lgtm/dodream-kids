@@ -1,12 +1,12 @@
 # ⭐ EP03 Twinkle Twinkle Little Star — 업로드 패키지
 
-> 🎵 **연주 버전으로 확정.** 원래 가사는 자막으로 띄우고, 오르골 멜로디를 깐다.
-> 클립 속 **아기 원본 소리**(클립 2 "Wow!", 클립 3 "Hmm", 클립 4 웃음)는 살렸다.
+> 🎵 **아기 노래 버전.** 주인공 아기가 Twinkle 멜로디를 가사 없이 "와~ 와~ / 음~ 음~"으로 부른다. 자막은 없다.
+> 목소리는 클립 속 아기 원본 소리("Wow", 웃음, "Hmm")에서 뽑아 멜로디에 맞췄다(`tools/babysing.py`). 반주는 F장조 오르골이다(`tools/music_bed_F.py`).
 
 ## 파일
 | 파일 | 설명 |
 |---|---|
-| `ep03_twinkle_twinkle_little_star.mp4` | ⭐ 최종 영상 · 1080×1920 · 28.9초 · 오르골 연주 + 아기 원본 소리 + 가사 자막 · -14 LUFS |
+| `ep03_twinkle_twinkle_little_star.mp4` | ⭐ 최종 영상 · 1080×1920 · 28.9초 · 아기 노래(가사 없음) + 오르골 반주 · -14 LUFS |
 | `thumb_star_top.jpg` | ⭐ 추천 썸네일: 목마를 탄 아기가 꼭대기에 별을 꽂는 장면 |
 | `thumb_wow.jpg` | 썸네일 후보 2: 손끝에서 별이 켜지고 "우와" 하는 장면 |
 | `thumb_glow_tree.jpg` | 썸네일 후보 3: 트리 전체에 불이 켜진 장면 |
@@ -24,7 +24,7 @@ But the top is too high! 🎄
 Daddy, up we go! 💛
 And look... the sky star winks back! 🌠
 
-Sing along with the words on screen! 🎄
+Sing along with DoDream this Christmas! 🎄
 Can you point to the stars too? 👆⭐
 
 🎵 Twinkle Twinkle Little Star (Traditional) · Arranged by DoDream
@@ -50,6 +50,6 @@ twinkle twinkle little star, nursery rhymes, christmas tree, christmas for kids,
 
 ## 음원 출처 메모
 - **반주:** `tools/music_bed.py`로 만든 오르골, 피아노, 방울 소리다. 남의 녹음은 쓰지 않았다.
-- **노래 목소리:** 없음(연주 버전). 아기 소리는 영상 클립에 원래 들어 있던 소리다.
+- **노래 목소리:** 영상 클립에 원래 들어 있던 주인공 아기 소리를 멜로디에 맞춰 다시 합성했다. 외부 음성 모델은 쓰지 않았다.
 - **효과음:** `tools/mix.py`로 별이 켜지는 "띵" 소리, 꼭대기 별이 켜지는 반짝임, 별똥별 소리를 클립 장면에 맞춰 넣었다.
 - 나중에 Suno 곡으로 바꾸려면 오디오만 교체하면 된다. 영상 컷은 104bpm, 가사 한 줄 4.6초에 맞춰져 있다.

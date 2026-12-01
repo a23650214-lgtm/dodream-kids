@@ -4,6 +4,6 @@
 |---|---|
 | snowman/ | EP01 Let's Build a Snowman ☃️ (13.7초) |
 | gift/ | EP02 What's Inside? 🎁 (16.8초) |
-| twinkle/ | EP03 Twinkle Twinkle Little Star ⭐ (28.9초 · 연주 버전) |
+| twinkle/ | EP03 Twinkle Twinkle Little Star ⭐ (28.9초 · 아기 노래 버전) |
 
 각 폴더에 영상, 썸네일, 업로드 안내(UPLOAD.md)가 들어 있어요.
