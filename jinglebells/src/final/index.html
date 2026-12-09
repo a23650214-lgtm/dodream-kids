@@ -37,10 +37,15 @@ function buildShots() {
   OUTRO_T = L[L.length - 1].t1;
   SHOTS.push(['19', OUTRO_T, TOTAL - OUTRO_T + .05, 0]);
 }
-let curSrc = '', curImg = null;
+const CACHE = new Map();
 function loadFrame(src) {
-  if (src === curSrc) return Promise.resolve(curImg);
-  return new Promise((res, rej) => { const im = new Image(); im.onload = () => { curSrc = src; curImg = im; res(im); }; im.onerror = rej; im.src = src; });
+  if (CACHE.has(src)) return Promise.resolve(CACHE.get(src));
+  return new Promise((res, rej) => { const im = new Image(); im.onload = () => { CACHE.set(src, im); if (CACHE.size > 6) CACHE.delete(CACHE.keys().next().value); res(im); }; im.onerror = rej; im.src = src; });
+}
+function frameOf(sh, t) {
+  const nf = NF[sh[0]], rate = Math.min(1, (nf - sh[3]) / 30 / sh[2]);
+  const fi = Math.min(nf - 1, Math.max(0, Math.floor(sh[3] + (t - sh[1]) * 30 * rate)));
+  return `frames/${sh[0]}/${String(fi + 1).padStart(4, '0')}.jpg`;
 }
 // ---- drawing ----
 function drawImage(img, cam) { const s = Math.max(W / img.width, H / img.height) * cam.z;
@@ -135,19 +140,18 @@ function outro(t, t0) {
   if (d > 1.4) textFx('Sing again with DoDream!', W / 2, 480, 64, '#ffffff', 0, easeOutBack((d - 1.4) / .5));
 }
 
+const XF = .35; // crossfade length (s)
 window.render = async function (t) {
   const i = SHOTS.findIndex(s => t >= s[1] && t < s[1] + s[2]);
-  const sh = SHOTS[i < 0 ? SHOTS.length - 1 : i];
-  const since = t - sh[1], nf = NF[sh[0]];
-  const rate = Math.min(1, (nf - sh[3]) / 30 / sh[2]);   // slow down a little if the clip is shorter than the shot
-  const fi = Math.min(nf - 1, Math.max(0, Math.floor(sh[3] + since * 30 * rate)));
-  const img = await loadFrame(`frames/${sh[0]}/${String(fi + 1).padStart(4, '0')}.jpg`);
-  const p = clamp(since / sh[2]);
-  let cam = { z: 1 + .04 * ease(p), x: .5, y: .5 };
-  if (inChorus(t)) { const bp = (((t - PHASE) % BEAT) + BEAT) % BEAT / BEAT; cam.z *= 1 + .018 * Math.exp(-bp * 6); }
-  cam.z *= 1 + .04 * (1 - ease(since / .3));
-  drawImage(img, cam);
-  if (since < .1 && sh[1] > 0) { ctx.fillStyle = `rgba(255,255,255,${.35 * (1 - since / .1)})`; ctx.fillRect(0, 0, W, H); }
+  const idx = i < 0 ? SHOTS.length - 1 : i, sh = SHOTS[idx], since = t - sh[1];
+  const cam = sh => ({ z: 1 + .04 * ease(clamp((t - sh[1]) / sh[2])), x: .5, y: .5 });
+  if (idx > 0 && since < XF) {
+    const pv = SHOTS[idx - 1];
+    drawImage(await loadFrame(frameOf(pv, t)), cam(pv));
+    ctx.globalAlpha = ease(since / XF);
+    drawImage(await loadFrame(frameOf(sh, t)), cam(sh));
+    ctx.globalAlpha = 1;
+  } else drawImage(await loadFrame(frameOf(sh, t)), cam(sh));
   titleCard(t);
   actionPops(t);
   if (t >= OUTRO_T) outro(t, OUTRO_T);
