@@ -22,7 +22,7 @@ const server = http.createServer((req, res) => {
   page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await page.goto(`http://127.0.0.1:${port}/index.html`);
   await page.evaluate(() => window.ready);
-  const grab = t => page.evaluate(t => { window.render(t); return document.getElementById('c').toDataURL('image/jpeg', 0.93).split(',')[1]; }, t);
+  const grab = t => page.evaluate(async t => { await window.render(t); return document.getElementById('c').toDataURL('image/jpeg', 0.93).split(',')[1]; }, t);
 
   const mode = process.argv[2];
   if (mode === 'stills') {
