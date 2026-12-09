@@ -73,8 +73,8 @@ upbeat kids party song, bouncy 140 bpm, bright synth brass, ukulele, glockenspie
 |---|---|---|
 | 0~2초 | Happy birthday! | 파티 모자를 쓴 아기가 화면 앞으로 툭 튀어나온다. |
 | 2~7초 | Happy birthday, baby! | 색종이가 흩날리고, 아기가 빙글빙글 돈다. |
-| 7~10초 | Mommy says it… | 엄마가 옆에서 등장해 "랄랄라"에 맞춰 몸을 흔든다. |
-| 10~13초 | Daddy says it… | 아빠가 반대쪽에서 등장한다. 풍선을 든다. |
+| 7~10초 | Mommy sings… | 엄마가 옆에서 등장해 "랄랄라"에 맞춰 몸을 흔든다. |
+| 10~13초 | Daddy sings… | 아빠가 반대쪽에서 등장한다. 풍선을 든다. |
 | 13~15초 | What's inside? Ta-da! | 선물 상자가 열린다 (EP02 강아지가 깜짝 등장). |
 | 15~21초 | Grandma / Grandpa… | 할머니·할아버지가 케이크를 함께 들고 들어온다. |
 | 21~24초 | Cake and candles… whoo! | 아기가 볼을 빵빵하게 부풀려 촛불을 끈다. |
