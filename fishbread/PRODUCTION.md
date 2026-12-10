@@ -1,11 +1,9 @@
 # EP03 · Yummy Fish Bread! 🐟 — 제작 패키지 (붕어빵 먹방)
 
 > EP01 눈사람 편의 **같은 아이**(검은 비니 + 하늘색 패딩)를 다시 써서 "Winter Fun ❄️" 시리즈로 이어 간다.
-> 마지막 장면에 EP01 눈사람이 다시 나와서, 시리즈를 계속 본 시청자에게 재미를 준다.
 
 ## 한 줄 콘셉트
-눈 오는 밤, 포장마차에서 갓 구운 붕어빵을 받은 아이가 **"후~ 후~" 불고, 꼬리부터 바삭! 앙~** 먹는다.
-그리고 한 입을 눈사람 친구에게 나눠 준다. 🐟❄️☃️
+눈 오는 밤, 포장마차에서 갓 구운 붕어빵을 받은 아이가 **"후~ 후~" 불고, 꼬리부터 바삭! 머리까지 앙~** 혼자 맛있게 다 먹는다. 🐟❄️
 
 - 길이: **약 15초** (6컷 × 2.5초) · 1080×1920 세로
 - 먹방 포인트: **김(steam), 바삭 소리, 팥 앙금, 볼 빵빵**
@@ -21,8 +19,8 @@
 | 2 | 2.5–5.0 | 아이가 종이봉투 속 붕어빵을 보고 눈이 커진다 | `Fish bread!` | "Wow!" |
 | 3 | 5.0–7.5 | 붕어빵을 두 손으로 들고 "후~ 후~" 분다. 김이 날아간다 | `Hot! Fuu, fuu~ 💨` | 바람 소리 |
 | 4 | 7.5–10.0 | **꼬리부터 앙!** 바삭, 팥이 보이고 볼이 빵빵. 눈을 감고 행복 | `CRUNCH! 😋` | 바삭 ASMR |
-| 5 | 10.0–12.5 | 옆의 눈사람(EP01)에게 한 입 내민다 | `Share? ☃️` | "Here you go!" |
-| 6 | 12.5–15.0 | 붕어빵을 꼭 안고 엄지척, 활짝 웃음 | `Yummy! 💛` | "Yummy!" + 음악 끝 |
+| 5 | 10.0–12.5 | **머리까지 앙!** 팥이 듬뿍, 오물오물 씹는다 | `Nom nom nom 🐟` | 씹는 ASMR |
+| 6 | 12.5–15.0 | 다 먹고 입술 핥고 배 통통, 엄지척 | `Yummy! 😋` | "Yummy!" + 음악 끝 |
 
 ---
 
@@ -57,13 +55,13 @@ soft falling snow, cozy, vertical 9:16, cinematic soft lighting, high detail
 - 이미지: `[캐릭터] taking a big bite of the tail of a fish-shaped bread, sweet red bean paste visible inside, crispy crust crumbs, cheeks full and round, eyes closed in happiness`
 - 영상: `The boy bites the tail with a crunch, small crumbs fall, he chews happily with puffy cheeks, closes his eyes and wiggles with joy`
 
-### 5. Share? ☃️
-- 이미지: `[캐릭터] turning to a small cute snowman with coal eyes, carrot nose and stick arms next to him on the snowy sidewalk, holding out the fish bread toward the snowman's face`
-- 영상: `The boy gently holds the fish bread up to the snowman's mouth, tilts his head and smiles, snow falls softly`
+### 5. Nom nom nom
+- 이미지: `[캐릭터] taking a big bite of the head of a half-eaten fish-shaped bread, lots of sweet red bean paste inside, cheeks stuffed and round, eyes sparkling`
+- 영상: `The boy bites the head of the fish bread, chews happily with bouncing puffy cheeks, a little steam rises, he nods with delight`
 
-### 6. Yummy! 💛
-- 이미지: `[캐릭터] hugging the paper bag of fish bread to his chest with one arm and giving a thumbs up with the other mitten, huge happy smile, snowman beside him, warm cart lights`
-- 영상: `The boy hugs the bag, gives a big thumbs up, giggles and bounces once, camera slowly pulls back`
+### 6. Yummy! 😋
+- 이미지: `[캐릭터] finished eating, a few crumbs on his cheek, licking his lips, one mitten patting his round tummy and the other giving a thumbs up, huge happy smile, warm cart lights`
+- 영상: `The boy licks his lips, pats his tummy, gives a big thumbs up and giggles, camera slowly pulls back`
 
 ### 피해야 할 것 (Negative prompt)
 ```
@@ -87,7 +85,7 @@ cute child vocal, short jingle, winter, happy
 Fish bread, fish bread, hot and sweet! 🐟
 Fuu, fuu, fuu... it's time to eat!
 Crunch, crunch, crunch! Mmm, so yummy!
-One for you, and one for my tummy! 💛
+Head to tail, all in my tummy! 😋
 ```
 - 노래가 15초보다 길면 앞의 15초만 쓰고 끝에 0.5초 페이드아웃한다 (`assemble.sh`가 자동으로 처리).
 - 바삭 소리(효과음)는 YouTube 오디오 보관함 → **효과음**에서 `crunch`, `sizzle` 로 찾는다.
