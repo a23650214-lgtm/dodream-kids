@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-DUR=(2.0 2.0 2.5 3.5 2.5 3.0)          # 컷별 길이(초)
+DUR=(2.0 2.0 2.5 3.0 2.5 3.0)   # Flow 영상은 3초라서 컷당 최대 3초          # 컷별 길이(초)
 CAPS=("Ta-da! 🐟" "Fish bread!" "Hot! Fuu, fuu~ 💨" "HOT HOT! 🔥" "Gulp gulp 🥛" "Phew~ 😌")
 FONT="${FONT:-$(fc-match -f '%{file}' 'sans:bold' 2>/dev/null || true)}"
 SONG="${SONG:-song.mp3}"
