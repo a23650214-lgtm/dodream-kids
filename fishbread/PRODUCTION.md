@@ -19,49 +19,89 @@
 | 2 | 2.5–5.0 | 아이가 종이봉투 속 붕어빵을 보고 눈이 커진다 | `Fish bread!` | "Wow!" |
 | 3 | 5.0–7.5 | 붕어빵을 두 손으로 들고 "후~ 후~" 분다. 김이 날아간다 | `Hot! Fuu, fuu~ 💨` | 바람 소리 |
 | 4 | 7.5–10.0 | **꼬리부터 앙!** 바삭! 그런데 앗 뜨거 → **볼이 새빨개지고 머리 위로 김이 폭폭** 🔥 | `HOT HOT! 🔥` | 바삭 + "앗 뜨거!" + 주전자 "삐~" 효과음 |
-| 5 | 10.0–12.5 | 작은 우유팩을 두 손으로 잡고 **꿀꺽꿀꺽!** 빨간 볼이 하얗게 돌아오고 머리 위 김이 멈춘다 | `Gulp gulp 🥛` | 꿀꺽꿀꺽 소리 |
+| 5 | 10.0–12.5 | 작은 우유팩을 두 손으로 잡고 **꿀꺽꿀꺽!** 빨간 볼이 원래대로 돌아오고 머리 위 김이 멈춘다 | `Gulp gulp 🥛` | 꿀꺽꿀꺽 소리 |
 | 6 | 12.5–15.5 | 우유 수염을 단 채 어깨가 축 내려가며 **"휴~" 안도의 한숨**, 눈 감고 편안한 미소 (끝) | `Phew~ 😌` | 음악 줄이고 "휴우~" 한숨 |
 
 ---
 
-## 공통 캐릭터 설명 (모든 프롬프트 맨 앞에 붙이기)
+## 장면별 프롬프트 (그대로 복사해서 쓰기)
 
-```
-3D Pixar-style animation, cute 3-year-old boy with short brown hair, rosy cheeks, big round eyes,
-wearing a black knit beanie and a shiny light-blue puffer jacket with a black vest, black mittens,
-cream pants, snowy Korean street at night, warm orange lights from a street food cart,
-soft falling snow, cozy, vertical 9:16, cinematic soft lighting, high detail
-```
+각 장면은 **① 이미지 프롬프트로 첫 프레임을 만든 뒤 → ② 영상 프롬프트로 움직이게(image-to-video)** 해요.
+캐릭터 설명이 프롬프트마다 이미 들어 있어서, 아래 블록을 **통째로 복사**하면 돼요.
 
-> 💡 이미지 AI에 EP01 썸네일(`../snowman/thumb_13.2.jpg`)을 **참조 이미지**로 함께 넣으면 얼굴이 훨씬 비슷하게 나온다.
-
-## 장면별 프롬프트
-
-각 장면은 **① 이미지 프롬프트로 첫 프레임을 만든 뒤 → ② 영상 프롬프트로 움직이게(image-to-video)** 한다.
+> 💡 이미지 AI에 EP01 썸네일(`../snowman/thumb_13.2.jpg`)에서 **아이 얼굴만 잘라** 참조 이미지로 넣으면 얼굴이 비슷하게 나와요. 사진 전체를 넣으면 눈사람이 같이 나올 수 있어요.
+> 💡 2번 컷 이미지가 마음에 들게 나오면, 3~6번은 그 이미지를 참조로 넣어서 만들면 옷과 얼굴이 계속 똑같이 유지돼요.
 
 ### 1. Ta-da! (훅)
-- 이미지: `Extreme close-up of a cast-iron fish-shaped bread mold opening on a street food cart, golden crispy fish-shaped bungeoppang inside, thick steam rising, warm orange light, snow falling in background bokeh`
-- 영상: `The iron mold slowly opens, steam bursts upward, a vendor's hand lifts the golden fish bread out with a skewer, camera slowly pushes in`
+**이미지**
+```
+3D Pixar-style animation, vertical 9:16, cinematic soft lighting, high detail, extreme close-up of a cast-iron fish-shaped bread mold opening on a Korean street food cart, golden crispy fish-shaped bungeoppang inside, thick steam rising, warm orange light, snow falling in background bokeh
+```
+**영상**
+```
+The iron mold slowly opens, steam bursts upward, a vendor's hand lifts the golden fish bread out with a skewer, camera slowly pushes in
+```
 
 ### 2. Fish bread!
-- 이미지: `[캐릭터] holding a small paper bag with two golden fish-shaped breads peeking out, eyes wide open in amazement, mouth open "wow", standing in front of the street food cart`
-- 영상: `The boy gasps, eyes sparkle, he lifts the paper bag closer to his face, steam rising from the bread, gentle snowfall`
+**이미지**
+```
+3D Pixar-style animation, vertical 9:16, cinematic soft lighting, high detail, cute 3-year-old Korean boy with short brown hair, big round eyes, fair skin, wearing a black knit beanie, a shiny light-blue puffer jacket with a black vest, black mittens and cream pants, holding a small paper bag with two golden fish-shaped breads peeking out, eyes wide open in amazement, mouth open saying wow, standing in front of the street food cart, snowy Korean street at night, warm orange lights from a street food cart, soft falling snow
+```
+**영상**
+```
+The boy gasps, his eyes sparkle, he lifts the paper bag closer to his face, steam rising from the bread, gentle snowfall
+```
 
 ### 3. Fuu, fuu~
-- 이미지: `[캐릭터] holding a golden fish-shaped bread with both mittens near his mouth, cheeks puffed, lips pursed, blowing on it, visible steam`
-- 영상: `The boy blows on the hot fish bread twice, his cheeks puff in and out, the steam drifts away, he smiles`
+**이미지**
+```
+3D Pixar-style animation, vertical 9:16, cinematic soft lighting, high detail, cute 3-year-old Korean boy with short brown hair, big round eyes, fair skin, wearing a black knit beanie, a shiny light-blue puffer jacket with a black vest, black mittens and cream pants, holding a golden fish-shaped bread with both mittens near his mouth, lips pursed, blowing on it, visible steam rising from the bread, snowy Korean street at night, warm orange lights from a street food cart, soft falling snow
+```
+**영상**
+```
+The boy blows on the hot fish bread twice, his cheeks puff in and out, the steam drifts away, he looks at it with excited eyes
+```
 
-### 4. HOT HOT! 🔥 (먹방 핵심 · 썸네일 컷)
-- 이미지: `[캐릭터] taking a big bite of the tail of a fish-shaped bread, sweet red bean paste visible inside, crispy crust crumbs, cheeks full and round and glowing bright red, cartoon steam puffs rising from the top of his beanie, eyes squeezed shut, funny surprised 'too hot' expression`
-- 영상: `The boy bites the tail with a crunch, crumbs fall, his eyes pop wide, his cheeks slowly turn bright red, little cartoon steam clouds puff from the top of his head like a tea kettle, he fans his mouth with his mitten, then giggles`
+### 4. HOT HOT! 🔥 (먹방 핵심)
+> 첫 프레임은 **아직 볼이 하얀** 상태로 크게 무는 순간이에요. 볼이 빨개지는 건 영상에서 움직임으로 나와요.
+
+**이미지**
+```
+3D Pixar-style animation, vertical 9:16, cinematic soft lighting, high detail, cute 3-year-old Korean boy with short brown hair, big round eyes, fair skin, wearing a black knit beanie, a shiny light-blue puffer jacket with a black vest, black mittens and cream pants, taking a big bite of the tail of a golden fish-shaped bread, crispy crust crumbs, cheeks full and round, happy eager face, close-up, snowy Korean street at night, warm orange lights from a street food cart, soft falling snow
+```
+**영상**
+```
+The boy bites the tail with a loud crunch, crumbs fall, sweet red bean paste shows inside, suddenly his eyes pop wide, his cheeks slowly turn bright red, little cartoon steam clouds puff from the top of his beanie like a tea kettle, he fans his open mouth with his mitten in a funny panic
+```
 
 ### 5. Gulp gulp 🥛
-- 이미지: `[캐릭터] holding a small white milk carton with both mittens and drinking from a straw, eyes closed, cheeks still bright red, small cartoon steam above his beanie, half-eaten fish bread in the paper bag beside him`
-- 영상: `The boy gulps the milk quickly, his bright red cheeks slowly fade back to soft pink, the cartoon steam above his head gets smaller and disappears, his tense shoulders relax`
+> 첫 프레임은 4번 컷의 끝처럼 **볼이 새빨갛고 머리 위에 김**이 있는 상태예요.
+
+**이미지**
+```
+3D Pixar-style animation, vertical 9:16, cinematic soft lighting, high detail, cute 3-year-old Korean boy with short brown hair, big round eyes, fair skin, wearing a black knit beanie, a shiny light-blue puffer jacket with a black vest, black mittens and cream pants, cheeks glowing bright red, small cartoon steam clouds above his beanie, eyes squeezed shut, holding a small white milk carton with both mittens and drinking through a straw, paper bag of fish bread tucked under his arm, snowy Korean street at night, warm orange lights from a street food cart, soft falling snow
+```
+**영상**
+```
+The boy gulps the milk quickly, his bright red cheeks slowly fade back to normal, the cartoon steam above his head gets smaller and disappears, his tense shoulders relax
+```
 
 ### 6. Phew~ 😌 (마지막 컷)
-- 이미지: `[캐릭터] holding the milk carton, a cute white milk mustache on his upper lip, normal soft pink cheeks, eyes gently closed, relieved peaceful smile, warm cart lights, gentle snowfall`
-- 영상: `The boy lowers the milk carton, takes a big deep breath and lets out a long relieved sigh, his shoulders drop, a small puff of white breath floats in the cold air, he smiles peacefully, camera slowly pulls back`
+**이미지**
+```
+3D Pixar-style animation, vertical 9:16, cinematic soft lighting, high detail, cute 3-year-old Korean boy with short brown hair, big round eyes, fair skin, wearing a black knit beanie, a shiny light-blue puffer jacket with a black vest, black mittens and cream pants, normal fair cheeks, a cute white milk mustache on his upper lip, holding the milk carton, eyes gently closed, relieved peaceful smile, snowy Korean street at night, warm orange lights from a street food cart, soft falling snow
+```
+**영상**
+```
+The boy lowers the milk carton, takes a big deep breath and lets out a long relieved sigh, his shoulders drop, a small puff of white breath floats in the cold air, he smiles peacefully, camera slowly pulls back
+```
+
+### ⭐ 썸네일 전용 이미지 (선택)
+4번 컷 영상에서 볼이 가장 빨갛게 나온 순간을 캡처해도 되고, 아래 프롬프트로 따로 만들어도 돼요.
+
+```
+3D Pixar-style animation, vertical 9:16, cinematic soft lighting, high detail, cute 3-year-old Korean boy with short brown hair, big round eyes, fair skin, wearing a black knit beanie, a shiny light-blue puffer jacket with a black vest, black mittens and cream pants, close-up, holding a golden fish-shaped bread with a bite taken out of the tail, cheeks glowing bright red, big cartoon steam clouds puffing from the top of his beanie, eyes wide, mouth open in a funny surprised 'too hot' face, snowy Korean street at night, warm orange lights from a street food cart, soft falling snow
+```
 
 ### 피해야 할 것 (Negative prompt)
 ```

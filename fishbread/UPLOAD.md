@@ -2,7 +2,7 @@
 
 ## 파일
 - `fishbread.mp4` — 최종 영상 (1080×1920, 약 15.5초) ← `assemble.sh`로 생성
-- 썸네일 추천: **4번 컷(새빨간 볼 + 머리 위 김 폭폭 🔥)** 장면, 후보: 6번 컷(우유 수염 + "휴~")
+- 썸네일 추천: **4번 컷(새빨간 볼 + 머리 위 김 폭폭 🔥)** 장면 — `PRODUCTION.md`의 썸네일 전용 프롬프트로 따로 만들어도 됨, 후보: 6번 컷(우유 수염 + "휴~")
 
 ## 제목 (하나 골라서 사용)
 1. `Yummy Fish Bread! 🐟 Crunchy Winter Snack #shorts`  ⭐ 추천
@@ -18,7 +18,7 @@ Gulp, gulp, milk! Phew... that hit the spot! 🥛
 
 Bungeoppang is a warm Korean winter snack
 filled with sweet red beans. ❄️
-Head first or tail first? 🐟
+Do you blow on hot food too? Fuu, fuu~ 💨
 
 🎵 Original song by DoDream
 
