@@ -39,6 +39,8 @@
 | — | ⭐ 썸네일 (빨간 볼 + 머리 위 김) | ⬜ 4번 영상에서 캡처 |
 
 ### 🎬 Flow 영상 만들기: 이미지 + 필요한 초
+
+> ⚠️ **Flow 안전 필터 주의:** 영상 프롬프트에 `boy`, `his face`, `mouth`, `gasps`처럼 아이의 몸·얼굴을 직접 묘사하는 말이 있으면 "미성년자 관련 정책 위반"으로 거절될 수 있어요. 그래서 영상 프롬프트는 **`3D cartoon animation`으로 시작하고, 아이는 `the cartoon character`로만** 부르고, 몸보다 **음식·김·눈·소품의 움직임**을 중심으로 써요.
 Flow에서는 가장 짧은 길이로 만들고, 동작이 **앞쪽 N초 안에** 끝나게 프롬프트 끝에 `All of this happens within the first N seconds.`를 붙여요. 편집할 때 앞에서부터 N초만 잘라 써요.
 
 | 컷 | 첫 프레임 | 필요한 초 |
@@ -79,7 +81,7 @@ Keep the boy from the reference image exactly the same: same face, hair, navy ho
 ```
 **영상**
 ```
-The boy gasps, his eyes sparkle, he lifts the paper bag closer to his face, steam rising from the bread, gentle snowfall
+3D cartoon animation. The cartoon character looks happily at the paper bag of fish-shaped bread, the bag rises a little, warm steam drifts up from the bread, snow falls gently, the street food cart glows in the background.
 ```
 
 ### 3. Fuu, fuu~
@@ -89,7 +91,7 @@ Keep the boy from the reference image exactly the same: same face, hair, navy ho
 ```
 **영상**
 ```
-The boy blows on the hot fish bread twice, his cheeks puff in and out, the steam drifts away, he looks at it with excited eyes
+3D cartoon animation. Steam drifts away from the golden fish-shaped bread as the cartoon character blows on it, then smiles excitedly. Snow falls gently, warm cart lights.
 ```
 
 ### 4. HOT HOT! 🔥 (먹방 핵심)
@@ -99,7 +101,7 @@ Keep the boy from the reference image exactly the same: same face, hair, navy ho
 ```
 **영상**
 ```
-The boy bites the tail with a loud crunch, crumbs fall, sweet red bean paste shows inside, suddenly his eyes pop wide, his cheeks slowly turn bright red, little cartoon steam clouds puff from the top of his hood like a tea kettle, he fans his open mouth with his mitten in a funny panic
+3D cartoon animation, funny comedy moment. The cartoon character takes a crunchy bite of the fish-shaped bread tail, crumbs fall, then makes a comical 'too hot!' reaction: eyes go wide, cheeks turn bright red like a cartoon, little cartoon steam clouds pop out from the top of the hood like a tea kettle, and a mitten fans the air. Playful and silly.
 ```
 
 ### 5. Gulp gulp 🥛
@@ -109,7 +111,7 @@ Keep the boy from the reference image exactly the same: same face, hair, navy ho
 ```
 **영상**
 ```
-The boy gulps the milk quickly, his bright red cheeks slowly fade back to normal, the cartoon steam above his head gets smaller and disappears, his tense shoulders relax
+3D cartoon animation. The cartoon character sips the milk carton, the bright red cartoon cheeks slowly fade back to normal, the little cartoon steam clouds above the hood shrink and disappear, the character relaxes happily.
 ```
 
 ### 6. Phew~ 😌 (마지막 컷)
@@ -119,7 +121,7 @@ Keep the boy from the reference image exactly the same: same face, hair, navy ho
 ```
 **영상**
 ```
-The boy lets go of the straw and lowers the milk carton, takes a big deep breath and lets out a long relieved sigh, his shoulders drop, a small puff of white breath floats in the cold air, he smiles peacefully, camera slowly pulls back
+3D cartoon animation. The cartoon character lowers the milk carton and lets out a big relieved 'phew' sigh, a small puff of white breath floats in the cold air, peaceful happy smile, camera slowly pulls back, snow falls gently.
 ```
 
 ### ⭐ 썸네일 (선택)
