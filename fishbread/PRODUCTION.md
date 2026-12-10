@@ -34,7 +34,7 @@
 | `02_fishbread.webp` | 2 Fish bread! | ✅ |
 | `03_fuu.webp` | 3 Fuu, fuu~ | ✅ |
 | `04_bite.webp` | 4 HOT HOT! (꼬리 한 입, 볼은 아직 보통) | ✅ |
-| `05_milk.webp` | 5 Gulp gulp | 🔁 볼이 새빨갛게 다시 만들기 추천 |
+| `05_milk.webp` | 5 Gulp gulp | ✅ (빨간 볼로 다시 만듦) |
 | `06_phew.webp` | 6 Phew~ (우유 수염) | ✅ |
 | — | ⭐ 썸네일 (빨간 볼 + 머리 위 김) | ⬜ 아직 안 만듦 |
 
