@@ -15,7 +15,7 @@
 소리: song.mp3 가 있으면 노래 + 영상 소리(작게), 없으면 영상 자체 소리만 쓴다.
 sigh.mp3 가 있으면 마지막 컷 시작 0.5초 뒤에 넣고, 그때 노래를 줄인다.
 
-사용: python3 assemble.py            (NO_CAPTIONS=1 이면 자막 없이)
+사용: python3 assemble.py            (기본: 자막 없음, CAPTIONS=1 이면 자막 넣기)
 """
 import glob, os, re, subprocess, sys
 
@@ -50,7 +50,7 @@ def has_audio(path):
     return bool(r.stdout.strip())
 
 
-FONT = "" if os.environ.get("NO_CAPTIONS") else font()
+FONT = font() if os.environ.get("CAPTIONS") else ""   # 기본은 자막 없음. CAPTIONS=1 이면 자막 넣기
 args, filt, n_in = [], [], 0
 dur = DUR[:]
 dur[5] += XFADE                              # 크로스페이드로 줄어드는 만큼 6번을 늘림

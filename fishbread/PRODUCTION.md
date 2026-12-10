@@ -169,7 +169,7 @@ Gulp, gulp, milk! Phew... that hit the spot! 🥛
    ```bash
    python3 assemble.py
    ```
-4. `fishbread.mp4`가 만들어진다 (1080×1920 · 30fps · H.264/AAC · 자막 포함 · 17.2초).
+4. `fishbread.mp4`가 만들어진다 (1080×1920 · 24fps · H.264/AAC · 자막 없음 · 17.2초).
 
 - 컷 길이를 바꾸려면 `assemble.py` 맨 위의 `DUR=` 값을 고친다.
-- 자막 없이 뽑아서 CapCut에서 직접 넣고 싶으면 `NO_CAPTIONS=1 python3 assemble.py` 로 실행한다.
+- 기본은 **자막 없이** 만든다. 자막을 넣고 싶으면 `CAPTIONS=1 python3 assemble.py` 로 실행한다.
