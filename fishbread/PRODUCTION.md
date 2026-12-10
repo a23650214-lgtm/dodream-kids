@@ -154,8 +154,8 @@ Fuu, fuu, fuu... it's time to eat!
 Crunch, crunch, crunch! Uh-oh... HOT, HOT, HOT! 🔥
 Gulp, gulp, milk! Phew... that hit the spot! 🥛
 ```
-- 노래가 영상보다 길면 영상 길이만큼만 쓰고, **마지막 컷이 시작되는 12초부터 음악이 서서히 작아진다** (`assemble.sh`가 자동으로 처리).
-- 마지막 "휴우~" 한숨 소리는 `sigh.mp3`로 저장해 두면 `assemble.sh`가 **마지막 컷 시작 0.5초 뒤(12.5초)**에 자동으로 넣는다. (아이 목소리로 직접 녹음하거나, 오디오 보관함에서 `sigh`로 찾는다.)
+- 노래가 영상보다 길면 영상 길이만큼만 쓰고, **마지막 컷이 시작되는 12초부터 음악이 서서히 작아진다** (`assemble.py`가 자동으로 처리).
+- 마지막 "휴우~" 한숨 소리는 `sigh.mp3`로 저장해 두면 `assemble.py`가 **마지막 컷 시작 0.5초 뒤(12.5초)**에 자동으로 넣는다. (아이 목소리로 직접 녹음하거나, 오디오 보관함에서 `sigh`로 찾는다.)
 - 바삭 소리(효과음)는 YouTube 오디오 보관함 → **효과음**에서 `crunch`, `sizzle` 로 찾는다.
 - 4번 컷 머리 위 김에는 `kettle whistle`(주전자 삐~)이나 `steam puff` 효과음을 짧게(0.5초) 넣으면 귀엽다.
 
@@ -163,13 +163,13 @@ Gulp, gulp, milk! Phew... that hit the spot! 🥛
 
 ## 편집 (자동 조립)
 
-1. 만든 영상 6개를 `clips/` 폴더에 `01.mp4` ~ `06.mp4` 이름으로 넣는다.
+1. 만든 영상을 `clips/` 폴더에 `01.mp4` ~ `06.mp4` 이름으로 넣는다. **영상이 없는 컷은 `frames/` 의 첫 프레임 이미지를 천천히 줌해서 대신 쓴다** (지금은 5·6번).
 2. 노래 파일을 `song.mp3`로, 한숨 소리를 `sigh.mp3`로 넣는다 (한숨은 없어도 된다).
 3. 실행:
    ```bash
-   ./assemble.sh
+   python3 assemble.py
    ```
 4. `fishbread.mp4`가 만들어진다 (1080×1920 · 30fps · H.264/AAC · 자막 포함 · 15초).
 
-- 컷 길이를 바꾸려면 `assemble.sh` 맨 위의 `DUR=` 값을 고친다.
-- 자막 없이 뽑아서 CapCut에서 직접 넣고 싶으면 `NO_CAPTIONS=1 ./assemble.sh` 로 실행한다.
+- 컷 길이를 바꾸려면 `assemble.py` 맨 위의 `DUR=` 값을 고친다.
+- 자막 없이 뽑아서 CapCut에서 직접 넣고 싶으면 `NO_CAPTIONS=1 python3 assemble.py` 로 실행한다.

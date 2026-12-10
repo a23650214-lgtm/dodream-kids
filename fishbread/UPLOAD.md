@@ -1,7 +1,7 @@
 # 🐟 Yummy Fish Bread! — 업로드 패키지
 
 ## 파일
-- `fishbread.mp4` — 최종 영상 (1080×1920, 15초) ← `assemble.sh`로 생성
+- `fishbread.mp4` — 최종 영상 (1080×1920, 15초) ← `assemble.py`로 생성
 - `thumb_hot.jpg` ⭐ 추천 썸네일: 4번 컷 2.2초 장면 (머리에서 김 폭폭 + 깜짝 놀란 얼굴 🔥)
 
 ## 제목 (하나 골라서 사용)
