@@ -5,8 +5,15 @@
 천천히 줌하는 장면으로 대신 쓴다. 5번 → 6번은 크로스페이드로 이어서
 빨간 볼과 머리 위 김이 스르르 사라지게 보이게 한다.
 
+컷 길이는 노래(song.mp3, 17.2초)의 가사 네 줄에 맞췄다.
+  0–4초  Fish bread, fish bread, hot and sweet!   → 1·2번
+  4–8초  Fuu, fuu, fuu... it's time to eat!       → 3번
+  8–12초 Crunch, crunch, crunch! ... HOT, HOT, HOT! → 4번
+  12초~  Gulp, gulp, milk! Phew...                → 5·6번
+영상이 컷 길이보다 짧으면(Flow 영상은 3초) 그만큼 느리게(슬로모션) 늘린다.
+
 소리: song.mp3 가 있으면 노래 + 영상 소리(작게), 없으면 영상 자체 소리만 쓴다.
-sigh.mp3 가 있으면 마지막 컷 시작 0.5초 뒤에 넣는다.
+sigh.mp3 가 있으면 마지막 컷 시작 0.5초 뒤에 넣고, 그때 노래를 줄인다.
 
 사용: python3 assemble.py            (NO_CAPTIONS=1 이면 자막 없이)
 """
@@ -14,7 +21,7 @@ import glob, os, re, subprocess, sys
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
-DUR = [2.0, 2.0, 2.5, 3.0, 2.5, 3.0]       # 컷별 길이(초). Flow 영상은 3초라 최대 3초
+DUR = [2.0, 2.0, 4.0, 4.0, 2.0, 3.2]       # 컷별 길이(초), 합계 17.2초 = 노래 길이
 CAPS = ["Ta-da!", "Fish bread!", "Hot! Fuu, fuu~", "HOT HOT!", "Gulp gulp", "Phew~"]
 XFADE = 0.6                                 # 5번 → 6번 크로스페이드 길이
 W, H, FPS = 1080, 1920, 30
@@ -28,6 +35,12 @@ def font():
                               capture_output=True, text=True).stdout.strip()
     except FileNotFoundError:
         return ""
+
+
+def duration(path):
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                        "-of", "csv=p=0", path], capture_output=True, text=True)
+    return float(r.stdout.strip())
 
 
 def has_audio(path):
@@ -49,14 +62,18 @@ for i, d in enumerate(dur):
     cap = ""
     if os.path.exists(clip):
         args += ["-i", clip]
+        speed = min(1.0, (duration(clip) - 0.05) / d)   # 1보다 작으면 슬로모션
+        src = d * speed
         filt.append(f"[{n_in}:v]scale={W}:{H}:force_original_aspect_ratio=increase,"
-                    f"crop={W}:{H},fps={FPS},setsar=1,trim=0:{d},setpts=PTS-STARTPTS,settb=1/{FPS}{cap}[v{i}]")
+                    f"crop={W}:{H},setsar=1,trim=0:{src},setpts=(PTS-STARTPTS)/{speed},"
+                    f"fps={FPS},trim=0:{d},settb=1/{FPS}{cap}[v{i}]")
         if has_audio(clip):
-            filt.append(f"[{n_in}:a]atrim=0:{d},asetpts=PTS-STARTPTS,aresample=44100,"
-                        f"aformat=channel_layouts=stereo[a{i}]")
+            filt.append(f"[{n_in}:a]atrim=0:{src},asetpts=PTS-STARTPTS,atempo={speed},"
+                        f"aresample=44100,aformat=channel_layouts=stereo,apad,atrim=0:{d}[a{i}]")
         else:
             filt.append(f"anullsrc=r=44100:cl=stereo,atrim=0:{d}[a{i}]")
-        print(f"{num}: 영상 {clip} ({d}초)")
+        slow = f", {speed:.2f}배속 슬로모션" if speed < 1 else ""
+        print(f"{num}: 영상 {clip} ({d}초{slow})")
     else:
         stills = sorted(glob.glob(f"frames/{num}_*.webp"))
         if not stills:
@@ -70,7 +87,7 @@ for i, d in enumerate(dur):
                     f"y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={FPS},setsar=1,"
                     f"trim=0:{d},setpts=PTS-STARTPTS,settb=1/{FPS}{cap}[v{i}]")
         filt.append(f"anullsrc=r=44100:cl=stereo,atrim=0:{d}[a{i}]")
-        print(f"{num}: 정지 이미지 {stills[0]} ({d}초, 줌)")
+        print(f"{num}: 정지 이미지 {stills[0]} ({d:.1f}초, 줌)")
     n_in += 1
 
 # 영상: 1~5 이어 붙이고, 5 → 6 크로스페이드
@@ -95,10 +112,12 @@ last = total - DUR[5]                        # 마지막 컷 시작 시각
 mix = ["[clipa]"]
 if os.path.exists(SONG):
     args += ["-i", SONG]
-    filt.append(f"[{n_in}:a]atrim=0:{total},afade=t=in:d=0.1,"
-                f"volume='if(lt(t,{last}),1,max(0.3,1-0.7*(t-{last})/0.8))':eval=frame,"
-                f"afade=t=out:st={total-0.4}:d=0.4,aresample=44100[song]")
-    filt.append("[clipa]volume=0.4[clipq]")   # 노래가 있으면 영상 소리는 작게
+    duck = (f"volume='if(lt(t,{last}),1,max(0.3,1-0.7*(t-{last})/0.8))':eval=frame,"
+            if os.path.exists(SIGH) else "")   # 한숨 소리가 있을 때만 노래를 줄인다
+    filt.append(f"[{n_in}:a]atrim=0:{total},{duck}"
+                f"afade=t=out:st={total-0.4}:d=0.4,aresample=44100,"
+                f"aformat=channel_layouts=stereo[song]")
+    filt.append("[clipa]volume=0.35[clipq]")  # 노래가 있으면 영상 소리는 작게
     mix = ["[clipq]", "[song]"]
     n_in += 1
 if os.path.exists(SIGH):
