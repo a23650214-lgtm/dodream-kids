@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 DUR=(2.5 2.5 2.5 2.5 2.5 2.5)          # 컷별 길이(초)
-CAPS=("Ta-da! 🐟" "Fish bread!" "Hot! Fuu, fuu~ 💨" "CRUNCH! 😋" "Nom nom nom 🐟" "Yummy! 😋")
+CAPS=("Ta-da! 🐟" "Fish bread!" "Hot! Fuu, fuu~ 💨" "HOT HOT! 🔥" "Nom nom nom 🐟" "Yummy! 😋")
 FONT="${FONT:-$(fc-match -f '%{file}' 'sans:bold' 2>/dev/null || true)}"
 SONG="${SONG:-song.mp3}"
 OUT="${OUT:-fishbread.mp4}"

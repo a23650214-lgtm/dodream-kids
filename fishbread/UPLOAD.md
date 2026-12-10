@@ -2,11 +2,11 @@
 
 ## 파일
 - `fishbread.mp4` — 최종 영상 (1080×1920, 약 15초) ← `assemble.sh`로 생성
-- 썸네일 추천: **4번 컷(꼬리 앙~ 볼 빵빵)** 장면, 후보: 5번 컷(머리 한 입)
+- 썸네일 추천: **4번 컷(새빨간 볼 + 머리 위 김 폭폭 🔥)** 장면, 후보: 5번 컷(머리 한 입)
 
 ## 제목 (하나 골라서 사용)
 1. `Yummy Fish Bread! 🐟 Crunchy Winter Snack #shorts`  ⭐ 추천
-2. `Hot Hot Fish Bread! Fuu Fuu~ 😋🐟 #shorts`
+2. `HOT HOT! 🔥 Fish Bread Made His Cheeks Red! 🐟 #shorts`
 3. `Tail First or Head First? 🐟 Fish Bread Mukbang #shorts`
 
 ## 설명
