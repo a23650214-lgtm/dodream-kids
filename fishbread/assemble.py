@@ -24,7 +24,7 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 DUR = [2.0, 2.0, 4.0, 4.0, 2.0, 3.2]       # 컷별 길이(초), 합계 17.2초 = 노래 길이
 CAPS = ["Ta-da!", "Fish bread!", "Hot! Fuu, fuu~", "HOT HOT!", "Gulp gulp", "Phew~"]
 XFADE = 0.6                                 # 5번 → 6번 크로스페이드 길이
-W, H, FPS = 1080, 1920, 30
+W, H, FPS = 1080, 1920, 24                 # Flow 영상이 24fps라 그대로 맞춤 (30으로 바꾸면 프레임이 중복돼 끊겨 보임)
 OUT = os.environ.get("OUT", "fishbread.mp4")
 SONG, SIGH = "song.mp3", "sigh.mp3"
 
@@ -64,9 +64,12 @@ for i, d in enumerate(dur):
         args += ["-i", clip]
         speed = min(1.0, (duration(clip) - 0.05) / d)   # 1보다 작으면 슬로모션
         src = d * speed
-        filt.append(f"[{n_in}:v]scale={W}:{H}:force_original_aspect_ratio=increase,"
-                    f"crop={W}:{H},setsar=1,trim=0:{src},setpts=(PTS-STARTPTS)/{speed},"
-                    f"fps={FPS},trim=0:{d},settb=1/{FPS}{cap}[v{i}]")
+        filt.append(f"[{n_in}:v]trim=0:{src},setpts=(PTS-STARTPTS)/{speed},"
+                    # 슬로모션은 원본 크기에서 중간 프레임을 만들어 채워서 부드럽게 (빠름)
+                    + (f"minterpolate=fps={FPS}:mi_mode=mci:mc_mode=obmc:me_mode=bidir,"
+                       if speed < 1 else "")
+                    + f"fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,"
+                    f"crop={W}:{H},setsar=1,trim=0:{d},settb=1/{FPS}{cap}[v{i}]")
         if has_audio(clip):
             filt.append(f"[{n_in}:a]atrim=0:{src},asetpts=PTS-STARTPTS,atempo={speed},"
                         f"aresample=44100,aformat=channel_layouts=stereo,apad,atrim=0:{d}[a{i}]")
@@ -133,7 +136,9 @@ else:
 
 cmd = (["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"] + args +
        ["-filter_complex", ";".join(filt), "-map", "[v]", "-map", "[a]",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
+        "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-maxrate", "6M", "-bufsize", "12M",
+        "-profile:v", "high", "-level", "4.1", "-g", str(FPS), "-keyint_min", str(FPS),
+        "-sc_threshold", "0", "-pix_fmt", "yuv420p", "-r", str(FPS),
         "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-t", str(total), OUT])
 subprocess.run(cmd, check=True)
 print(f"완성: {OUT} ({total}초)")
