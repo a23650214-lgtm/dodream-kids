@@ -138,7 +138,7 @@ scary face, dark mood, crying, burned food, fire, flames, sweating, pain
 
 ---
 
-## 노래 (Suno) — 약 15초
+## 노래 (Suno) — 17.2초
 
 **스타일 프롬프트**
 ```
@@ -169,7 +169,7 @@ Gulp, gulp, milk! Phew... that hit the spot! 🥛
    ```bash
    python3 assemble.py
    ```
-4. `fishbread.mp4`가 만들어진다 (1080×1920 · 30fps · H.264/AAC · 자막 포함 · 15초).
+4. `fishbread.mp4`가 만들어진다 (1080×1920 · 30fps · H.264/AAC · 자막 포함 · 17.2초).
 
 - 컷 길이를 바꾸려면 `assemble.py` 맨 위의 `DUR=` 값을 고친다.
 - 자막 없이 뽑아서 CapCut에서 직접 넣고 싶으면 `NO_CAPTIONS=1 python3 assemble.py` 로 실행한다.
