@@ -1,20 +1,20 @@
 # 🐟 Yummy Fish Bread! — 업로드 패키지
 
 ## 파일
-- `fishbread.mp4` — 최종 영상 (1080×1920, 약 15초) ← `assemble.sh`로 생성
-- 썸네일 추천: **4번 컷(새빨간 볼 + 머리 위 김 폭폭 🔥)** 장면, 후보: 5번 컷(머리 한 입)
+- `fishbread.mp4` — 최종 영상 (1080×1920, 약 15.5초) ← `assemble.sh`로 생성
+- 썸네일 추천: **4번 컷(새빨간 볼 + 머리 위 김 폭폭 🔥)** 장면, 후보: 6번 컷(우유 수염 + "휴~")
 
 ## 제목 (하나 골라서 사용)
 1. `Yummy Fish Bread! 🐟 Crunchy Winter Snack #shorts`  ⭐ 추천
 2. `HOT HOT! 🔥 Fish Bread Made His Cheeks Red! 🐟 #shorts`
-3. `Tail First or Head First? 🐟 Fish Bread Mukbang #shorts`
+3. `Too Hot! 🔥 Milk to the Rescue! 🥛 Fish Bread Mukbang #shorts`
 
 ## 설명
 ```
 Fish bread, fish bread, hot and sweet! 🐟
 Fuu, fuu, fuu... it's time to eat!
-Crunch, crunch, crunch! Mmm, so yummy! 😋
-Head to tail, all in my tummy! 😋
+Crunch, crunch, crunch! Uh-oh... HOT, HOT, HOT! 🔥
+Gulp, gulp, milk! Phew... that hit the spot! 🥛
 
 Bungeoppang is a warm Korean winter snack
 filled with sweet red beans. ❄️
@@ -22,12 +22,12 @@ Head first or tail first? 🐟
 
 🎵 Original song by DoDream
 
-#shorts #fishbread #bungeoppang #winter #kids #toddler #cute #asmr #dodream
+#shorts #fishbread #bungeoppang #milk #winter #kids #toddler #cute #asmr #dodream
 ```
 
 ## 태그
 ```
-fish bread, bungeoppang, korean snack, winter snack, kids mukbang, eating asmr, toddler, cute baby, kids songs, nursery rhymes, winter fun, 3d animation, dodream
+fish bread, bungeoppang, korean snack, winter snack, kids mukbang, eating asmr, milk, toddler, cute baby, kids songs, nursery rhymes, winter fun, 3d animation, dodream
 ```
 
 ## 업로드 설정

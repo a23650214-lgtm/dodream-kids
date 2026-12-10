@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# 붕어빵 쇼츠 조립: clips/01~06.mp4 + song.mp3 -> fishbread.mp4
+# 붕어빵 쇼츠 조립 (마지막 컷에서 음악을 줄여 '휴~' 한숨이 들리게 함): clips/01~06.mp4 + song.mp3 -> fishbread.mp4
 set -euo pipefail
 cd "$(dirname "$0")"
 
-DUR=(2.5 2.5 2.5 2.5 2.5 2.5)          # 컷별 길이(초)
-CAPS=("Ta-da! 🐟" "Fish bread!" "Hot! Fuu, fuu~ 💨" "HOT HOT! 🔥" "Nom nom nom 🐟" "Yummy! 😋")
+DUR=(2.5 2.5 2.5 2.5 2.5 3.0)          # 컷별 길이(초)
+CAPS=("Ta-da! 🐟" "Fish bread!" "Hot! Fuu, fuu~ 💨" "HOT HOT! 🔥" "Gulp gulp 🥛" "Phew~ 😌")
 FONT="${FONT:-$(fc-match -f '%{file}' 'sans:bold' 2>/dev/null || true)}"
 SONG="${SONG:-song.mp3}"
 OUT="${OUT:-fishbread.mp4}"
@@ -29,10 +29,19 @@ for i in "${!DUR[@]}"; do filt+="[v$i]"; done
 filt+="concat=n=${#DUR[@]}:v=1:a=0[v]"
 
 audio=(); amap=()
+last=${DUR[$(( ${#DUR[@]} - 1 ))]}
+lst=$(awk -v t="$total" -v l="$last" 'BEGIN{print t-l}')   # 마지막 컷 시작 시각
+SIGH="${SIGH:-sigh.mp3}"                                    # 선택: '휴~' 한숨 소리
 if [[ -f $SONG ]]; then
-  audio=(-i "$SONG")
-  fo=$(awk -v t="$total" 'BEGIN{print t-0.5}')
-  filt+=";[${#DUR[@]}:a]atrim=0:$total,afade=t=in:d=0.1,afade=t=out:st=$fo:d=0.5,aresample=44100[a]"
+  audio=(-i "$SONG"); si=${#DUR[@]}
+  # 마지막 컷 동안 음악이 30%까지 서서히 줄었다가 끝에서 사라진다
+  filt+=";[$si:a]atrim=0:$total,afade=t=in:d=0.1,volume='if(lt(t,$lst),1,max(0.3,1-0.7*(t-$lst)/0.8))':eval=frame,afade=t=out:st=$(awk -v t="$total" 'BEGIN{print t-0.4}'):d=0.4,aresample=44100[song]"
+  mixin="[song]"; n=1
+  if [[ -f $SIGH ]]; then
+    audio+=(-i "$SIGH"); ms=$(awk -v s="$lst" 'BEGIN{printf "%d",(s+0.5)*1000}')
+    filt+=";[$((si+1)):a]adelay=$ms|$ms,aresample=44100[sigh]"; mixin+="[sigh]"; n=2
+  fi
+  filt+=";${mixin}amix=inputs=$n:duration=first:normalize=0[a]"
   amap=(-map "[a]" -c:a aac -b:a 160k)
 else
   echo "참고: $SONG 없음 → 소리 없이 만듭니다" >&2
