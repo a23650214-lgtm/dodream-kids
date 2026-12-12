@@ -76,7 +76,7 @@ for i, d in enumerate(dur):
         else:
             filt.append(f"anullsrc=r=44100:cl=stereo,atrim=0:{d}[a{i}]")
         slow = f", {speed:.2f}배속 슬로모션" if speed < 1 else ""
-        print(f"{num}: 영상 {clip} ({d}초{slow})")
+        print(f"{num}: 영상 {clip} ({d:.1f}초{slow})")
     else:
         stills = sorted(glob.glob(f"frames/{num}_*.webp"))
         if not stills:
