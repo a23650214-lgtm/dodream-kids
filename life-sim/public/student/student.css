@@ -60,7 +60,7 @@ body { overflow: hidden; touch-action: none; -webkit-user-select: none; user-sel
 .me-bubble.interim { opacity: 0.75; border-style: dashed; }
 
 /* 힌트 */
-.hint-card { position: absolute; right: 16px; top: 128px; width: min(360px, 42vw); background: #fff8e6; border: 3px solid #f4a259;
+.hint-card { position: absolute; right: 16px; top: 150px; width: min(360px, 42vw); background: #fff8e6; border: 3px solid #f4a259;
   border-radius: 20px; padding: 14px 18px; font-size: 22px; font-weight: 700; line-height: 1.4; box-shadow: var(--shadow); z-index: 3; word-break: keep-all; }
 .hint-card .lead { display: block; font-size: 16px; color: #b45309; margin-bottom: 4px; }
 .hint-card.follow { left: 50%; right: auto; top: auto; bottom: 330px; transform: translateX(-50%); width: auto; max-width: 90vw; text-align: center; }

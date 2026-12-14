@@ -240,7 +240,18 @@ export class Game {
         this.ui.showHint(2, step.hint2);
         const target = approachNpc ? this.world.npcs[approachNpc]?.obj : this.behavior.hintTarget?.(this);
         if (step.type === 'action') this.ui.glowAction(true);
-        if (target) this.world.highlight(target);
+        if (target) {
+          this.world.highlight(target);
+          // 목표 쪽으로 천천히 고개를 돌려 줘요
+          const tp = target.isObject3D ? target.getWorldPosition(target.position.clone()) : target;
+          if (target.isObject3D && target.children.length) {
+            const c = new (target.position.constructor)();
+            let k = 0;
+            target.traverse((o) => { if (o.isMesh) { const w = o.getWorldPosition(o.position.clone()); c.add(w); k++; } });
+            if (k) c.divideScalar(k);
+            this.world.faceTo(c.x, c.z);
+          } else this.world.faceTo(tp.x, tp.z);
+        }
         await this.guide(step.hint2, 'hint2');
       }
     } finally {
