@@ -6,24 +6,95 @@
   <title>학생 화면 · 생활 장면 말하기 연습</title>
   <link rel="stylesheet" href="/shared/base.css" />
   <link rel="stylesheet" href="./student.css" />
+  <script type="importmap">
+    { "imports": { "three": "/vendor/three/build/three.module.js" } }
+  </script>
 </head>
 <body>
   <!-- 1) 학생 고르기 -->
-  <section id="pick" class="screen">
+  <section id="pick" class="screen menu">
     <h1>누가 연습하나요?</h1>
-    <div id="studentList" class="student-list"></div>
+    <div id="studentList" class="card-row"></div>
     <p class="hint">🎧 이어폰을 끼고 시작해요</p>
   </section>
 
-  <!-- 2) 3D 장면 (다음 단계에서 채워요) -->
+  <!-- 2) 장면 고르기 -->
+  <section id="scenes" class="screen menu hidden">
+    <div class="menu-top">
+      <button id="backToPick" class="btn secondary">◀ 처음으로</button>
+      <span id="whoChip" class="who-chip"></span>
+    </div>
+    <h1>어디에 가 볼까요?</h1>
+    <div id="sceneList" class="card-row"></div>
+  </section>
+
+  <!-- 3) 3D 장면 -->
   <section id="play" class="screen hidden">
-    <div class="placeholder">
-      <div class="emoji">🏪</div>
-      <p><b id="whoName"></b> 학생, 반가워요!</p>
-      <p class="sub">편의점 3D 공간은 다음 단계에서 만들어요.</p>
+    <canvas id="view"></canvas>
+
+    <header id="taskBar">
+      <div class="task-left">
+        <div id="dots" class="dots" aria-label="단계"></div>
+        <div id="taskText" class="task-text" aria-live="polite"></div>
+        <div id="subTask" class="sub-task"></div>
+      </div>
+      <button id="replayBtn" class="replay-btn" aria-label="다시 듣기"><span class="ico">🔊</span>다시 듣기</button>
+    </header>
+
+    <div class="corner">
+      <button id="exitBtn" class="small-btn">✕ 나가기</button>
+      <span id="playWho" class="who-chip small"></span>
+      <span id="inventory" class="inventory hidden"></span>
+    </div>
+
+    <div id="npcBubble" class="bubble hidden"><b class="name"></b><span class="text"></span></div>
+    <div id="hintCard" class="hint-card hidden"></div>
+    <div id="meBubble" class="me-bubble hidden"></div>
+    <div id="notice" class="notice hidden"></div>
+
+    <div class="controls">
+      <button id="turnLeft" class="turn-btn" aria-label="왼쪽으로 돌기">◀</button>
+      <div class="center-ctl">
+        <button id="actionBtn" class="action-btn hidden"></button>
+        <form id="typeBox" class="type-box hidden" autocomplete="off">
+          <input id="typeInput" placeholder="여기에 말을 써요" />
+          <button class="btn">말하기</button>
+        </form>
+        <button id="micBtn" class="mic-btn" data-state="off" aria-label="마이크">
+          <span class="ring"></span><span class="ico">🎤</span>
+        </button>
+        <div id="micLabel" class="mic-label"></div>
+      </div>
+      <button id="turnRight" class="turn-btn" aria-label="오른쪽으로 돌기">▶</button>
+    </div>
+    <button id="typeToggle" class="type-toggle" title="글자로 입력 (선생님용)">⌨️</button>
+
+    <div id="starPop" class="star-pop hidden"></div>
+
+    <!-- 시작 안내 -->
+    <div id="startOverlay" class="overlay">
+      <div class="overlay-card">
+        <div id="startEmoji" class="big-emoji"></div>
+        <h2 id="startTitle"></h2>
+        <p>🎧 이어폰을 꼈나요?<br />화면을 <b>밀면</b> 둘러보고, <b>누르면</b> 걸어가요.</p>
+        <button id="startBtn" class="btn big">시작하기</button>
+      </div>
+    </div>
+
+    <!-- 끝 -->
+    <div id="doneOverlay" class="overlay hidden">
+      <div class="overlay-card">
+        <div class="big-emoji">🎉</div>
+        <h2 id="doneTitle"></h2>
+        <ul id="doneList" class="done-list"></ul>
+        <div class="row">
+          <button id="againBtn" class="btn big">다시 하기</button>
+          <button id="otherBtn" class="btn big secondary">다른 장면</button>
+        </div>
+      </div>
     </div>
   </section>
 
-  <script type="module" src="./student.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

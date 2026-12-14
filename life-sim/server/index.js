@@ -6,11 +6,14 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { randomUUID } from 'node:crypto';
 import { store } from './store.js';
+import { getScene, publicScenes } from './scenes.js';
+import { judgeTurn, estimateClarity, aiEnabled } from './ai.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT) || 3000;
-const AI_ON = Boolean(process.env.ANTHROPIC_API_KEY);
+const AI_ON = aiEnabled();
 
 const app = express();
 app.use(express.json({ limit: '200kb' }));
@@ -62,6 +65,136 @@ app.get('/api/status', (req, res) => {
 
 app.get('/api/students', (req, res) => {
   res.json(store.listStudents());
+});
+
+
+app.get('/api/scenes', (req, res) => {
+  res.json(publicScenes());
+});
+
+// ── 연습 기록 (회차) ─────────────────────────────────
+// 음성은 받지도 저장하지도 않아요. 글자와 숫자로 된 분석 결과만 저장해요.
+const now = () => new Date().toISOString();
+const cleanText = (t) => String(t ?? '').slice(0, 300);
+
+function sessionOr404(req, res) {
+  const s = store.getSession(req.params.id);
+  if (!s) res.status(404).json({ error: '기록을 찾을 수 없어요' });
+  return s;
+}
+
+app.get('/api/sessions', (req, res) => {
+  res.json(store.listSessions({ studentId: req.query.studentId, sceneId: req.query.sceneId }));
+});
+
+app.post('/api/sessions', (req, res) => {
+  const { studentId, sceneId } = req.body || {};
+  const student = store.getStudent(studentId);
+  const scene = getScene(sceneId);
+  if (!student || !scene) return res.status(400).json({ error: '학생이나 장면을 찾을 수 없어요' });
+  const round = store.listSessions({ studentId, sceneId }).length + 1;
+  const session = store.addSession({
+    id: randomUUID(),
+    studentId,
+    sceneId,
+    round,
+    startedAt: now(),
+    endedAt: null,
+    completed: false,
+    aiMode: AI_ON ? 'claude' : 'offline',
+    steps: scene.steps.map((st) => ({ stepId: st.id, name: st.name, result: null, hintMax: 0, startedAt: null, endedAt: null })),
+    turns: [],
+  });
+  broadcast('record', { sessionId: session.id, studentId, sceneId });
+  res.json(session);
+});
+
+// NPC 첫마디, 안내 음성, 힌트 같은 '말'을 기록해요.
+app.post('/api/sessions/:id/log', (req, res) => {
+  const s = sessionOr404(req, res);
+  if (!s) return;
+  const { speaker, text, stepId, kind } = req.body || {};
+  if (!['npc', 'guide'].includes(speaker)) return res.status(400).json({ error: 'speaker가 올바르지 않아요' });
+  store.updateSession(s.id, (x) => x.turns.push({ at: now(), stepId, speaker, kind, text: cleanText(text) }));
+  res.json({ ok: true });
+});
+
+// 학생이 한 번 말했어요 → AI가 NPC 대답과 분석을 만들어요.
+app.post('/api/sessions/:id/turn', async (req, res) => {
+  const s = sessionOr404(req, res);
+  if (!s) return;
+  const scene = getScene(s.sceneId);
+  const b = req.body || {};
+  const idx = scene.steps.findIndex((st) => st.id === b.stepId);
+  if (idx < 0) return res.status(400).json({ error: '단계를 찾을 수 없어요' });
+  const step = scene.steps[idx];
+  const text = cleanText(b.text).trim();
+  const confidence = typeof b.confidence === 'number' ? Math.max(0, Math.min(1, b.confidence)) : null;
+
+  const judged = await judgeTurn({
+    scene,
+    step,
+    nextStep: scene.steps[idx + 1],
+    npcId: b.npcId || step.npc,
+    history: s.turns,
+    text,
+    confidence,
+  });
+  const clarity = estimateClarity(confidence, judged.intelligibility);
+  const analysis = {
+    fit: judged.fit,
+    fitReason: judged.fit_reason,
+    stepDone: judged.step_done,
+    latencySec: typeof b.latencySec === 'number' ? Math.round(b.latencySec * 10) / 10 : null,
+    hintLevel: Number(b.hintLevel) || 0,
+    volumeDb: typeof b.volumeDb === 'number' ? Math.round(b.volumeDb) : null,
+    volumeLabel: b.volumeLabel || null,
+    confidence,
+    intelligibility: judged.intelligibility,
+    clarity: clarity.score,
+    clarityLabel: clarity.label,
+    source: judged.source,
+  };
+  store.updateSession(s.id, (x) => {
+    x.turns.push({ at: now(), stepId: step.id, speaker: 'student', text, analysis });
+    x.turns.push({ at: now(), stepId: step.id, speaker: 'npc', text: judged.npc_say });
+  });
+  broadcast('record', { sessionId: s.id, studentId: s.studentId, sceneId: s.sceneId });
+  res.json({ npcSay: judged.npc_say, stepDone: judged.step_done, analysis });
+});
+
+// 한 단계가 끝났어요: 혼자 / 힌트 / 도움
+app.post('/api/sessions/:id/step', (req, res) => {
+  const s = sessionOr404(req, res);
+  if (!s) return;
+  const { stepId, result, hintMax, startedAt, endedAt } = req.body || {};
+  if (!['혼자', '힌트', '도움'].includes(result)) return res.status(400).json({ error: 'result가 올바르지 않아요' });
+  store.updateSession(s.id, (x) => {
+    const st = x.steps.find((k) => k.stepId === stepId);
+    if (st) Object.assign(st, { result, hintMax: Number(hintMax) || 0, startedAt, endedAt });
+  });
+  broadcast('record', { sessionId: s.id, studentId: s.studentId, sceneId: s.sceneId });
+  res.json({ ok: true });
+});
+
+app.post('/api/sessions/:id/end', (req, res) => {
+  const s = sessionOr404(req, res);
+  if (!s) return;
+  store.updateSession(s.id, (x) => {
+    x.endedAt = now();
+    x.completed = Boolean(req.body?.completed);
+  });
+  broadcast('record', { sessionId: s.id, studentId: s.studentId, sceneId: s.sceneId });
+  res.json({ ok: true });
+});
+
+// 시연용 예시 기록으로 되돌리기
+app.post('/api/demo/reset', (req, res) => {
+  store.resetToDemo();
+  live.clear();
+  broadcast('snapshot', []);
+  broadcast('record', {});
+  res.json({ ok: true });
 });
 
 app.listen(PORT, () => {

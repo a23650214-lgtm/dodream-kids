@@ -1,0 +1,396 @@
+// 1인칭 3D 세계
+// - 화면을 끌면(밀면) 둘러봐요.
+// - 바닥이나 물건을 누르면(클릭하면) 그쪽으로 걸어가요.
+// - ◀ ▶ 버튼으로 돌아요. (키보드 걷기는 일부러 넣지 않았어요)
+import * as THREE from 'three';
+
+const EYE = 1.5;
+const SPEED = 1.9; // 걷는 빠르기 (m/s)
+const RADIUS = 0.3;
+
+export class World {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(68, 1, 0.05, 200);
+    this.camera.rotation.order = 'YXZ';
+
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b2a0, 1.6));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+    sun.position.set(4, 10, 6);
+    this.scene.add(sun);
+
+    this.player = { pos: new THREE.Vector3(0, EYE, 0), yaw: 0, pitch: -0.05 };
+    this.yawTarget = null;
+    this.path = [];
+    this.onArrive = null;
+    this.frameHandlers = new Set();
+    this.onTap = null; // (hit) => void
+    this.time = 0;
+    this.clock = new THREE.Clock();
+    this.raycaster = new THREE.Raycaster();
+    this.locked = false; // true면 걷기·돌기 막기 (예: 대화 중이 아님, 필요 시)
+
+    this._bindInput();
+    this._resize();
+    new ResizeObserver(() => this._resize()).observe(canvas);
+    this.renderer.setAnimationLoop(() => this._loop());
+  }
+
+  // ── 장면 불러오기 ───────────────────────────────
+  load(sceneModule, kitHelpers) {
+    if (this.root) this.scene.remove(this.root);
+    this.root = new THREE.Group();
+    this.scene.add(this.root);
+    this.obstacles = [];
+    this.floors = [];
+    this.tappables = [];
+    this.npcs = {};
+    this.marker = null;
+    this.clearHighlight();
+    this.path = [];
+    this.frameHandlers.clear();
+    const info = sceneModule.build(kitHelpers, this);
+    this.route = info.route || null;
+    this.bounds = info.bounds; // {minX,maxX,minZ,maxZ}
+    this.scene.background = new THREE.Color(info.sky || '#cfe6f7');
+    this.scene.fog = new THREE.Fog(info.sky || '#cfe6f7', 18, 60);
+    this.player.pos.set(info.spawn.x, EYE, info.spawn.z);
+    this.player.yaw = info.spawn.yaw ?? 0;
+    this.player.pitch = -0.05;
+    this._makeMarker();
+    return info;
+  }
+
+  add(obj) {
+    this.root.add(obj);
+    return obj;
+  }
+  addFloor(mesh) {
+    this.root.add(mesh);
+    this.floors.push(mesh);
+    return mesh;
+  }
+  // 부딪히는 물건 (위에서 본 사각형)
+  block(x, z, w, d) {
+    this.obstacles.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
+  }
+  // 누를 수 있는 물건
+  tappable(obj, id, opts = {}) {
+    obj.traverse((o) => (o.userData.tapId = id));
+    obj.userData.tapId = id;
+    obj.userData.tapOpts = opts; // { stand: {x,z} 걸어가서 설 곳 }
+    this.tappables.push(obj);
+    return obj;
+  }
+  addNpc(id, obj, { stand, face }) {
+    this.root.add(obj);
+    this.tappable(obj, 'npc:' + id, { stand });
+    this.npcs[id] = { obj, stand, face, speaking: false };
+    if (face) obj.lookAt(face.x, 0, face.z);
+    return obj;
+  }
+
+  // ── 입력: 끌어서 둘러보기 + 눌러서 걷기 ───────────────
+  _bindInput() {
+    const c = this.canvas;
+    let down = null;
+    c.addEventListener('pointerdown', (e) => {
+      if (down) return; // 두 번째 손가락은 무시
+      down = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, t: performance.now(), moved: false };
+      c.setPointerCapture(e.pointerId);
+    });
+    c.addEventListener('pointermove', (e) => {
+      if (!down || e.pointerId !== down.id) return;
+      const dx = e.clientX - down.lx;
+      const dy = e.clientY - down.ly;
+      down.lx = e.clientX;
+      down.ly = e.clientY;
+      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) down.moved = true;
+      if (down.moved) {
+        const k = e.pointerType === 'touch' ? 0.006 : 0.004;
+        this.player.yaw += dx * k;
+        this.player.pitch = THREE.MathUtils.clamp(this.player.pitch + dy * k * 0.7, -0.6, 0.35);
+        this.yawTarget = null;
+      }
+    });
+    const up = (e) => {
+      if (!down || e.pointerId !== down.id) return;
+      const wasTap = !down.moved && performance.now() - down.t < 600;
+      down = null;
+      if (wasTap) this._tap(e.clientX, e.clientY);
+    };
+    c.addEventListener('pointerup', up);
+    c.addEventListener('pointercancel', () => (down = null));
+    c.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
+  _tap(clientX, clientY) {
+    const r = this.canvas.getBoundingClientRect();
+    const ndc = new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+    this.raycaster.setFromCamera(ndc, this.camera);
+    const hits = this.raycaster.intersectObjects([...this.tappables, ...this.floors], true);
+    for (const h of hits) {
+      if (h.distance > 40) break;
+      let o = h.object;
+      while (o && !o.userData.tapId && o.parent) o = o.parent;
+      if (o?.userData.tapId) {
+        let root = o;
+        while (root.parent && root.parent.userData.tapId === o.userData.tapId) root = root.parent;
+        this.onTap?.({ kind: 'object', id: o.userData.tapId, object: root, point: h.point });
+        return;
+      }
+      if (this.floors.includes(h.object)) {
+        this.onTap?.({ kind: 'floor', point: h.point });
+        return;
+      }
+    }
+  }
+
+  // ── 걷기 ──────────────────────────────────────
+  walkTo(x, z, onArrive) {
+    const p = this._clampToBounds(x, z);
+    const from = { x: this.player.pos.x, z: this.player.pos.z };
+    const pts = this.route ? this.route(from, p) : [p];
+    this.path = pts.map((q) => this._clampToBounds(q.x, q.z));
+    this.onArrive = onArrive || null;
+    this.yawTarget = null;
+    this._showMarker(p.x, p.z);
+  }
+  stop() {
+    this.path = [];
+    this.onArrive = null;
+    this._hideMarker();
+  }
+  get walking() {
+    return this.path.length > 0;
+  }
+  distTo(x, z) {
+    return Math.hypot(this.player.pos.x - x, this.player.pos.z - z);
+  }
+  // 버튼으로 돌기 (부드럽게)
+  turn(rad) {
+    const base = this.yawTarget ?? this.player.yaw;
+    this.yawTarget = base + rad;
+  }
+  faceTo(x, z) {
+    const dx = x - this.player.pos.x;
+    const dz = z - this.player.pos.z;
+    let target = Math.atan2(-dx, -dz);
+    // 가까운 쪽으로 돌기
+    while (target - this.player.yaw > Math.PI) target -= Math.PI * 2;
+    while (target - this.player.yaw < -Math.PI) target += Math.PI * 2;
+    this.yawTarget = target;
+  }
+
+  _clampToBounds(x, z) {
+    const b = this.bounds;
+    if (!b) return { x, z };
+    return {
+      x: THREE.MathUtils.clamp(x, b.minX + RADIUS, b.maxX - RADIUS),
+      z: THREE.MathUtils.clamp(z, b.minZ + RADIUS, b.maxZ - RADIUS),
+    };
+  }
+  _collides(x, z) {
+    for (const o of this.obstacles) {
+      if (x > o.minX - RADIUS && x < o.maxX + RADIUS && z > o.minZ - RADIUS && z < o.maxZ + RADIUS) return true;
+    }
+    return false;
+  }
+
+  _move(dt) {
+    if (!this.path.length) return;
+    const target = this.path[0];
+    const p = this.player.pos;
+    const dx = target.x - p.x;
+    const dz = target.z - p.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist < 0.08) {
+      this.path.shift();
+      if (!this.path.length) {
+        this._hideMarker();
+        const cb = this.onArrive;
+        this.onArrive = null;
+        cb?.();
+      }
+      return;
+    }
+    // 걷는 방향을 바라보기
+    let want = Math.atan2(-dx, -dz);
+    while (want - this.player.yaw > Math.PI) want -= Math.PI * 2;
+    while (want - this.player.yaw < -Math.PI) want += Math.PI * 2;
+    this.player.yaw += (want - this.player.yaw) * Math.min(1, dt * 5);
+
+    const step = Math.min(dist, SPEED * dt);
+    const nx = p.x + (dx / dist) * step;
+    const nz = p.z + (dz / dist) * step;
+    if (!this._collides(nx, nz)) {
+      p.x = nx;
+      p.z = nz;
+    } else if (!this._collides(nx, p.z)) {
+      p.x = nx;
+    } else if (!this._collides(p.x, nz)) {
+      p.z = nz;
+    } else {
+      // 막혔어요: 그 자리에서 멈춰요
+      this.path = [];
+      this._hideMarker();
+      const cb = this.onArrive;
+      this.onArrive = null;
+      cb?.({ blocked: true });
+    }
+    // 걸을 때 살짝 흔들림
+    p.y = EYE + Math.sin(this.time * 9) * 0.015;
+  }
+
+  // ── 눌렀을 때 표시와 반짝이는 도움 표시 ─────────────
+  _makeMarker() {
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.22, 0.32, 32),
+      new THREE.MeshBasicMaterial({ color: 0x2f6fde, transparent: true, opacity: 0.8, side: THREE.DoubleSide }),
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.visible = false;
+    this.root.add(ring);
+    this.marker = ring;
+  }
+  _showMarker(x, z) {
+    this.marker.position.set(x, 0.02, z);
+    this.marker.visible = true;
+  }
+  _hideMarker() {
+    if (this.marker) this.marker.visible = false;
+  }
+
+  // 반짝이는 화살표와 바닥 원 (2단계 힌트)
+  highlight(target) {
+    this.clearHighlight();
+    const g = new THREE.Group();
+    const color = 0xffb703;
+    const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.34, 4), new THREE.MeshBasicMaterial({ color }));
+    arrow.rotation.x = Math.PI;
+    g.add(arrow);
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.35, 0.5, 40),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, side: THREE.DoubleSide }),
+    );
+    ring.rotation.x = -Math.PI / 2;
+    this.scene.add(g);
+    this.scene.add(ring);
+    let pos;
+    let glowObj = null;
+    if (target.isObject3D) {
+      glowObj = target;
+      const b = new THREE.Box3().setFromObject(target);
+      pos = new THREE.Vector3((b.min.x + b.max.x) / 2, b.max.y + 0.35, (b.min.z + b.max.z) / 2);
+      ring.position.set(pos.x, 0.03, pos.z);
+      ring.visible = false;
+      // 물건을 반짝이게
+      const saved = [];
+      target.traverse((o) => {
+        if (o.isMesh && o.material?.emissive) {
+          saved.push([o, o.material]);
+          o.material = o.material.clone();
+        }
+      });
+      this._glow = saved;
+    } else {
+      pos = new THREE.Vector3(target.x, 1.2, target.z);
+      ring.position.set(target.x, 0.03, target.z);
+    }
+    g.position.copy(pos);
+    this._hl = { g, ring, base: pos.y, glowObj };
+  }
+  clearHighlight() {
+    if (this._hl) {
+      this.scene.remove(this._hl.g);
+      this.scene.remove(this._hl.ring);
+      this._hl = null;
+    }
+    if (this._glow) {
+      for (const [o, m] of this._glow) {
+        o.material.dispose();
+        o.material = m;
+      }
+      this._glow = null;
+    }
+  }
+
+  // ── 말풍선 위치 계산 ───────────────────────────────
+  screenPos(vec3) {
+    const v = vec3.clone().project(this.camera);
+    const r = this.canvas.getBoundingClientRect();
+    return {
+      x: r.left + ((v.x + 1) / 2) * r.width,
+      y: r.top + ((1 - v.y) / 2) * r.height,
+      visible: v.z < 1 && v.x > -1.1 && v.x < 1.1 && v.y > -1.1 && v.y < 1.1,
+    };
+  }
+  npcHeadPos(id) {
+    const n = this.npcs[id];
+    if (!n) return null;
+    const p = new THREE.Vector3();
+    n.obj.getWorldPosition(p);
+    p.y += n.obj.userData.headY || 1.9;
+    return p;
+  }
+  setSpeaking(id, on) {
+    if (this.npcs[id]) this.npcs[id].speaking = on;
+  }
+
+  onFrame(fn) {
+    this.frameHandlers.add(fn);
+    return () => this.frameHandlers.delete(fn);
+  }
+
+  // ── 매 프레임 ─────────────────────────────────────
+  _loop() {
+    const dt = Math.min(this.clock.getDelta(), 0.05);
+    this.time += dt;
+    if (!this.root) return;
+    this._move(dt);
+    if (this.yawTarget != null) {
+      const d = this.yawTarget - this.player.yaw;
+      this.player.yaw += d * Math.min(1, dt * 6);
+      if (Math.abs(d) < 0.002) this.yawTarget = null;
+    }
+    const cam = this.camera;
+    cam.position.copy(this.player.pos);
+    cam.rotation.y = this.player.yaw;
+    cam.rotation.x = this.player.pitch;
+
+    // NPC: 숨쉬기 + 말할 때 고개·입 움직임
+    for (const n of Object.values(this.npcs)) {
+      const head = n.obj.userData.head;
+      const mouth = n.obj.userData.mouth;
+      if (head) head.position.y = 1.62 + Math.sin(this.time * 2) * 0.008 + (n.speaking ? Math.abs(Math.sin(this.time * 9)) * 0.02 : 0);
+      if (mouth) mouth.scale.y = n.speaking ? 1 + Math.abs(Math.sin(this.time * 14)) * 3 : 1;
+    }
+    if (this._hl) {
+      const s = Math.sin(this.time * 4);
+      this._hl.g.position.y = this._hl.base + s * 0.1;
+      this._hl.g.rotation.y += dt * 2;
+      this._hl.ring.scale.setScalar(1 + s * 0.12);
+      if (this._glow) {
+        const k = 0.35 + 0.3 * (s + 1);
+        for (const [o] of this._glow) o.material.emissive.setRGB(k, k * 0.75, 0);
+      }
+    }
+    if (this.marker?.visible) this.marker.rotation.z += dt;
+    for (const fn of this.frameHandlers) fn(dt, this.time);
+    this.renderer.render(this.scene, cam);
+  }
+
+  _resize() {
+    const w = this.canvas.clientWidth || window.innerWidth;
+    const h = this.canvas.clientHeight || window.innerHeight;
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    // 세로 화면(태블릿 세워 들기)에서도 너무 좁아 보이지 않게
+    this.camera.fov = w < h ? 80 : 68;
+    this.camera.updateProjectionMatrix();
+  }
+}
