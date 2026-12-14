@@ -7,6 +7,7 @@ import * as THREE from 'three';
 const EYE = 1.5;
 const SPEED = 1.9; // 걷는 빠르기 (m/s)
 const RADIUS = 0.3;
+const GAP = 0.15; // 길 찾을 때 물건과 띄우는 여유
 
 export class World {
   constructor(canvas) {
@@ -133,8 +134,13 @@ export class World {
     const ndc = new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
     this.raycaster.setFromCamera(ndc, this.camera);
     const hits = this.raycaster.intersectObjects([...this.tappables, ...this.floors], true);
+    const shown = (o) => {
+      for (; o; o = o.parent) if (!o.visible) return false;
+      return true;
+    };
     for (const h of hits) {
       if (h.distance > 40) break;
+      if (!shown(h.object)) continue; // 숨겨진 물건은 누를 수 없어요
       let o = h.object;
       while (o && !o.userData.tapId && o.parent) o = o.parent;
       if (o?.userData.tapId) {
@@ -154,8 +160,16 @@ export class World {
   walkTo(x, z, onArrive) {
     const p = this._clampToBounds(x, z);
     const from = { x: this.player.pos.x, z: this.player.pos.z };
-    const pts = this.route ? this.route(from, p) : [p];
-    this.path = pts.map((q) => this._clampToBounds(q.x, q.z));
+    const pts = (this.route ? this.route(from, p) : [p]).map((q) => this._clampToBounds(q.x, q.z));
+    // 물건을 돌아서 가는 길 찾기
+    const full = [];
+    let cur = from;
+    for (const q of pts) {
+      full.push(...(this._findPath(cur, q) || [q]));
+      cur = q;
+    }
+    this.path = full;
+    this._replanned = false;
     this.onArrive = onArrive || null;
     this.yawTarget = null;
     this._showMarker(p.x, p.z);
@@ -194,9 +208,146 @@ export class World {
       z: THREE.MathUtils.clamp(z, b.minZ + RADIUS, b.maxZ - RADIUS),
     };
   }
-  _collides(x, z) {
+  // ── 길 찾기 (격자 A*) ──────────────────────────────
+  _grid() {
+    if (this._g && this._g.obstacles === this.obstacles.length) return this._g;
+    const b = this.bounds;
+    const cs = 0.25;
+    const nx = Math.ceil((b.maxX - b.minX) / cs);
+    const nz = Math.ceil((b.maxZ - b.minZ) / cs);
+    const free = new Uint8Array(nx * nz);
+    for (let i = 0; i < nx; i++)
+      for (let j = 0; j < nz; j++) {
+        const x = b.minX + (i + 0.5) * cs;
+        const z = b.minZ + (j + 0.5) * cs;
+        free[j * nx + i] = x > b.minX + RADIUS && x < b.maxX - RADIUS && z > b.minZ + RADIUS && z < b.maxZ - RADIUS && !this._collides(x, z, GAP) ? 1 : 0;
+      }
+    this._g = { cs, nx, nz, free, obstacles: this.obstacles.length };
+    return this._g;
+  }
+  _clearLine(a, b, extra = GAP) {
+    const d = Math.hypot(b.x - a.x, b.z - a.z);
+    const n = Math.ceil(d / 0.1);
+    for (let k = 1; k <= n; k++) {
+      const t = k / n;
+      if (this._collides(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, extra)) return false;
+    }
+    return true;
+  }
+  _findPath(from, to) {
+    if (!this.bounds || this._clearLine(from, to, 0.02)) return [to];
+    const g = this._grid();
+    const b = this.bounds;
+    const cell = (p) => [
+      Math.max(0, Math.min(g.nx - 1, Math.floor((p.x - b.minX) / g.cs))),
+      Math.max(0, Math.min(g.nz - 1, Math.floor((p.z - b.minZ) / g.cs))),
+    ];
+    const center = (i, j) => ({ x: b.minX + (i + 0.5) * g.cs, z: b.minZ + (j + 0.5) * g.cs });
+    // 막힌 칸이면 가장 가까운 빈칸으로
+    const nearestFree = ([i, j]) => {
+      if (g.free[j * g.nx + i]) return [i, j];
+      for (let r = 1; r < 40; r++)
+        for (let di = -r; di <= r; di++)
+          for (const dj of [-r, r]) {
+            for (const [a, c] of [[i + di, j + dj], [i + dj, j + di]]) {
+              if (a >= 0 && c >= 0 && a < g.nx && c < g.nz && g.free[c * g.nx + a]) return [a, c];
+            }
+          }
+      return null;
+    };
+    const s = nearestFree(cell(from));
+    const t = nearestFree(cell(to));
+    if (!s || !t) return null;
+    const N = g.nx * g.nz;
+    const gs = new Float32Array(N).fill(Infinity);
+    const came = new Int32Array(N).fill(-1);
+    const closed = new Uint8Array(N);
+    const si = s[1] * g.nx + s[0];
+    const ti = t[1] * g.nx + t[0];
+    const h = (k) => Math.hypot((k % g.nx) - t[0], Math.floor(k / g.nx) - t[1]);
+    // 작은 우선순위 큐
+    const heap = [];
+    const push = (k, f) => {
+      heap.push([f, k]);
+      let i = heap.length - 1;
+      while (i > 0) {
+        const pI = (i - 1) >> 1;
+        if (heap[pI][0] <= heap[i][0]) break;
+        [heap[pI], heap[i]] = [heap[i], heap[pI]];
+        i = pI;
+      }
+    };
+    const pop = () => {
+      const top = heap[0];
+      const last = heap.pop();
+      if (heap.length) {
+        heap[0] = last;
+        let i = 0;
+        for (;;) {
+          const l = 2 * i + 1;
+          const r = l + 1;
+          let m = i;
+          if (l < heap.length && heap[l][0] < heap[m][0]) m = l;
+          if (r < heap.length && heap[r][0] < heap[m][0]) m = r;
+          if (m === i) break;
+          [heap[m], heap[i]] = [heap[i], heap[m]];
+          i = m;
+        }
+      }
+      return top[1];
+    };
+    gs[si] = 0;
+    push(si, h(si));
+    const dirs = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
+    let found = false;
+    while (heap.length) {
+      const k = pop();
+      if (k === ti) {
+        found = true;
+        break;
+      }
+      if (closed[k]) continue;
+      closed[k] = 1;
+      const ki = k % g.nx;
+      const kj = Math.floor(k / g.nx);
+      for (const [dx, dz, c] of dirs) {
+        const a = ki + dx;
+        const bb = kj + dz;
+        if (a < 0 || bb < 0 || a >= g.nx || bb >= g.nz) continue;
+        const n = bb * g.nx + a;
+        if (!g.free[n] || closed[n]) continue;
+        if (dx && dz && (!g.free[kj * g.nx + a] || !g.free[bb * g.nx + ki])) continue; // 모서리 끼임 방지
+        const ng = gs[k] + c;
+        if (ng < gs[n]) {
+          gs[n] = ng;
+          came[n] = k;
+          push(n, ng + h(n));
+        }
+      }
+    }
+    if (!found) return null;
+    const cells = [];
+    for (let k = ti; k !== -1; k = came[k]) cells.unshift(center(k % g.nx, Math.floor(k / g.nx)));
+    const endFree = !this._collides(to.x, to.z);
+    cells.push(endFree ? to : cells[cells.length - 1]);
+    // 길 다듬기: 곧게 갈 수 있는 곳은 건너뛰어요
+    const out = [];
+    let a = from;
+    let i = 0;
+    while (i < cells.length) {
+      let j = cells.length - 1;
+      while (j > i && !this._clearLine(a, cells[j])) j--;
+      out.push(cells[j]);
+      a = cells[j];
+      i = j + 1;
+    }
+    return out;
+  }
+
+  _collides(x, z, extra = 0) {
+    const r = RADIUS + extra;
     for (const o of this.obstacles) {
-      if (x > o.minX - RADIUS && x < o.maxX + RADIUS && z > o.minZ - RADIUS && z < o.maxZ + RADIUS) return true;
+      if (x > o.minX - r && x < o.maxX + r && z > o.minZ - r && z < o.maxZ + r) return true;
     }
     return false;
   }
@@ -208,7 +359,7 @@ export class World {
     const dx = target.x - p.x;
     const dz = target.z - p.z;
     const dist = Math.hypot(dx, dz);
-    if (dist < 0.08) {
+    if (dist < (this.path.length > 1 ? 0.03 : 0.08)) {
       this.path.shift();
       if (!this.path.length) {
         this._hideMarker();
@@ -234,8 +385,13 @@ export class World {
       p.x = nx;
     } else if (!this._collides(p.x, nz)) {
       p.z = nz;
+    } else if (!this._replanned) {
+      // 막혔어요: 한 번 길을 다시 찾아봐요
+      this._replanned = true;
+      const goal = this.path[this.path.length - 1];
+      this.path = this._findPath({ x: p.x, z: p.z }, goal) || [];
     } else {
-      // 막혔어요: 그 자리에서 멈춰요
+      // 그래도 막히면 그 자리에서 멈춰요
       this.path = [];
       this._hideMarker();
       const cb = this.onArrive;

@@ -58,7 +58,8 @@ export class Game {
     if (step.type === 'speak') this.runSpeak(token);
     else {
       if (step.type === 'action') this.ui.setAction(step.actionLabel, () => this.doAction());
-      if (step.type !== 'wait') this.armMoveHint(token);
+      // 장면이 직접 힌트 시작 시점을 정할 수도 있어요 (예: 내 번호를 부른 뒤부터)
+      if (step.type !== 'wait' && !this.behavior.manualHints) this.armMoveHint(token);
     }
   }
 
@@ -293,6 +294,8 @@ export class Game {
     }
     const id = hit.id;
     const obj = hit.object;
+    // 걸어가지 않고 바로 반응해야 하는 물건 (예: 모르는 사람의 차)
+    if (this.behavior.instantTap?.(this, id) === true) return;
     const opts = obj.userData.tapOpts || {};
     const pos = obj.getWorldPosition ? obj.position : hit.point;
     if (id.startsWith('npc:')) {
@@ -397,7 +400,7 @@ export class Game {
   async npcSay(npcId, text, { log = true } = {}) {
     this.lastNpcLine = text;
     this.world.setSpeaking(npcId, true);
-    this.ui.npcSay(npcId, this.scene.npcs[npcId]?.name || '직원', text);
+    this.ui.npcSay(npcId, this.scene.npcs[npcId]?.name || this.module.npcNames?.[npcId] || '직원', text);
     if (log) this.api.post(`/api/sessions/${this.session.id}/log`, { speaker: 'npc', text, stepId: this.step?.id, kind: 'npc' }).catch(() => {});
     this.pushLive({ micState: 'npc' });
     await this.voice.say(text, 'npc');

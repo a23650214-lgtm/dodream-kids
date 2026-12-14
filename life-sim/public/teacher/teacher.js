@@ -299,6 +299,7 @@ function chipsFor(a) {
     ${a.latencySec != null ? `<span class="chip">말 시작 ${a.latencySec}초</span>` : ''}
     ${a.hintLevel ? `<span class="chip">${a.hintLevel === 2 ? '도움' : '힌트'} 뒤</span>` : ''}
     ${a.volumeLabel ? `<span class="chip" data-tip="${a.volumeDb} dB">목소리 ${a.volumeLabel} <span class="est">추정</span></span>` : ''}
+    ${a.source && a.source.startsWith('offline') ? `<span class="chip" data-tip="AI 대신 미리 정한 낱말 규칙으로 판단했어요">규칙 판단</span>` : ''}
     ${a.clarity != null ? `<span class="chip" data-tip="음성 인식 신뢰도 ${a.confidence ?? '없음'} · ${esc(a.intelligibility)}">명료도 ${a.clarity}점 <span class="est">추정</span></span>` : ''}
   </div>`;
 }
