@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>교사 화면 · 생활 장면 말하기 연습</title>
+  <link rel="stylesheet" href="/shared/base.css" />
+  <link rel="stylesheet" href="./teacher.css" />
+</head>
+<body>
+  <header class="top">
+    <h1>🧑‍🏫 교사 화면</h1>
+    <div class="top-badges">
+      <span class="badge-privacy">🔒 음성은 저장하지 않아요 · 글자로 바뀐 말과 분석 결과만 저장해요</span>
+      <span id="aiMode" class="badge-ai"></span>
+      <span id="conn" class="badge-conn">연결 중…</span>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>수업 중 실시간</h2>
+      <div id="cards" class="cards"></div>
+    </section>
+    <section>
+      <h2>수업 후 리포트</h2>
+      <p class="muted">리포트는 편의점 장면 단계에서 만들어요.</p>
+    </section>
+  </main>
+
+  <script type="module" src="./teacher.js"></script>
+</body>
+</html>

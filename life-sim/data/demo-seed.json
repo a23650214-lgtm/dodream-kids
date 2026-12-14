@@ -1,0 +1,9 @@
+{
+  "demo": true,
+  "students": [
+    { "id": "s1", "name": "김하늘", "avatar": "🐻", "demo": true, "iepGoal": "장면 단계 중 80% 이상 혼자 해내기" },
+    { "id": "s2", "name": "이바다", "avatar": "🐰", "demo": true, "iepGoal": "장면 단계 중 80% 이상 혼자 해내기" },
+    { "id": "s3", "name": "박구름", "avatar": "🦊", "demo": true, "iepGoal": "장면 단계 중 60% 이상 혼자 해내기" }
+  ],
+  "sessions": []
+}

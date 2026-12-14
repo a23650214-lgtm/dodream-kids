@@ -1,0 +1,46 @@
+/* 공통 스타일: 크고, 대비가 분명하고, 차분한 색 */
+:root {
+  --bg: #f6f4ee;
+  --card: #ffffff;
+  --ink: #1f2a37;
+  --muted: #5b6573;
+  --line: #e3dfd3;
+  --primary: #2f6fde;
+  --primary-ink: #ffffff;
+  --ok: #1f9d6b;
+  --warn: #e08a00;
+  --alert: #d64545;
+  --demo: #8a5cf6;
+  --radius: 18px;
+  --shadow: 0 6px 20px rgba(31, 42, 55, 0.08);
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+button { font: inherit; cursor: pointer; }
+a { color: var(--primary); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 56px; padding: 0 22px; border: 0; border-radius: 14px;
+  background: var(--primary); color: var(--primary-ink);
+  font-size: 20px; font-weight: 700; text-decoration: none;
+  box-shadow: var(--shadow);
+}
+.btn.secondary { background: var(--card); color: var(--ink); border: 2px solid var(--line); }
+.btn:focus-visible { outline: 4px solid #ffbf47; outline-offset: 2px; }
+
+.badge-demo {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px; border-radius: 999px;
+  background: #efe8ff; color: var(--demo); font-weight: 700; font-size: 14px;
+  border: 1.5px solid #d6c7ff;
+}
+.badge-privacy {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px; border-radius: 999px;
+  background: #e7f6ef; color: var(--ok); font-weight: 700; font-size: 14px;
+  border: 1.5px solid #bfe7d3;
+}

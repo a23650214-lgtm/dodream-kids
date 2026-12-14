@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>학생 화면 · 생활 장면 말하기 연습</title>
+  <link rel="stylesheet" href="/shared/base.css" />
+  <link rel="stylesheet" href="./student.css" />
+</head>
+<body>
+  <!-- 1) 학생 고르기 -->
+  <section id="pick" class="screen">
+    <h1>누가 연습하나요?</h1>
+    <div id="studentList" class="student-list"></div>
+    <p class="hint">🎧 이어폰을 끼고 시작해요</p>
+  </section>
+
+  <!-- 2) 3D 장면 (다음 단계에서 채워요) -->
+  <section id="play" class="screen hidden">
+    <div class="placeholder">
+      <div class="emoji">🏪</div>
+      <p><b id="whoName"></b> 학생, 반가워요!</p>
+      <p class="sub">편의점 3D 공간은 다음 단계에서 만들어요.</p>
+    </div>
+  </section>
+
+  <script type="module" src="./student.js"></script>
+</body>
+</html>

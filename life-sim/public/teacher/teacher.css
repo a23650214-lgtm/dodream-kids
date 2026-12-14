@@ -1,0 +1,18 @@
+.top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  padding: 18px 28px; background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+.top h1 { margin: 0; font-size: 26px; }
+.top-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+.badge-ai, .badge-conn { padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; background: #eef2f7; color: var(--muted); border: 1.5px solid var(--line); }
+.badge-conn.on { background: #e7f6ef; color: var(--ok); border-color: #bfe7d3; }
+main { max-width: 1200px; margin: 0 auto; padding: 24px 28px 60px; }
+h2 { font-size: 22px; margin: 18px 0 14px; }
+.muted { color: var(--muted); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 20px; border: 2px solid var(--line); }
+.card .who { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; }
+.card .who .avatar { font-size: 36px; }
+.card .state { margin-top: 10px; font-size: 17px; color: var(--muted); }
+.card.online { border-color: #bfe7d3; }
+.card .dot { width: 12px; height: 12px; border-radius: 50%; background: #c9ced6; margin-left: auto; }
+.card.online .dot { background: var(--ok); }
+.card .badge-demo { margin-top: 10px; }

@@ -1,0 +1,22 @@
+{
+  "name": "life-sim",
+  "version": "1.0.0",
+  "description": "생활 장면 말하기 연습 (특수학급용 1인칭 3D)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "three": "^0.187.0"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}

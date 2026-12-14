@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>생활 장면 말하기 연습</title>
+  <link rel="stylesheet" href="/shared/base.css" />
+  <style>
+    main { max-width: 760px; margin: 0 auto; padding: 56px 24px; text-align: center; }
+    h1 { font-size: 40px; margin: 0 0 8px; }
+    p.lead { font-size: 20px; color: var(--muted); margin: 0 0 40px; line-height: 1.6; }
+    .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .choice { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 32px 20px; text-decoration: none; color: var(--ink); border: 2px solid var(--line); }
+    .choice:hover { border-color: var(--primary); }
+    .choice .emoji { font-size: 64px; }
+    .choice h2 { margin: 12px 0 6px; font-size: 26px; }
+    .choice p { margin: 0; color: var(--muted); }
+    footer { margin-top: 36px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    @media (max-width: 560px) { .choices { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>🏪 생활 장면 말하기 연습</h1>
+    <p class="lead">편의점·햄버거 가게·약국·횡단보도를<br />가상 공간에서 먼저 겪어 보고, 말로 연습해요.</p>
+    <div class="choices">
+      <a class="choice" href="/student/"><div class="emoji">🧒</div><h2>학생 화면</h2><p>이어폰을 끼고 시작해요</p></a>
+      <a class="choice" href="/teacher/"><div class="emoji">🧑‍🏫</div><h2>교사 화면</h2><p>실시간 보기와 리포트</p></a>
+    </div>
+    <footer>
+      <span class="badge-privacy">🔒 음성은 저장하지 않아요</span>
+      <span class="badge-demo">시연용 예시 학생이 들어 있어요</span>
+    </footer>
+  </main>
+</body>
+</html>

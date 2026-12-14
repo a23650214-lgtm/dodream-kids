@@ -1,0 +1,14 @@
+body { overflow: hidden; }
+.screen { position: fixed; inset: 0; }
+.hidden { display: none !important; }
+#pick { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 24px; }
+#pick h1 { font-size: 40px; margin: 0; }
+.student-list { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+.student-btn { width: 200px; padding: 26px 10px; background: var(--card); border: 3px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow); font-size: 26px; font-weight: 800; color: var(--ink); }
+.student-btn .avatar { display: block; font-size: 72px; margin-bottom: 8px; }
+.student-btn:hover, .student-btn:focus-visible { border-color: var(--primary); }
+.hint { font-size: 22px; color: var(--muted); margin: 0; }
+.placeholder { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 26px; }
+.placeholder .emoji { font-size: 96px; }
+.placeholder .sub { color: var(--muted); font-size: 20px; }
