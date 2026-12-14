@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>사진 장면 위치 맞추기</title>
+  <link rel="stylesheet" href="/shared/base.css" />
+  <script type="importmap">
+    { "imports": { "three": "/vendor/three/build/three.module.js" } }
+  </script>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #111827; font-family: sans-serif; }
+    #pano { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+    .bar { position: absolute; left: 12px; right: 12px; top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      background: rgba(255,255,255,.95); border-radius: 14px; padding: 10px 12px; box-shadow: 0 4px 16px rgba(0,0,0,.2); font-size: 15px; }
+    .bar select, .bar button { font-size: 15px; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; }
+    .bar button.on { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .bar .sp { flex: 1; }
+    .cross { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px; pointer-events: none; }
+    .cross::before, .cross::after { content: ''; position: absolute; background: #ff3b30; }
+    .cross::before { left: 12px; top: 0; width: 2px; height: 26px; }
+    .cross::after { top: 12px; left: 0; height: 2px; width: 26px; }
+    .out { position: absolute; left: 12px; bottom: 12px; max-width: 560px; background: rgba(17,24,39,.92); color: #fff; border-radius: 14px;
+      padding: 12px 14px; font-size: 15px; line-height: 1.55; }
+    .out code { display: block; background: #0b1220; color: #a7f3d0; padding: 8px 10px; border-radius: 8px; margin: 6px 0; white-space: pre-wrap; user-select: all; }
+    .out button { font-size: 14px; padding: 5px 10px; border-radius: 8px; border: 0; background: #22c55e; color: #052e16; font-weight: 700; cursor: pointer; }
+    .dot { position: absolute; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: #ffb703; border: 2px solid #fff; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <canvas id="pano"></canvas>
+  <div class="cross"></div>
+  <div class="bar">
+    <b>📐 위치 맞추기</b>
+    <select id="sceneSel"></select>
+    <select id="nodeSel"></select>
+    <button id="rectBtn" title="두 곳을 눌러서 네모(누를 영역·가릴 곳) 크기를 재요">▭ 네모 재기</button>
+    <button id="talkBtn" title="직원 영상: 가만히 / 말하기">🗣 말하기 영상</button>
+    <button id="reloadBtn">↻ 설정 다시 불러오기</button>
+    <span class="sp"></span>
+    <span id="center">가운데: -</span>
+  </div>
+  <div class="out" id="out">
+    화면을 밀어서 둘러보고, <b>원하는 곳을 눌러요</b>. 그곳의 각도(yaw, pitch)가 여기에 나와요.<br>
+    바닥의 이동 표시를 누르면 다른 위치로 가요. 이 화면은 기록을 남기지 않아요.
+  </div>
+  <div class="dot" id="dot1" hidden></div>
+  <script type="module">
+    import { PanoWorld } from './pano.js';
+    const $ = (s) => document.querySelector(s);
+    const params = new URLSearchParams(location.search);
+    const world = new PanoWorld($('#pano'), { edit: true });
+    const r1 = (n) => Math.round(n * 10) / 10;
+    let file = null;
+    let rectMode = false;
+    let first = null;
+
+    const index = await (await fetch('/scenes/index.json', { cache: 'no-store' })).json();
+    const files = [...new Set(Object.entries(index).filter(([k]) => !k.startsWith('_')).map(([, v]) => v))];
+    for (const f of files) $('#sceneSel').append(new Option(f, f));
+    file = params.get('scene') ? `${params.get('scene')}.json` : files[0];
+    $('#sceneSel').value = file;
+
+    async function load(keepNode) {
+      const cfg = await (await fetch(`/scenes/${file}`, { cache: 'no-store' })).json();
+      const node = keepNode && cfg.nodes[keepNode] ? keepNode : cfg.start;
+      cfg.start = node;
+      await world.load(cfg);
+      $('#nodeSel').innerHTML = '';
+      for (const [id, n] of Object.entries(cfg.nodes)) $('#nodeSel').append(new Option(`${n.name} (${id})`, id));
+      $('#nodeSel').value = node;
+      world.onFrame(() => {
+        const c = world.centerDeg();
+        $('#center').textContent = `가운데: yaw ${r1(c.yaw)}, pitch ${r1(c.pitch)}`;
+      });
+    }
+    world.onNodeChange = (id) => ($('#nodeSel').value = id);
+    $('#sceneSel').onchange = () => { file = $('#sceneSel').value; load(); };
+    $('#nodeSel').onchange = () => load($('#nodeSel').value);
+    $('#reloadBtn').onclick = () => load(world.nodeId);
+    $('#rectBtn').onclick = () => { rectMode = !rectMode; first = null; $('#dot1').hidden = true; $('#rectBtn').classList.toggle('on', rectMode);
+      show(rectMode ? '네모의 <b>왼쪽 위 모서리</b>를 누르고, 그다음 <b>오른쪽 아래 모서리</b>를 눌러요.' : '네모 재기를 껐어요.'); };
+    let talking = false;
+    $('#talkBtn').onclick = () => { talking = !talking; for (const id of Object.keys(world.npcs)) world.setSpeaking(id, talking); $('#talkBtn').classList.toggle('on', talking); };
+
+    function show(html, code) {
+      $('#out').innerHTML = html + (code ? `<code id="code">${code}</code><button id="copy">📋 복사</button>` : '');
+      if (code) $('#copy').onclick = () => navigator.clipboard?.writeText(code).then(() => ($('#copy').textContent = '복사했어요'));
+    }
+
+    world.onTap = (hit) => {
+      const d = hit.deg;
+      const yaw = r1(d.yaw), pitch = r1(d.pitch);
+      if (rectMode) {
+        if (!first) {
+          first = { yaw, pitch, x: lastX, y: lastY };
+          Object.assign($('#dot1').style, { left: lastX + 'px', top: lastY + 'px' });
+          $('#dot1').hidden = false;
+          show('이제 <b>오른쪽 아래 모서리</b>를 눌러요.');
+          return;
+        }
+        let w = yaw - first.yaw;
+        if (w < 0) w += 360;
+        const h = Math.abs(first.pitch - pitch);
+        let cy = first.yaw + w / 2;
+        if (cy > 180) cy -= 360;
+        const code = `"yaw": ${r1(cy)}, "pitch": ${r1((first.pitch + pitch) / 2)}, "w": ${r1(w)}, "h": ${r1(h)}`;
+        first = null;
+        $('#dot1').hidden = true;
+        show('네모 크기예요. 누를 영역(areas)이나 가릴 곳(blur)에 붙여 넣어요.', code);
+        return;
+      }
+      const what = hit.kind === 'object' ? ` · <b>${hit.id}</b> 를 눌렀어요` : '';
+      show(`누른 곳의 각도예요${what}.`, `"yaw": ${yaw}, "pitch": ${pitch}`);
+    };
+    let lastX = 0, lastY = 0;
+    $('#pano').addEventListener('pointerup', (e) => { lastX = e.clientX; lastY = e.clientY; }, true);
+    await load(params.get('node'));
+    window.__world = world;
+  </script>
+</body>
+</html>

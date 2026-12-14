@@ -1,6 +1,8 @@
 // 학생 화면: 학생 고르기 → 장면 고르기 → 3D 장면 연습
 import * as kit from './kit.js';
 import { World } from './world.js';
+import { PanoWorld } from './pano.js';
+import { makePanoModule } from './pano-module.js';
 import { Voice } from './voice.js';
 import { Game } from './game.js';
 
@@ -21,7 +23,10 @@ const api = {
 };
 
 const voice = new Voice();
-let world = null;
+let world = null; // 지금 보이는 세계 (3D 또는 360도 사진)
+let world3d = null;
+let panoWorld = null;
+let panoIndex = null; // 장면 id → 360도 사진 설정 파일
 let game = null;
 let student = null;
 let scenes = [];
@@ -77,9 +82,29 @@ async function openScene(sc) {
   currentScene = sc;
   show('play');
   ui.reset();
-  if (!world) world = new World($('#view'));
-  const module = (await import(`./scenes/${sc.id}.js`)).default;
-  world.load(module, kit);
+  // 360도 사진 설정이 있는 장면은 사진으로, 없으면 3D로 보여 줘요 (?mode=3d 로 3D 강제)
+  panoIndex ??= await api.get('/scenes/index.json').catch(() => ({}));
+  const panoFile = params.get('mode') === '3d' ? null : panoIndex[sc.id];
+  let module;
+  if (panoFile) {
+    const cfg = await api.get(`/scenes/${panoFile}`);
+    if (!panoWorld) panoWorld = new PanoWorld($('#pano'));
+    world3d?.setActive(false);
+    panoWorld.setActive(true);
+    world = panoWorld;
+    showCanvas('pano');
+    const info = await world.load(cfg);
+    module = makePanoModule(cfg);
+    if (info.placeholders.length) ui.notice(`사진이 아직 없는 곳이 ${info.placeholders.length}곳 있어요. 자리 표시로 보여 줘요.`);
+  } else {
+    if (!world3d) world3d = new World($('#view'));
+    panoWorld?.setActive(false);
+    world3d.setActive(true);
+    world = world3d;
+    showCanvas('view');
+    module = (await import(`./scenes/${sc.id}.js`)).default;
+    world.load(module, kit);
+  }
   $('#startEmoji').textContent = sc.emoji;
   $('#startTitle').textContent = `${sc.name} 연습`;
   $('#startOverlay').classList.remove('hidden');
@@ -101,6 +126,11 @@ async function openScene(sc) {
     game.start();
   };
   if (params.has('autostart')) $('#startBtn').click();
+}
+
+function showCanvas(id) {
+  $('#view').classList.toggle('hidden', id !== 'view');
+  $('#pano').classList.toggle('hidden', id !== 'pano');
 }
 
 function leaveScene() {

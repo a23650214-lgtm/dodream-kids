@@ -38,7 +38,12 @@ export class World {
     this._bindInput();
     this._resize();
     new ResizeObserver(() => this._resize()).observe(canvas);
-    this.renderer.setAnimationLoop(() => this._loop());
+    this.setActive(true);
+  }
+
+  // 화면에 안 보일 때는 그리기를 멈춰요 (태블릿 배터리 아끼기)
+  setActive(on) {
+    this.renderer.setAnimationLoop(on ? () => this._loop() : null);
   }
 
   // ── 장면 불러오기 ───────────────────────────────

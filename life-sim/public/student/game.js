@@ -86,7 +86,8 @@ export class Game {
       this.world.clearHighlight();
     }
     const n = this.world.npcs[npcId];
-    if (n) this.world.faceTo(n.obj.position.x, n.obj.position.z);
+    if (n && this.world.faceNpc) this.world.faceNpc(npcId);
+    else if (n) this.world.faceTo(n.obj.position.x, n.obj.position.z);
     if (step.npcOpening) {
       await this.npcSay(npcId, step.npcOpening);
       if (token !== this.token) return;
@@ -241,8 +242,8 @@ export class Game {
         this.ui.showHint(2, step.hint2);
         const target = approachNpc ? this.world.npcs[approachNpc]?.obj : this.behavior.hintTarget?.(this);
         if (step.type === 'action') this.ui.glowAction(true);
-        if (target) {
-          this.world.highlight(target);
+        // 360도 사진 화면은 highlight 안에서 돌아보기까지 해요 (true를 돌려줘요)
+        if (target && !this.world.highlight(target)) {
           // 목표 쪽으로 천천히 고개를 돌려 줘요
           const tp = target.isObject3D ? target.getWorldPosition(target.position.clone()) : target;
           if (target.isObject3D && target.children.length) {
