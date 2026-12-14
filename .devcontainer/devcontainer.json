@@ -1,0 +1,13 @@
+{
+  "name": "생활 장면 말하기 연습",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "postCreateCommand": "cd life-sim && npm install",
+  "postAttachCommand": "cd life-sim && npm start",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "연습 사이트", "onAutoForward": "openBrowser" }
+  },
+  "customizations": {
+    "codespaces": { "openFiles": ["life-sim/README.md"] }
+  }
+}
