@@ -1,10 +1,12 @@
 // 학생 화면: 학생 고르기 → 장면 고르기 → 3D 장면 연습
+import * as THREE from 'three';
 import * as kit from './kit.js';
 import { World } from './world.js';
 import { PanoWorld } from './pano.js';
 import { makePanoModule } from './pano-module.js';
 import { Voice } from './voice.js';
 import { Game } from './game.js';
+import { Ambience, SOUND_LEVEL_INFO } from './ambience.js';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -12,6 +14,11 @@ const params = new URLSearchParams(location.search);
 const api = {
   async get(url) {
     const r = await fetch(url);
+    if (!r.ok) throw new Error(await r.text());
+    return r.json();
+  },
+  async put(url, body) {
+    const r = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (!r.ok) throw new Error(await r.text());
     return r.json();
   },
@@ -23,6 +30,11 @@ const api = {
 };
 
 const voice = new Voice();
+// 배경 소리 (감각 설정). 직원·안내 목소리가 나오는 동안에는 배경 소리를 줄여요.
+const ambience = new Ambience();
+window.__ambience = ambience; // 점검용
+voice.onSpeakChange = (who, on) => ambience.setDuck(who === 'npc' ? 'npc' : 'guide', on);
+let sensory = null; // 지금 학생의 감각 설정
 let world = null; // 지금 보이는 세계 (3D 또는 360도 사진)
 let world3d = null;
 let panoWorld = null;
@@ -55,8 +67,23 @@ async function init() {
   }
 }
 
+// 감각 설정을 화면에 적용해요 (밝기, 움직임 줄이기, 화면 단순하게, 자막 크기, 음량)
+function applySensory(x) {
+  sensory = x;
+  const play = $('#play');
+  play.classList.toggle('dim', x.brightness === '어둡게');
+  play.classList.toggle('calm', x.reduceMotion);
+  play.classList.toggle('cap-big', x.caption === '크게');
+  play.classList.toggle('cap-huge', x.caption === '아주 크게');
+  if (world3d) world3d.reduceMotion = x.reduceMotion;
+  if (panoWorld) panoWorld.reduceMotion = x.reduceMotion;
+  ambience.setVolume(x.earVolume);
+  voice.volume = x.earVolume;
+}
+
 function pickStudent(s) {
   student = s;
+  applySensory(s.settings.sensory);
   $('#whoChip').textContent = `${s.avatar} ${s.name}`;
   $('#playWho').textContent = `${s.avatar} ${s.name}`;
   const list = $('#sceneList');
@@ -82,6 +109,16 @@ async function openScene(sc) {
   currentScene = sc;
   show('play');
   ui.reset();
+  ambience.stop();
+  $('#breakOverlay').classList.add('hidden');
+  // 선생님이 방금 바꾼 설정도 반영되게 다시 불러와요
+  try {
+    const fresh = (await api.get('/api/students')).find((x) => x.id === student.id);
+    if (fresh) {
+      student = fresh;
+      applySensory(fresh.settings.sensory);
+    }
+  } catch {}
   // 360도 사진 설정이 있는 장면은 사진으로, 없으면 3D로 보여 줘요 (?mode=3d 로 3D 강제)
   panoIndex ??= await api.get('/scenes/index.json').catch(() => ({}));
   const panoFile = params.get('mode') === '3d' ? null : panoIndex[sc.id];
@@ -92,6 +129,7 @@ async function openScene(sc) {
     world3d?.setActive(false);
     panoWorld.setActive(true);
     world = panoWorld;
+    world.reduceMotion = sensory.reduceMotion;
     showCanvas('pano');
     const info = await world.load(cfg);
     module = makePanoModule(cfg);
@@ -101,6 +139,7 @@ async function openScene(sc) {
     panoWorld?.setActive(false);
     world3d.setActive(true);
     world = world3d;
+    world.reduceMotion = sensory.reduceMotion;
     showCanvas('view');
     module = (await import(`./scenes/${sc.id}.js`)).default;
     world.load(module, kit);
@@ -110,6 +149,11 @@ async function openScene(sc) {
   $('#startOverlay').classList.remove('hidden');
   $('#doneOverlay').classList.add('hidden');
   ui.setTask({ task: `${sc.name}에 왔어요.` }, -1, sc.steps.length);
+  // 이어폰 확인: 소리 들어 보기 + 음량 조절 (학생마다 저장)
+  const lv = sensory.soundLevel;
+  $('#soundInfo').textContent = `배경 소리: ${SOUND_LEVEL_INFO[lv].name}`;
+  $('#volSlider').value = Math.round(sensory.earVolume * 100);
+  $('#quieterBtn').disabled = lv === 0;
 
   $('#startBtn').onclick = async () => {
     $('#startOverlay').classList.add('hidden');
@@ -120,8 +164,11 @@ async function openScene(sc) {
       if (!ok) ui.notice('마이크를 쓸 수 없어요. 목소리 크기는 재지 않아요.');
       voice.resumeAudio();
     }
-    const session = await api.post('/api/sessions', { studentId: student.id, sceneId: sc.id });
-    game = new Game({ world, voice, ui, api, scene: sc, module, session, student, textMode });
+    saveEarVolume();
+    const session = await api.post('/api/sessions', { studentId: student.id, sceneId: sc.id, sensory });
+    ambience.start(sc.id, session.sensory?.soundLevel ?? sensory.soundLevel);
+    $('#quieterBtn').disabled = ambience.level === 0;
+    game = new Game({ world, voice, ui, api, scene: sc, module, session, student, textMode, ambience });
     window.__game = game; // 점검용
     game.start();
   };
@@ -133,7 +180,64 @@ function showCanvas(id) {
   $('#pano').classList.toggle('hidden', id !== 'pano');
 }
 
+// ── 이어폰 확인 ─────────────────────────────────────
+$('#testSoundBtn').onclick = async () => {
+  await ambience.resume();
+  ambience.testSound();
+  // 지금 단계의 배경 소리를 3초 들려줘요
+  if (sensory.soundLevel > 0) {
+    ambience.start(currentScene.id, sensory.soundLevel);
+    clearTimeout(window.__testT);
+    window.__testT = setTimeout(() => !game && ambience.stop(), 3500);
+  }
+  voice.say('소리가 잘 들려요? 너무 크면 막대를 왼쪽으로 옮겨요.', 'guide');
+};
+$('#volSlider').oninput = (e) => {
+  const v = Number(e.target.value) / 100;
+  sensory.earVolume = v;
+  ambience.setVolume(v);
+  voice.volume = v;
+};
+let savedVol = null;
+function saveEarVolume() {
+  if (savedVol === sensory.earVolume && student.settings.sensory.earVolume === savedVol) return;
+  savedVol = sensory.earVolume;
+  api.put(`/api/students/${student.id}/settings`, { sensory: { earVolume: sensory.earVolume } }).catch(() => {});
+}
+
+// ── 잠깐 쉬기 ──────────────────────────────────────
+let breathT = null;
+$('#breakBtn').onclick = () => {
+  if (!game || game.finished) return;
+  if (!game.startBreak()) return;
+  $('#breakOverlay').classList.remove('hidden');
+  const txt = $('#breathText');
+  let inhale = true;
+  txt.textContent = '숨을 들이쉬어요';
+  clearInterval(breathT);
+  breathT = setInterval(() => {
+    inhale = !inhale;
+    txt.textContent = inhale ? '숨을 들이쉬어요' : '숨을 내쉬어요';
+  }, 4000);
+};
+$('#resumeBtn').onclick = () => {
+  clearInterval(breathT);
+  $('#breakOverlay').classList.add('hidden');
+  game?.endBreak();
+};
+
+// ── 스스로 소리 줄이기 ───────────────────────────────
+$('#quieterBtn').onclick = () => {
+  if (!game || game.finished) return;
+  const to = game.volumeDown();
+  if (to === false) return;
+  $('#quieterBtn').disabled = to === 0;
+  ui.praise(to === 0 ? '배경 소리를 껐어요. 스스로 말해 줘서 고마워요! 👍' : '소리를 줄였어요. 스스로 해냈어요! 👍');
+};
+
 function leaveScene() {
+  clearInterval(breathT);
+  $('#breakOverlay').classList.add('hidden');
   game?.quit();
   game = null;
   ui.reset();
@@ -143,6 +247,7 @@ $('#exitBtn').onclick = leaveScene;
 $('#otherBtn').onclick = leaveScene;
 $('#againBtn').onclick = () => {
   game?.quit();
+  game = null;
   openScene(currentScene);
 };
 $('#replayBtn').onclick = () => game?.replay();
@@ -244,6 +349,7 @@ const ui = {
 
   setMic(state) {
     this.micState = state;
+    ambience.setDuck('student', state === 'hearing'); // 학생이 말하는 동안 배경 소리 줄이기
     const b = $('#micBtn');
     b.dataset.state = state;
     const label = {
@@ -301,6 +407,14 @@ const ui = {
     n.classList.remove('hidden');
     clearTimeout(this._noticeT);
     this._noticeT = setTimeout(() => n.classList.add('hidden'), 5000);
+  },
+  praise(t) {
+    const n = $('#praise') || Object.assign(document.createElement('div'), { id: 'praise', className: 'praise hidden' });
+    if (!n.isConnected) $('#play').append(n);
+    n.textContent = t;
+    n.classList.remove('hidden');
+    clearTimeout(this._praiseT);
+    this._praiseT = setTimeout(() => n.classList.add('hidden'), 3500);
   },
   setInventory(t) {
     const el = $('#inventory');
@@ -364,18 +478,47 @@ function frame() {
     else {
       const head = world.npcHeadPos(ui.npcId);
       const sp = head && world.screenPos(head);
-      const tooHigh = sp && sp.y < 230;
+      const tooHigh = sp && sp.y < $('#taskBar').getBoundingClientRect().bottom + b.offsetHeight + 10;
       if (sp && sp.visible && !tooHigh) {
         b.classList.remove('docked');
-        b.style.left = `${Math.max(140, Math.min(innerWidth - 140, sp.x))}px`;
+        b.style.removeProperty('top');
+          b.style.left = `${Math.max(140, Math.min(innerWidth - 140, sp.x))}px`;
         b.style.top = `${sp.y - 10}px`;
-      } else b.classList.add('docked');
+      } else {
+        b.classList.add('docked');
+        // 자막이 크면 할 일 칸이 높아져요 → 그 아래에 붙여요
+        b.style.setProperty('top', `${$('#taskBar').getBoundingClientRect().bottom + 14}px`, 'important');
+      }
     }
   }
+  updateSimplify();
   const ring = $('#micBtn .ring');
   if (ui.micState === 'hearing' || ui.micState === 'listening') ring.style.transform = `scale(${0.9 + voice.level * 0.5})`;
 }
 requestAnimationFrame(frame);
+
+// 화면 단순하게: 목표 둘레만 또렷하게, 나머지는 흐리고 어둡게
+const _right = new THREE.Vector3();
+function updateSimplify() {
+  const m = $('#simplifyMask');
+  const on = sensory?.simplify && game && !game.finished && !game.brk;
+  m.classList.toggle('hidden', !on);
+  if (!on) return;
+  const g = world.goalPoint?.(game.goalTarget());
+  if (!g) {
+    m.classList.add('soft');
+    m.style.setProperty('--gx', '-999px');
+    return;
+  }
+  const sp = world.screenPos(g.point);
+  _right.setFromMatrixColumn(world.camera.matrixWorld, 0).multiplyScalar(g.radius).add(g.point);
+  const sp2 = world.screenPos(_right);
+  const r = Math.max(90, Math.min(innerWidth * 0.3, Math.hypot(sp2.x - sp.x, sp2.y - sp.y)));
+  m.classList.toggle('soft', !sp.visible);
+  m.style.setProperty('--gx', `${sp.x}px`);
+  m.style.setProperty('--gy', `${sp.y}px`);
+  m.style.setProperty('--gr', `${r}px`);
+}
 
 // 단계 성공 소리 (짧은 '딩동')
 let chimeCtx;

@@ -617,13 +617,16 @@ export class PanoWorld {
   }
   _stepWalk() {
     const w = this._walk;
-    const k = Math.min(1, (performance.now() - w.t0) / FADE_MS);
+    // 움직임 줄이기: 확대·걸어 들어가기 없이 바로 다음 사진으로 바꿔요
+    const k = this.reduceMotion ? 1 : Math.min(1, (performance.now() - w.t0) / FADE_MS);
     const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-    this.player.pos.copy(w.start).addScaledVector(w.dir, e * 1.2);
-    w.next.group.position.copy(this.player.pos);
-    w.next.sphere.material.opacity = e;
-    this.camera.fov = this._baseFov * (1 - 0.12 * Math.sin(Math.PI * k));
-    this.camera.updateProjectionMatrix();
+    if (!this.reduceMotion) {
+      this.player.pos.copy(w.start).addScaledVector(w.dir, e * 1.2);
+      w.next.group.position.copy(this.player.pos);
+      w.next.sphere.material.opacity = e;
+      this.camera.fov = this._baseFov * (1 - 0.12 * Math.sin(Math.PI * k));
+      this.camera.updateProjectionMatrix();
+    }
     if (k >= 1) {
       this._walk = null;
       w.next.sphere.renderOrder = -10;
@@ -749,6 +752,27 @@ export class PanoWorld {
     }
     return true;
   }
+  // 화면 단순하게: 목표가 화면 어디쯤인지 (지금 위치에 없으면 그쪽으로 가는 이동 표시)
+  goalPoint(target) {
+    let nodeId = null;
+    let obj = null;
+    if (target?.isObject3D) {
+      obj = target;
+      if (target.userData.kind === 'area') nodeId = Object.values(this.nodes).find((n) => n.areas.includes(target))?.id;
+      else nodeId = Object.values(this.npcs).find((n) => n.obj === target || n.holder?.obj === target)?.node;
+    } else if (target?.node) nodeId = target.node;
+    else if (target && 'x' in target) nodeId = this._nearestNode(target.x, target.z).id;
+    if (!nodeId || this._walk) return null;
+    if (nodeId !== this.nodeId) {
+      const path = this._path(this.nodeId, nodeId);
+      const arrow = path && this.nodes[this.nodeId].links.find((a) => a.userData.link.to === path[0]);
+      return arrow ? { point: arrow.getWorldPosition(new THREE.Vector3()), radius: 0.9 } : null;
+    }
+    if (!obj) return null;
+    const b = new THREE.Box3().setFromObject(obj);
+    const size = b.getSize(new THREE.Vector3());
+    return { point: b.getCenter(new THREE.Vector3()), radius: Math.max(size.x, size.y, size.z) * 0.6 };
+  }
   clearHighlight(keepTarget) {
     if (!keepTarget) this._hlTarget = null;
     if (!this._hl) return;
@@ -811,12 +835,12 @@ export class PanoWorld {
     if (this._walk) this._stepWalk();
     if (this.yawTarget != null) {
       const d = this.yawTarget - this.player.yaw;
-      this.player.yaw += d * Math.min(1, dt * 6);
+      this.player.yaw += this.reduceMotion ? d : d * Math.min(1, dt * 6);
       if (Math.abs(d) < 0.002) this.yawTarget = null;
     }
     if (this.pitchTarget != null) {
       const d = this.pitchTarget - this.player.pitch;
-      this.player.pitch += d * Math.min(1, dt * 5);
+      this.player.pitch += this.reduceMotion ? d : d * Math.min(1, dt * 5);
       if (Math.abs(d) < 0.002) this.pitchTarget = null;
     }
     const cam = this.camera;

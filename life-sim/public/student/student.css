@@ -125,3 +125,55 @@ body { overflow: hidden; touch-action: none; -webkit-user-select: none; user-sel
   .hint-card { top: auto; bottom: 330px; right: 50%; transform: translateX(50%); width: 86vw; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+/* ── 감각 설정 ─────────────────────────────────────── */
+/* 잠깐 쉬기 · 소리 줄이기 버튼 (항상 보여요) */
+.break-btn, .quieter-btn { display: flex; align-items: center; gap: 8px; border: 4px solid #fff; border-radius: 20px; padding: 10px 18px;
+  font-size: 22px; font-weight: 800; color: #fff; box-shadow: var(--shadow); min-height: 64px; }
+.break-btn { background: #2f8f6f; }
+.quieter-btn { background: #5b6bbf; font-size: 19px; min-height: 56px; }
+.quieter-btn:disabled { opacity: 0.45; }
+.break-btn .ico, .quieter-btn .ico { font-size: 28px; line-height: 1; }
+
+/* 쉬기 화면: 차분한 한 가지 색 + 커졌다 작아지는 숨쉬기 동그라미 */
+.break-overlay { position: absolute; inset: 0; z-index: 30; background: #d9ebe4; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 22px; text-align: center; }
+.breath { position: relative; width: min(60vmin, 380px); height: min(60vmin, 380px); display: flex; align-items: center; justify-content: center; }
+.breath .circle { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, #a8d5c2 0%, #7fbfa6 100%);
+  animation: breathe 8s ease-in-out infinite; }
+.breath-text { position: relative; font-size: clamp(24px, 4vw, 34px); font-weight: 800; color: #1f4f40; }
+.break-msg { font-size: 22px; color: #2c5546; margin: 0; line-height: 1.6; }
+.resume-btn { background: #2f8f6f; min-width: 260px; }
+@keyframes breathe { 0%, 100% { transform: scale(0.55); } 50% { transform: scale(1); } }
+
+/* 이어폰 확인 */
+.ear-check { background: #f4f7fb; border-radius: 18px; padding: 14px 16px; margin: 6px 0 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.ear-q { font-size: 26px; font-weight: 800; }
+.vol-row { display: flex; align-items: center; gap: 10px; font-size: 26px; width: 100%; max-width: 380px; }
+.vol-row input { flex: 1; height: 44px; accent-color: var(--primary); }
+.sound-info { font-size: 16px; color: var(--muted); }
+
+/* 화면 설정 */
+#play.dim #view, #play.dim #pano { filter: brightness(0.7) saturate(0.85); }
+#play.calm *, #play.calm *::before, #play.calm *::after { animation-duration: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
+#play.calm .breath .circle { animation-duration: 8s !important; animation-iteration-count: infinite !important; } /* 숨쉬기는 그대로 */
+.simplify-mask { position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  -webkit-backdrop-filter: blur(6px) brightness(0.6) saturate(0.6); backdrop-filter: blur(6px) brightness(0.6) saturate(0.6);
+  -webkit-mask-image: radial-gradient(circle at var(--gx, -999px) var(--gy, -999px), transparent 0, transparent var(--gr, 120px), #000 calc(var(--gr, 120px) + 70px));
+  mask-image: radial-gradient(circle at var(--gx, -999px) var(--gy, -999px), transparent 0, transparent var(--gr, 120px), #000 calc(var(--gr, 120px) + 70px)); }
+.simplify-mask.soft { opacity: 0.55; }
+
+/* 자막(글자) 크기 */
+#play.cap-big .task-text { font-size: clamp(28px, 4vw, 40px); }
+#play.cap-big .bubble { font-size: clamp(26px, 3.3vw, 32px); max-width: min(520px, 80vw); }
+#play.cap-big .hint-card { font-size: 27px; width: min(440px, 48vw); }
+#play.cap-big .me-bubble { font-size: 29px; }
+#play.cap-huge .task-text { font-size: clamp(34px, 5vw, 52px); }
+#play.cap-huge .bubble { font-size: clamp(32px, 4vw, 40px); max-width: min(640px, 88vw); }
+#play.cap-huge .hint-card { font-size: 32px; width: min(520px, 56vw); }
+#play.cap-huge .hint-card.follow .say { font-size: clamp(40px, 6vw, 60px); }
+#play.cap-huge .me-bubble { font-size: 35px; }
+
+/* 칭찬 알림 */
+.praise { position: absolute; top: 300px; left: 230px; max-width: 46vw; background: #e7f6ef; color: #17734f; border: 3px solid #2f8f6f;
+  padding: 12px 22px; border-radius: 16px; font-size: 22px; font-weight: 800; z-index: 5; box-shadow: var(--shadow); }

@@ -13,6 +13,7 @@
     <nav class="tabs" role="tablist">
       <button class="tab on" data-tab="live">수업 중 실시간</button>
       <button class="tab" data-tab="report">수업 후 리포트</button>
+      <button class="tab" data-tab="settings">학생 설정</button>
     </nav>
     <div class="top-badges">
       <span class="badge-privacy">🔒 음성은 저장하지 않아요</span>
@@ -47,6 +48,17 @@
       <div class="report-foot">
         <button id="resetDemo" class="btn secondary">↺ 시연용 예시 기록으로 되돌리기</button>
       </div>
+    </section>
+    <!-- 학생 설정 -->
+    <section id="tab-settings" class="hidden">
+      <div class="filters">
+        <div class="filter"><span class="flabel">학생</span><div id="sStudent" class="pills"></div></div>
+        <div class="filter"><span class="flabel">설정</span><div class="pills">
+          <button class="pill subtab" data-sub="practice">🎯 연습 단계</button>
+          <button class="pill subtab" data-sub="sensory">🎧 감각</button>
+        </div></div>
+      </div>
+      <div id="settingsBody"></div>
     </section>
   </main>
 

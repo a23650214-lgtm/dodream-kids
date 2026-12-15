@@ -502,6 +502,18 @@ export class World {
     if (this.npcs[id]) this.npcs[id].speaking = on;
   }
 
+  // 화면 단순하게: 목표의 위치와 크기
+  goalPoint(target) {
+    if (target?.isObject3D) {
+      const b = new THREE.Box3().setFromObject(target);
+      if (b.isEmpty()) return null;
+      const size = b.getSize(new THREE.Vector3());
+      return { point: b.getCenter(new THREE.Vector3()), radius: Math.max(0.5, Math.max(size.x, size.y, size.z) * 0.6) };
+    }
+    if (target && 'x' in target) return { point: new THREE.Vector3(target.x, 0.9, target.z), radius: 0.8 };
+    return null;
+  }
+
   onFrame(fn) {
     this.frameHandlers.add(fn);
     return () => this.frameHandlers.delete(fn);
@@ -515,7 +527,7 @@ export class World {
     this._move(dt);
     if (this.yawTarget != null) {
       const d = this.yawTarget - this.player.yaw;
-      this.player.yaw += d * Math.min(1, dt * 6);
+      this.player.yaw += this.reduceMotion ? d : d * Math.min(1, dt * 6);
       if (Math.abs(d) < 0.002) this.yawTarget = null;
     }
     const cam = this.camera;

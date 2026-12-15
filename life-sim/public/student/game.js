@@ -3,6 +3,8 @@
 // - 말하기 단계: NPC가 말하고 → 학생이 말하면 → 서버(AI)가 대답과 분석을 돌려줘요.
 // - 힌트: 8초 동안 말이 없으면 1단계 힌트, 그래도 어려우면 2단계(따라 말할 예시)
 // - 단계 결과: 힌트 없이 = 혼자 / 1단계 힌트 = 힌트 / 2단계 힌트 = 도움
+// - 잠깐 쉬기: 모든 소리와 힌트 시계를 멈추고, 다시 하기를 누르면 멈춘 곳부터 이어 가요.
+//   쉬는 시간은 '말 시작까지 걸린 시간'에 넣지 않아요.
 import { volumeLabel } from './voice.js';
 
 const HINT_SPEAK_MS = 8000;
@@ -11,8 +13,8 @@ const RESULTS = ['혼자', '힌트', '도움'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export class Game {
-  constructor({ world, voice, ui, api, scene, module, session, student, textMode }) {
-    Object.assign(this, { world, voice, ui, api, scene, module, session, student });
+  constructor({ world, voice, ui, api, scene, module, session, student, textMode, ambience }) {
+    Object.assign(this, { world, voice, ui, api, scene, module, session, student, ambience });
     this.inputMode = textMode ? 'text' : 'voice';
     this.i = -1;
     this.token = 0;
@@ -22,6 +24,10 @@ export class Game {
     this.activeNpc = null; // 장면이 바꿀 수 있어요 (예: 경찰관 / 가게 직원)
     this.pause = null;
     this.last = {};
+    this.brk = null; // 쉬는 중이면 { t0, promise, resolve, ... }
+    this.breakCount = 0;
+    this.volumeDownCount = 0;
+    this._hintArm = null; // 다시 하기 뒤에 힌트 시계를 다시 켜려고 기억해요
     this.world.onTap = (hit) => this.onTap(hit);
     this.world.onFrame((dt) => this._tick(dt));
   }
@@ -43,6 +49,7 @@ export class Game {
     const token = ++this.token;
     const step = this.step;
     this.st = { startedAt: new Date().toISOString(), startedMs: Date.now(), hintLevel: 0, done: false, misses: 0 };
+    this._hintArm = null;
     this.ui.setTask(step, i, this.scene.steps.length);
     this.ui.hideHint();
     this.ui.setAction(null);
@@ -99,6 +106,11 @@ export class Game {
   async listenLoop(token) {
     this.armSpeakHint(token);
     while (token === this.token) {
+      if (this.brk) {
+        this.ui.setMic('wait');
+        await this.brk.promise;
+        continue;
+      }
       if (this.pause) {
         this.ui.setMic('wait');
         await this.pause;
@@ -192,12 +204,16 @@ export class Game {
   }
   armSpeakHint(token) {
     this.clearHintTimer();
+    if (this.brk) return;
+    this._hintArm = { kind: 'speak', token };
     // 2단계 힌트 뒤에는 조금 더 기다렸다가 예시를 다시 읽어 줘요
     const ms = this.st.hintLevel === 2 ? HINT_SPEAK_MS * 2 : HINT_SPEAK_MS;
     this.hintTimer = setTimeout(() => this.giveHint(token, { interrupt: true }), ms);
   }
   armMoveHint(token, opts = {}) {
     this.clearHintTimer();
+    if (this.brk) return;
+    this._hintArm = { kind: 'move', token, opts };
     this.hintTimer = setTimeout(async () => {
       if (token !== this.token) return;
       await this.giveHint(token, opts);
@@ -347,6 +363,7 @@ export class Game {
     this.st.done = true;
     const token = ++this.token;
     this.clearHintTimer();
+    this._hintArm = null;
     this.voice.stopListening();
     this.world.clearHighlight();
     this.ui.hideHint();
@@ -376,6 +393,7 @@ export class Game {
 
   async finish() {
     this.finished = true;
+    this.ambience?.stop();
     this.ui.setMic('off');
     this.ui.setAction(null);
     await this.api.post(`/api/sessions/${this.session.id}/end`, { completed: true }).catch(() => {});
@@ -387,6 +405,8 @@ export class Game {
   quit() {
     this.token++;
     this.finished = true;
+    if (this.brk) this.endBreak();
+    this.ambience?.stop();
     this.clearHintTimer();
     this.voice.stopListening();
     this.voice.stopSpeaking();
@@ -404,15 +424,85 @@ export class Game {
     this.ui.npcSay(npcId, this.scene.npcs[npcId]?.name || this.module.npcNames?.[npcId] || '직원', text);
     if (log) this.api.post(`/api/sessions/${this.session.id}/log`, { speaker: 'npc', text, stepId: this.step?.id, kind: 'npc' }).catch(() => {});
     this.pushLive({ micState: 'npc' });
-    await this.voice.say(text, 'npc');
+    await this.say(text, 'npc');
     this.world.setSpeaking(npcId, false);
   }
 
   async guide(text, kind, { log = true } = {}) {
     if (log) this.api.post(`/api/sessions/${this.session.id}/log`, { speaker: 'guide', text, stepId: this.step?.id, kind }).catch(() => {});
     this.ui.guideSpeaking(true);
-    await this.voice.say(text, 'guide');
+    await this.say(text, 'guide');
     this.ui.guideSpeaking(false);
+  }
+
+  // 말하는 중에 쉬기를 누르면, 다시 하기 뒤에 그 말을 처음부터 다시 해요
+  async say(text, who) {
+    for (let tries = 0; tries < 3; tries++) {
+      if (this.brk) await this.brk.promise;
+      if (this.finished && who === 'npc') return;
+      const n = this.breakCount;
+      await this.voice.say(text, who);
+      if (n === this.breakCount && !this.brk) return;
+    }
+  }
+
+  // ── 잠깐 쉬기 ───────────────────────────────────────
+  startBreak() {
+    if (this.brk || this.finished) return false;
+    let resolve;
+    const promise = new Promise((r) => (resolve = r));
+    this.brk = { t0: performance.now(), promise, resolve, wasArmed: this.hintTimer != null, stepId: this.step?.id };
+    this.breakCount++;
+    this.clearHintTimer();
+    this.voice.stopListening();
+    this.voice.stopSpeaking();
+    this.ui.cancelTyped?.();
+    this.ambience?.pause();
+    this.pushLive({ onBreak: true });
+    return true;
+  }
+  endBreak() {
+    const b = this.brk;
+    if (!b) return 0;
+    const ms = performance.now() - b.t0;
+    this.brk = null;
+    // 쉬는 시간은 말 시작까지 걸린 시간 · 같은 단계에 머문 시간에서 빼요
+    if (this.promptEndAt) this.promptEndAt += ms;
+    if (this.st) this.st.startedMs += ms;
+    this.ambience?.unpause();
+    this.api.post(`/api/sessions/${this.session.id}/sensory`, { kind: 'break', sec: Math.round(ms / 1000), stepId: b.stepId }).catch(() => {});
+    const arm = this._hintArm;
+    const canArm = arm && arm.token === this.token && !this.st?.done && !this.hintTimer;
+    if (canArm && (b.wasArmed || arm.kind === 'move')) {
+      if (arm.kind === 'speak') this.armSpeakHint(arm.token);
+      else this.armMoveHint(arm.token, arm.opts);
+    }
+    b.resolve();
+    this.pushLive({ onBreak: false });
+    return ms;
+  }
+
+  // ── 스스로 소리 줄이기 (좋은 행동으로 기록해요) ──────────
+  volumeDown() {
+    const from = this.ambience?.level ?? 0;
+    if (from <= 0) return false;
+    const to = from - 1;
+    this.ambience.setLevel(to);
+    this.volumeDownCount++;
+    this.api.post(`/api/sessions/${this.session.id}/sensory`, { kind: 'volumeDown', from, to, stepId: this.step?.id }).catch(() => {});
+    this.pushLive();
+    return to;
+  }
+
+  // 화면 단순하게: 지금 해야 할 목표 (누를 곳 · 갈 곳 · 말할 사람)
+  goalTarget() {
+    if (this.finished || !this.step || this.st?.done) return null;
+    const step = this.step;
+    if (step.type === 'speak' || step.type === 'action') {
+      const n = this.world.npcs[this.npcIdFor(step)];
+      if (n) return n.obj;
+    }
+    return this.behavior.hintTarget?.(this) || null;
   }
 
   waitUntil(cond, token) {
@@ -457,6 +547,10 @@ export class Game {
         lastVolume: this.last.volume || null,
         lastClarity: this.last.clarity || null,
         micState: this.ui.micState,
+        soundLevel: this.ambience?.level ?? null,
+        onBreak: Boolean(this.brk),
+        breaks: this.breakCount,
+        volumeDowns: this.volumeDownCount,
         online: true,
         finished: this.finished,
         ...extra,

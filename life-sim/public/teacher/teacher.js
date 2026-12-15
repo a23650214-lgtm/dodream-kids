@@ -1,5 +1,7 @@
 // 교사 화면: 수업 중 실시간 카드 + 수업 후 리포트
 import { lineChart, bindTooltips } from './charts.js';
+import { sensoryPanel, sensoryMemoLine } from './sensory.js';
+import { loadSettings, stopPreview } from './settings.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -19,7 +21,10 @@ for (const t of document.querySelectorAll('.tab')) {
     document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === t));
     $('#tab-live').classList.toggle('hidden', t.dataset.tab !== 'live');
     $('#tab-report').classList.toggle('hidden', t.dataset.tab !== 'report');
+    $('#tab-settings').classList.toggle('hidden', t.dataset.tab !== 'settings');
     if (t.dataset.tab === 'report') loadReport();
+    if (t.dataset.tab === 'settings') loadSettings(scenes);
+    else stopPreview();
   };
 }
 
@@ -34,7 +39,7 @@ const MIC_TEXT = {
 };
 
 function alertOf(st) {
-  if (!st?.online || st.finished || !st.sceneId || st.stepStartedAt == null) return { level: '', msgs: [] };
+  if (!st?.online || st.finished || !st.sceneId || st.stepStartedAt == null || st.onBreak) return { level: '', msgs: [] };
   const sec = Math.floor((Date.now() - st.stepStartedAt) / 1000);
   const msgs = [];
   let level = '';
@@ -73,10 +78,14 @@ function renderCards() {
       } else if (online) where = st.sceneName || '장면 고르는 중';
       else if (st) where = '화면을 닫았어요';
 
+      const sensChips = online && st.sceneId && !st.finished
+        ? `${st.soundLevel != null ? `<span class="chip">🎧 소리 ${st.soundLevel}단계</span>` : ''}${st.breaks ? `<span class="chip">☕ 쉬기 ${st.breaks}회</span>` : ''}${st.volumeDowns ? `<span class="chip good">👍 스스로 소리 줄임 ${st.volumeDowns}회</span>` : ''}`
+        : '';
+      const breakLine = online && st.onBreak && !st.finished ? '<div class="breakline">☕ 지금 잠깐 쉬는 중이에요 (소리 꺼짐)</div>' : '';
       const fitChip = st?.lastFit ? `<span class="chip fit-${st.lastFit.split(' ')[0]}">상황 적합: ${st.lastFit}</span>` : '';
       const stats = online && st.sceneId
         ? `<div class="stats">
-            <span class="chip">힌트 ${st.hintsTotal || 0}번</span>${fitChip}
+            <span class="chip">힌트 ${st.hintsTotal || 0}번</span>${fitChip}${sensChips}
             ${st.lastLatency != null ? `<span class="chip">말 시작 ${st.lastLatency}초</span>` : ''}
             ${st.lastVolume ? `<span class="chip">목소리 ${st.lastVolume} <span class="est">추정</span></span>` : ''}
             ${st.lastClarity ? `<span class="chip">명료도 ${st.lastClarity} <span class="est">추정</span></span>` : ''}
@@ -90,7 +99,7 @@ function renderCards() {
         ${s.demo ? '<span class="badge-demo">시연용 예시</span>' : ''}
         <div class="where">${where}</div>
         <div class="stepline">${stepline}</div>
-        ${pdots}${stats}${said}${mic}${alertLine}
+        ${pdots}${breakLine}${stats}${said}${mic}${alertLine}
       </div>`;
     })
     .join('');
@@ -265,7 +274,7 @@ async function loadReport({ keepSession } = {}) {
   const logHtml = renderLog(cur, scene);
   const memo = buildMemo(student, scene, cur);
 
-  $('#report').innerHTML = `${tiles}<div style="height:16px"></div>${iep}${table}${charts}
+  $('#report').innerHTML = `${tiles}<div style="height:16px"></div>${iep}${table}${charts}${sensoryPanel(list, all)}
     <div class="grid2">
       <div class="panel"><h3>대화 기록 (글자) ${sessionSelect}</h3><div class="log">${logHtml}</div></div>
       <div class="panel"><h3>관찰 근거 메모</h3>
@@ -361,7 +370,13 @@ function buildMemo(student, scene, s) {
   L.push(`- 목소리 크기(추정): ${vc || '측정 기록 없음'}${m.db != null ? ` (평균 ${m.db} dB)` : ''}`);
   L.push(`- 명료도(추정): ${m.clarity != null ? `평균 ${m.clarity}점 / 100점` : '기록 없음'}`);
   L.push('');
-  L.push('4. 교사 평가 (선생님이 직접 작성해 주세요)');
+  const sl = sensoryMemoLine(s);
+  if (sl) {
+    L.push('4. 감각 기록');
+    L.push(sl);
+    L.push('');
+  }
+  L.push(`${sl ? 5 : 4}. 교사 평가 (선생님이 직접 작성해 주세요)`);
   L.push('- ');
   return L.join('\n');
 }

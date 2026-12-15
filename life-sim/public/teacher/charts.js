@@ -72,3 +72,39 @@ export function bindTooltips(root, tipEl) {
   });
   root.addEventListener('pointerleave', () => tipEl.classList.add('hidden'));
 }
+
+// 막대 그래프 (계열 하나): 막대마다 마우스를 올리면 값이 보여요. 기록이 없는 칸은 '기록 없음'으로 표시해요.
+export function barChart({ bars, yMax = 100, ticks = [0, 25, 50, 75, 100], unit = '%', color = '#2f6fde', target }) {
+  const iw = W - PAD.l - PAD.r;
+  const ih = H - PAD.t - PAD.b;
+  const y = (v) => PAD.t + ih - (v / yMax) * ih;
+  const slot = iw / bars.length;
+  const bw = Math.min(64, slot * 0.55);
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">`;
+  for (const t of ticks) {
+    s += `<line x1="${PAD.l}" x2="${PAD.l + iw}" y1="${y(t)}" y2="${y(t)}" stroke="#ebe7dc" stroke-width="1" />`;
+    s += `<text x="${PAD.l - 6}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="#7b8494">${t}${unit}</text>`;
+  }
+  bars.forEach((b, i) => {
+    const cx = PAD.l + slot * i + slot / 2;
+    s += `<text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="12" fill="#5b6573" font-weight="700">${esc(b.x)}</text>`;
+    if (b.y == null) {
+      s += `<text x="${cx}" y="${y(0) - 8}" text-anchor="middle" font-size="11" fill="#9aa3af">기록 없음</text>`;
+      return;
+    }
+    const top = y(b.y);
+    const h = Math.max(2, y(0) - top);
+    // 위쪽 모서리만 둥글게 (바닥은 기준선에 붙여요)
+    const r = Math.min(4, h / 2, bw / 2);
+    const x0 = cx - bw / 2;
+    s += `<path d="M${x0},${y(0)} V${top + r} Q${x0},${top} ${x0 + r},${top} H${x0 + bw - r} Q${x0 + bw},${top} ${x0 + bw},${top + r} V${y(0)} Z" fill="${color}" />`;
+    s += `<text x="${cx}" y="${top - 6}" text-anchor="middle" font-size="12" font-weight="800" fill="#1f2a37">${esc(b.label ?? b.y + unit)}</text>`;
+    // 마우스 올리는 영역은 막대보다 넓게
+    s += `<rect x="${PAD.l + slot * i}" y="${PAD.t}" width="${slot}" height="${ih}" fill="transparent" data-tip="${esc(b.tip || '')}" />`;
+  });
+  if (target != null) {
+    s += `<line x1="${PAD.l}" x2="${PAD.l + iw}" y1="${y(target.value)}" y2="${y(target.value)}" stroke="#1f2a37" stroke-width="1.5" stroke-dasharray="5 4" />`;
+    s += `<text x="${PAD.l + 4}" y="${y(target.value) - 5}" font-size="11" font-weight="800" fill="#1f2a37">${esc(target.label)}</text>`;
+  }
+  return s + '</svg>';
+}

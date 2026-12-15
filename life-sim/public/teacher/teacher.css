@@ -101,3 +101,30 @@ h3 { font-size: 18px; margin: 0 0 10px; }
 select { font: inherit; font-size: 15px; padding: 6px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; }
 .tooltip { position: fixed; pointer-events: none; background: #1f2a37; color: #fff; padding: 8px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; z-index: 20; box-shadow: 0 6px 18px rgba(0,0,0,0.2); white-space: nowrap; }
 .empty { padding: 30px; text-align: center; color: var(--muted); }
+
+/* ── 학생 설정 · 감각 ───────────────────────────────── */
+.seg { display: inline-flex; flex-wrap: wrap; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
+.seg button { border: 0; background: #fff; padding: 8px 14px; font: inherit; font-weight: 700; font-size: 15px; border-right: 1px solid var(--line); cursor: pointer; }
+.seg button:last-child { border-right: 0; }
+.seg button.on { background: var(--primary); color: #fff; }
+.form .field, .panel .field { margin: 10px 0; display: flex; flex-direction: column; gap: 6px; }
+.field label { font-weight: 700; font-size: 15px; }
+.readonly { font-weight: 800; }
+.saved-msg { color: var(--ok); font-weight: 700; min-height: 1.4em; }
+.rec-card { background: #fff8e6; border: 2px solid #f4a259; border-radius: 16px; padding: 14px 18px; margin-bottom: 16px; }
+.rec-card.none { background: #faf8f3; border-color: var(--line); }
+.rec-title { font-size: 18px; font-weight: 800; }
+.rec-why { margin-top: 6px; font-size: 14px; color: #5b6573; }
+.rec-actions { margin-top: 10px; display: flex; gap: 12px; align-items: center; }
+.pv-list { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 12px; }
+.pv-row { display: flex; gap: 12px; align-items: center; font-size: 14px; }
+.pv-btn { min-width: 150px; }
+.pv-btn.playing { background: var(--ok); }
+.pv-ctl { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.pv-vol { display: flex; gap: 6px; align-items: center; font-weight: 700; font-size: 14px; }
+.pv-now { margin-top: 10px; font-weight: 700; color: var(--ok); min-height: 1.4em; }
+.small-note { font-size: 13px; margin: 8px 0 0; }
+.sens-table td.lv0 { background: #f1eee6; } .sens-table td.lv1 { background: #e8f0ff; }
+.sens-table td.lv2 { background: #d6e3fb; } .sens-table td.lv3 { background: #bcd0f5; }
+.chip.good { background: #e7f6ef; color: #17734f; }
+.breakline { background: #d9ebe4; color: #1f4f40; border-radius: 10px; padding: 6px 10px; font-weight: 800; margin: 6px 0; }

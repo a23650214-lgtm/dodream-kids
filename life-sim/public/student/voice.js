@@ -22,6 +22,8 @@ export class Voice {
     this.level = 0; // 0~1, 화면 막대용
     this.db = -100;
     this.speaking = false;
+    this.volume = 1; // 이어폰 음량에 맞춰요 (감각 설정)
+    this.onSpeakChange = null; // (who, 말하는 중?) → 배경 소리 줄이기에 써요
     this._queue = Promise.resolve();
     this._voices = { guide: null, npc: null };
     if (this.ttsSupported) {
@@ -57,15 +59,19 @@ export class Voice {
         done = true;
         this.speaking = false;
         clearTimeout(timer);
+        this.onSpeakChange?.(who, false);
         resolve();
       };
       const timer = setTimeout(finish, this.ttsSupported ? est * 1.8 + 1500 : est);
+      this._finishCur = finish;
       this.speaking = true;
+      this.onSpeakChange?.(who, true);
       if (!this.ttsSupported) return;
       const u = new SpeechSynthesisUtterance(clean);
       u.lang = 'ko-KR';
       u.rate = who === 'npc' ? 0.88 : 0.92;
       u.pitch = who === 'npc' ? 0.95 : 1.12;
+      u.volume = Math.max(0.3, this.volume);
       const v = this._voices[who];
       if (v) u.voice = v;
       u.onend = finish;
@@ -81,6 +87,7 @@ export class Voice {
 
   stopSpeaking() {
     if (this.ttsSupported) speechSynthesis.cancel();
+    this._finishCur?.();
     this._queue = Promise.resolve();
     this.speaking = false;
   }

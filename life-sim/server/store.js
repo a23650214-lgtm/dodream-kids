@@ -69,6 +69,14 @@ export const store = {
     saveSoon();
     return s;
   },
+  // 학생 설정 바꾸기 (교사 화면 · 학생 화면의 이어폰 음량)
+  updateStudent(id, fn) {
+    const s = this.getStudent(id);
+    if (!s) return null;
+    fn(s);
+    saveSoon();
+    return s;
+  },
   // 시연용 예시로 되돌리기 (교사 화면 버튼에서 사용)
   resetToDemo() {
     const fresh = fs.existsSync(SEED_FILE) ? JSON.parse(fs.readFileSync(SEED_FILE, 'utf8')) : emptyDb();

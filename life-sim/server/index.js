@@ -10,6 +10,7 @@ import { randomUUID } from 'node:crypto';
 import { store } from './store.js';
 import { getScene, publicScenes } from './scenes.js';
 import { judgeTurn, estimateClarity, aiEnabled } from './ai.js';
+import { withDefaults, cleanSensory } from './settings.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT) || 3000;
@@ -64,7 +65,20 @@ app.get('/api/status', (req, res) => {
 });
 
 app.get('/api/students', (req, res) => {
-  res.json(store.listStudents());
+  res.json(store.listStudents().map(withDefaults));
+});
+
+// 학생 설정 저장: { sensory: {...} } — 보낸 항목만 바꿔요
+app.put('/api/students/:id/settings', (req, res) => {
+  const st = store.getStudent(req.params.id);
+  if (!st) return res.status(404).json({ error: '학생을 찾을 수 없어요' });
+  const body = req.body || {};
+  store.updateStudent(st.id, (x) => {
+    x.settings ||= {};
+    if (body.sensory) x.settings.sensory = cleanSensory(body.sensory, x.settings.sensory);
+  });
+  broadcast('record', { studentId: st.id, settings: true });
+  res.json(withDefaults(store.getStudent(st.id)));
 });
 
 
@@ -102,6 +116,10 @@ app.post('/api/sessions', (req, res) => {
     endedAt: null,
     completed: false,
     aiMode: AI_ON ? 'claude' : 'offline',
+    // 이번 회차의 감각 설정 (시작할 때 값) + 쉬기 · 스스로 소리 줄이기 기록
+    sensory: { ...cleanSensory(req.body?.sensory || {}, withDefaults(student).settings.sensory), soundLevelEnd: null },
+    breaks: [],
+    volumeDowns: [],
     steps: scene.steps.map((st) => ({ stepId: st.id, name: st.name, result: null, hintMax: 0, startedAt: null, endedAt: null })),
     turns: [],
   });
@@ -173,6 +191,27 @@ app.post('/api/sessions/:id/step', (req, res) => {
     const st = x.steps.find((k) => k.stepId === stepId);
     if (st) Object.assign(st, { result, hintMax: Number(hintMax) || 0, startedAt, endedAt });
   });
+  broadcast('record', { sessionId: s.id, studentId: s.studentId, sceneId: s.sceneId });
+  res.json({ ok: true });
+});
+
+// 감각 기록: 쉬기 { kind:'break', sec, stepId } / 스스로 소리 줄이기 { kind:'volumeDown', from, to, stepId }
+app.post('/api/sessions/:id/sensory', (req, res) => {
+  const s = sessionOr404(req, res);
+  if (!s) return;
+  const b = req.body || {};
+  const stepId = typeof b.stepId === 'string' ? b.stepId.slice(0, 40) : null;
+  if (b.kind === 'break') {
+    const sec = Math.max(0, Math.min(3600, Math.round(Number(b.sec) || 0)));
+    store.updateSession(s.id, (x) => (x.breaks ||= []).push({ at: now(), sec, stepId }));
+  } else if (b.kind === 'volumeDown') {
+    const from = Number(b.from), to = Number(b.to);
+    if (!(from >= 0 && from <= 3 && to >= 0 && to <= 3)) return res.status(400).json({ error: '단계 값이 이상해요' });
+    store.updateSession(s.id, (x) => {
+      (x.volumeDowns ||= []).push({ at: now(), from, to, stepId });
+      if (x.sensory) x.sensory.soundLevelEnd = to;
+    });
+  } else return res.status(400).json({ error: '알 수 없는 기록이에요' });
   broadcast('record', { sessionId: s.id, studentId: s.studentId, sceneId: s.sceneId });
   res.json({ ok: true });
 });

@@ -11,9 +11,12 @@ const pick = (a) => a[Math.floor(rnd() * a.length)];
 const around = (v, spread) => Math.round((v + (rnd() - 0.5) * spread) * 10) / 10;
 
 const students = [
-  { id: 's1', name: '김하늘', avatar: '🐻', demo: true, iepGoal: '장면 단계 중 80% 이상 혼자 해내기', iepTarget: 80 },
-  { id: 's2', name: '이바다', avatar: '🐰', demo: true, iepGoal: '장면 단계 중 80% 이상 혼자 해내기', iepTarget: 80 },
-  { id: 's3', name: '박구름', avatar: '🦊', demo: true, iepGoal: '장면 단계 중 60% 이상 혼자 해내기', iepTarget: 60 },
+  { id: 's1', name: '김하늘', avatar: '🐻', demo: true, iepGoal: '장면 단계 중 80% 이상 혼자 해내기', iepTarget: 80,
+    settings: { sensory: { soundLevel: 1, goalSound: 3, brightness: '기본', reduceMotion: false, simplify: false, caption: '보통', earVolume: 0.7 } } },
+  { id: 's2', name: '이바다', avatar: '🐰', demo: true, iepGoal: '장면 단계 중 80% 이상 혼자 해내기', iepTarget: 80,
+    settings: { sensory: { soundLevel: 1, goalSound: 2, brightness: '어둡게', reduceMotion: false, simplify: true, caption: '크게', earVolume: 0.5 } } },
+  { id: 's3', name: '박구름', avatar: '🦊', demo: true, iepGoal: '장면 단계 중 60% 이상 혼자 해내기', iepTarget: 60,
+    settings: { sensory: { soundLevel: 2, goalSound: 3, brightness: '기본', reduceMotion: true, simplify: false, caption: '보통', earVolume: 0.8 } } },
 ];
 
 // 단계별로 학생이 할 법한 말 (맞는 말 / 엉뚱하거나 덜 된 말)
@@ -28,26 +31,29 @@ const SAY = {
   'crosswalk/askHelp': { ok: ['길을 잃었어요 도와주세요', '도와주세요', '집에 가는 길을 모르겠어요'], off: ['어…', '저기요'] },
 };
 
-// 학생별 연습 계획: [장면, 날짜들, 회차별 혼자 비율 목표(대략), 반응 시간, 목소리 dB, 인식 신뢰도]
+// 학생별 연습 계획: [장면, 날짜들, 회차별 혼자 비율 목표(대략), 반응 시간, 목소리 dB, 인식 신뢰도,
+//                   배경 소리 단계, 쉬기(초) 목록, 스스로 소리 줄이기 횟수]
 const PLAN = {
   s1: [
-    ['store', ['2026-11-24', '2026-11-27', '2026-12-01', '2026-12-04', '2026-12-08'], [0.4, 0.6, 0.6, 0.8, 1.0], [7.5, 6.1, 5.0, 3.8, 3.1], [-40, -37, -33, -30, -28], [0.62, 0.7, 0.74, 0.82, 0.86]],
-    ['burger', ['2026-12-09', '2026-12-11'], [0.5, 0.75], [6.0, 4.6], [-32, -30], [0.75, 0.8]],
+    ['store', ['2026-11-24', '2026-11-27', '2026-12-01', '2026-12-04', '2026-12-08'], [0.4, 0.6, 0.6, 0.8, 1.0], [7.5, 6.1, 5.0, 3.8, 3.1], [-40, -37, -33, -30, -28], [0.62, 0.7, 0.74, 0.82, 0.86],
+      [0, 0, 1, 1, 1], [[45], [], [30], [], []], [0, 0, 1, 0, 0]],
+    ['burger', ['2026-12-02', '2026-12-11'], [0.5, 1.0], [6.0, 4.6], [-32, -30], [0.75, 0.8], [1, 1], [[25], []], [0, 0]],
   ],
   s2: [
-    ['store', ['2026-11-25', '2026-11-28', '2026-12-02', '2026-12-05'], [0.2, 0.4, 0.4, 0.6], [9.8, 8.4, 7.9, 6.2], [-47, -46, -43, -41], [0.55, 0.58, 0.63, 0.66]],
-    ['pharmacy', ['2026-12-09'], [0.25], [8.8], [-45], [0.57]],
+    ['store', ['2026-11-25', '2026-11-28', '2026-12-02', '2026-12-05'], [0.2, 0.4, 0.4, 0.6], [9.8, 8.4, 7.9, 6.2], [-47, -46, -43, -41], [0.55, 0.58, 0.63, 0.66],
+      [0, 0, 0, 1], [[60, 40], [50], [], [35]], [0, 0, 0, 1]],
+    ['pharmacy', ['2026-12-09'], [0.25], [8.8], [-45], [0.57], [1], [[40]], [1]],
   ],
   s3: [
-    ['store', ['2026-11-26', '2026-12-03', '2026-12-10'], [0.2, 0.4, 0.6], [6.5, 5.2, 4.9], [-20, -16, -12], [0.5, 0.6, 0.64]],
-    ['crosswalk', ['2026-12-04', '2026-12-11'], [0.25, 0.5], [5.5, 4.4], [-14, -12], [0.58, 0.63]],
-    ['pharmacy', ['2026-12-12'], [0.5], [5.0], [-13], [0.62]],
+    ['store', ['2026-11-26', '2026-12-03', '2026-12-10'], [0.2, 0.4, 0.6], [6.5, 5.2, 4.9], [-20, -16, -12], [0.5, 0.6, 0.64], [1, 2, 2], [[], [25], []], [0, 0, 0]],
+    ['crosswalk', ['2026-12-04', '2026-12-11'], [0.25, 0.5], [5.5, 4.4], [-14, -12], [0.58, 0.63], [2, 2], [[], [20]], [0, 0]],
+    ['pharmacy', ['2026-12-12'], [0.5], [5.0], [-13], [0.62], [2], [[]], [0]],
   ],
 };
 
 const volLabel = (db) => (db < -42 ? '너무 작음' : db > -14 ? '너무 큼' : '적당함');
 
-function makeSession(studentId, sceneId, date, round, indepRate, latency, db, conf) {
+function makeSession(studentId, sceneId, date, round, indepRate, latency, db, conf, soundLevel = 1, breakSecs = [], volDowns = 0) {
   const scene = SCENES.find((s) => s.id === sceneId);
   const n = scene.steps.length;
   // 혼자 해낸 단계 수를 정하고, 나머지는 힌트/도움으로
@@ -108,18 +114,31 @@ function makeSession(studentId, sceneId, date, round, indepRate, latency, db, co
     steps.push({ stepId: step.id, name: step.name, result: ['혼자', '힌트', '도움'][level], hintMax: level, startedAt: stepStart, endedAt: at(1) });
   });
 
+  // 감각 기록: 쉬기와 스스로 소리 줄이기는 회차 안의 어느 단계에서 있었던 것으로 만들어요
+  const base = students.find((s) => s.id === studentId).settings.sensory;
+  const stepAt = (k) => steps[Math.min(steps.length - 1, k)];
+  const breaks = breakSecs.map((sec, k) => {
+    const st = stepAt(1 + k);
+    return { at: st.startedAt, sec, stepId: st.stepId };
+  });
+  const volumeDowns = Array.from({ length: volDowns }, (_, k) => {
+    const st = stepAt(2 + k);
+    return { at: st.startedAt, from: soundLevel - k, to: soundLevel - k - 1, stepId: st.stepId };
+  });
   return {
     id: `demo-${studentId}-${sceneId}-${round}`,
     studentId, sceneId, round, demo: true,
     startedAt, endedAt: at(2), completed: true, aiMode: 'demo',
+    sensory: { ...base, soundLevel, soundLevelEnd: volDowns ? soundLevel - volDowns : null },
+    breaks, volumeDowns,
     steps, turns,
   };
 }
 
 const sessions = [];
 for (const [sid, plans] of Object.entries(PLAN)) {
-  for (const [sceneId, dates, rates, lats, dbs, confs] of plans) {
-    dates.forEach((d, k) => sessions.push(makeSession(sid, sceneId, d, k + 1, rates[k], lats[k], dbs[k], confs[k])));
+  for (const [sceneId, dates, rates, lats, dbs, confs, levels, brks, vds] of plans) {
+    dates.forEach((d, k) => sessions.push(makeSession(sid, sceneId, d, k + 1, rates[k], lats[k], dbs[k], confs[k], levels[k], brks[k], vds[k])));
   }
 }
 sessions.sort((a, b) => a.startedAt.localeCompare(b.startedAt));

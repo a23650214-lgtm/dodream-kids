@@ -42,8 +42,13 @@
       <button id="replayBtn" class="replay-btn" aria-label="다시 듣기"><span class="ico">🔊</span>다시 듣기</button>
     </header>
 
+    <!-- 화면 단순하게: 목표 말고는 흐리게 -->
+    <div id="simplifyMask" class="simplify-mask hidden"></div>
+
     <div class="corner">
       <button id="exitBtn" class="small-btn">✕ 나가기</button>
+      <button id="breakBtn" class="break-btn"><span class="ico">☕</span>잠깐 쉬기</button>
+      <button id="quieterBtn" class="quieter-btn"><span class="ico">🔉</span>소리 줄이기</button>
       <span id="playWho" class="who-chip small"></span>
       <span id="inventory" class="inventory hidden"></span>
     </div>
@@ -77,9 +82,22 @@
       <div class="overlay-card">
         <div id="startEmoji" class="big-emoji"></div>
         <h2 id="startTitle"></h2>
-        <p>🎧 이어폰을 꼈나요?<br />화면을 <b>밀면</b> 둘러보고, <b>누르면</b> 걸어가요.</p>
-        <button id="startBtn" class="btn big">시작하기</button>
+        <div class="ear-check">
+          <div class="ear-q">🎧 이어폰을 꼈나요?</div>
+          <button id="testSoundBtn" class="btn secondary">🔊 소리 들어 보기</button>
+          <label class="vol-row"><span>🔈</span><input id="volSlider" type="range" min="0" max="100" step="5" aria-label="소리 크기" /><span>🔊</span></label>
+          <div id="soundInfo" class="sound-info"></div>
+        </div>
+        <p>화면을 <b>밀면</b> 둘러보고, <b>누르면</b> 걸어가요.</p>
+        <button id="startBtn" class="btn big">네, 시작하기</button>
       </div>
+    </div>
+
+    <!-- 잠깐 쉬기 -->
+    <div id="breakOverlay" class="break-overlay hidden" role="dialog" aria-label="잠깐 쉬기">
+      <div class="breath"><div class="circle"></div><div id="breathText" class="breath-text">숨을 들이쉬어요</div></div>
+      <p class="break-msg">소리를 모두 껐어요. 천천히 쉬어요.<br />준비되면 눌러요.</p>
+      <button id="resumeBtn" class="btn big resume-btn">▶ 다시 하기</button>
     </div>
 
     <!-- 끝 -->

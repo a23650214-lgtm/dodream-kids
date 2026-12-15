@@ -8,7 +8,18 @@
       "avatar": "🐻",
       "demo": true,
       "iepGoal": "장면 단계 중 80% 이상 혼자 해내기",
-      "iepTarget": 80
+      "iepTarget": 80,
+      "settings": {
+        "sensory": {
+          "soundLevel": 1,
+          "goalSound": 3,
+          "brightness": "기본",
+          "reduceMotion": false,
+          "simplify": false,
+          "caption": "보통",
+          "earVolume": 0.7
+        }
+      }
     },
     {
       "id": "s2",
@@ -16,7 +27,18 @@
       "avatar": "🐰",
       "demo": true,
       "iepGoal": "장면 단계 중 80% 이상 혼자 해내기",
-      "iepTarget": 80
+      "iepTarget": 80,
+      "settings": {
+        "sensory": {
+          "soundLevel": 1,
+          "goalSound": 2,
+          "brightness": "어둡게",
+          "reduceMotion": false,
+          "simplify": true,
+          "caption": "크게",
+          "earVolume": 0.5
+        }
+      }
     },
     {
       "id": "s3",
@@ -24,7 +46,18 @@
       "avatar": "🦊",
       "demo": true,
       "iepGoal": "장면 단계 중 60% 이상 혼자 해내기",
-      "iepTarget": 60
+      "iepTarget": 60,
+      "settings": {
+        "sensory": {
+          "soundLevel": 2,
+          "goalSound": 3,
+          "brightness": "기본",
+          "reduceMotion": true,
+          "simplify": false,
+          "caption": "보통",
+          "earVolume": 0.8
+        }
+      }
     }
   ],
   "sessions": [
@@ -38,6 +71,24 @@
       "endedAt": "2026-11-24T01:33:51.900Z",
       "completed": true,
       "aiMode": "demo",
+      "sensory": {
+        "soundLevel": 0,
+        "goalSound": 3,
+        "brightness": "기본",
+        "reduceMotion": false,
+        "simplify": false,
+        "caption": "보통",
+        "earVolume": 0.7,
+        "soundLevelEnd": null
+      },
+      "breaks": [
+        {
+          "at": "2026-11-24T01:32:33.000Z",
+          "sec": 45,
+          "stepId": "milk"
+        }
+      ],
+      "volumeDowns": [],
       "steps": [
         {
           "stepId": "enter",
@@ -225,114 +276,123 @@
       "sceneId": "store",
       "round": 1,
       "demo": true,
-      "startedAt": "2026-11-25T01:25:00.000Z",
-      "endedAt": "2026-11-25T01:27:03.600Z",
+      "startedAt": "2026-11-25T01:19:00.000Z",
+      "endedAt": "2026-11-25T01:21:17.200Z",
       "completed": true,
       "aiMode": "demo",
+      "sensory": {
+        "soundLevel": 0,
+        "goalSound": 2,
+        "brightness": "어둡게",
+        "reduceMotion": false,
+        "simplify": true,
+        "caption": "크게",
+        "earVolume": 0.5,
+        "soundLevelEnd": null
+      },
+      "breaks": [
+        {
+          "at": "2026-11-25T01:19:09.000Z",
+          "sec": 60,
+          "stepId": "milk"
+        },
+        {
+          "at": "2026-11-25T01:19:29.000Z",
+          "sec": 40,
+          "stepId": "ask"
+        }
+      ],
+      "volumeDowns": [],
       "steps": [
         {
           "stepId": "enter",
           "name": "들어가기",
-          "result": "도움",
-          "hintMax": 2,
-          "startedAt": "2026-11-25T01:25:01.000Z",
-          "endedAt": "2026-11-25T01:25:32.000Z"
+          "result": "혼자",
+          "hintMax": 0,
+          "startedAt": "2026-11-25T01:19:01.000Z",
+          "endedAt": "2026-11-25T01:19:08.000Z"
         },
         {
           "stepId": "milk",
           "name": "우유 찾기",
-          "result": "혼자",
-          "hintMax": 0,
-          "startedAt": "2026-11-25T01:25:33.000Z",
-          "endedAt": "2026-11-25T01:25:40.000Z"
+          "result": "힌트",
+          "hintMax": 1,
+          "startedAt": "2026-11-25T01:19:09.000Z",
+          "endedAt": "2026-11-25T01:19:28.000Z"
         },
         {
           "stepId": "ask",
           "name": "\"이거 주세요\" 말하기",
-          "result": "힌트",
-          "hintMax": 1,
-          "startedAt": "2026-11-25T01:25:41.000Z",
-          "endedAt": "2026-11-25T01:26:08.700Z"
+          "result": "도움",
+          "hintMax": 2,
+          "startedAt": "2026-11-25T01:19:29.000Z",
+          "endedAt": "2026-11-25T01:20:11.900Z"
         },
         {
           "stepId": "pay",
           "name": "돈 내기",
-          "result": "힌트",
-          "hintMax": 1,
-          "startedAt": "2026-11-25T01:26:09.700Z",
-          "endedAt": "2026-11-25T01:26:29.700Z"
+          "result": "도움",
+          "hintMax": 2,
+          "startedAt": "2026-11-25T01:20:12.900Z",
+          "endedAt": "2026-11-25T01:20:44.900Z"
         },
         {
           "stepId": "bye",
           "name": "인사하기",
           "result": "힌트",
           "hintMax": 1,
-          "startedAt": "2026-11-25T01:26:30.700Z",
-          "endedAt": "2026-11-25T01:27:01.600Z"
+          "startedAt": "2026-11-25T01:20:45.900Z",
+          "endedAt": "2026-11-25T01:21:15.200Z"
         }
       ],
       "turns": [
         {
-          "at": "2026-11-25T01:25:01.000Z",
+          "at": "2026-11-25T01:19:01.000Z",
           "stepId": "enter",
           "speaker": "guide",
           "kind": "task",
           "text": "편의점 안으로 들어가요."
         },
         {
-          "at": "2026-11-25T01:25:13.000Z",
-          "stepId": "enter",
-          "speaker": "guide",
-          "kind": "hint1",
-          "text": "문 앞 바닥을 눌러 보세요. 그쪽으로 걸어가요."
-        },
-        {
-          "at": "2026-11-25T01:25:25.000Z",
-          "stepId": "enter",
-          "speaker": "guide",
-          "kind": "hint2",
-          "text": "반짝이는 곳을 눌러요."
-        },
-        {
-          "at": "2026-11-25T01:25:33.000Z",
+          "at": "2026-11-25T01:19:09.000Z",
           "stepId": "milk",
           "speaker": "guide",
           "kind": "task",
           "text": "우유를 찾아서 눌러요."
         },
         {
-          "at": "2026-11-25T01:25:41.000Z",
+          "at": "2026-11-25T01:19:21.000Z",
+          "stepId": "milk",
+          "speaker": "guide",
+          "kind": "hint1",
+          "text": "우유는 시원한 냉장고 안에 있어요. 왼쪽을 둘러봐요."
+        },
+        {
+          "at": "2026-11-25T01:19:29.000Z",
           "stepId": "ask",
           "speaker": "guide",
           "kind": "task",
           "text": "계산대 직원에게 \"이거 주세요\"라고 말해요."
         },
         {
-          "at": "2026-11-25T01:25:44.000Z",
+          "at": "2026-11-25T01:19:32.000Z",
           "stepId": "ask",
           "speaker": "npc",
           "kind": "npc",
           "text": "어서 오세요. 계산 도와드릴까요?"
         },
         {
-          "at": "2026-11-25T01:25:53.000Z",
-          "stepId": "ask",
-          "speaker": "guide",
-          "kind": "hint1",
-          "text": "직원에게 무엇을 사고 싶은지 말해 볼까요?"
-        },
-        {
-          "at": "2026-11-25T01:26:05.700Z",
+          "at": "2026-11-25T01:19:45.200Z",
           "stepId": "ask",
           "speaker": "student",
-          "text": "이거 계산해 주세요",
+          "text": "음",
           "analysis": {
-            "fit": "맞음",
-            "fitReason": "단계에 맞게 뜻을 전함",
-            "stepDone": true,
-            "latencySec": 11.7,
-            "hintLevel": 1,
-            "volumeDb": -49,
+            "fit": "맞지 않음",
+            "fitReason": "지금 단계와 관련된 말이 들리지 않음",
+            "stepDone": false,
+            "latencySec": 12.2,
+            "hintLevel": 0,
+            "volumeDb": -44,
             "volumeLabel": "너무 작음",
             "confidence": 0.5,
             "intelligibility": "대체로 알아들을 수 있음",
@@ -342,41 +402,88 @@
           }
         },
         {
-          "at": "2026-11-25T01:26:07.700Z",
+          "at": "2026-11-25T01:19:47.200Z",
+          "stepId": "ask",
+          "speaker": "npc",
+          "text": "우유를 사고 싶으면 \"이거 주세요\"라고 말해 주세요."
+        },
+        {
+          "at": "2026-11-25T01:19:48.200Z",
+          "stepId": "ask",
+          "speaker": "guide",
+          "kind": "hint1",
+          "text": "직원에게 무엇을 사고 싶은지 말해 볼까요?"
+        },
+        {
+          "at": "2026-11-25T01:19:57.200Z",
+          "stepId": "ask",
+          "speaker": "guide",
+          "kind": "hint2",
+          "text": "따라 말해 보세요. 이거 주세요."
+        },
+        {
+          "at": "2026-11-25T01:20:08.900Z",
+          "stepId": "ask",
+          "speaker": "student",
+          "text": "이거 주세요",
+          "analysis": {
+            "fit": "맞음",
+            "fitReason": "예시 문장을 따라 말함",
+            "stepDone": true,
+            "latencySec": 10.7,
+            "hintLevel": 2,
+            "volumeDb": -47,
+            "volumeLabel": "너무 작음",
+            "confidence": 0.6,
+            "intelligibility": "대체로 알아들을 수 있음",
+            "clarity": 63,
+            "clarityLabel": "보통",
+            "source": "demo"
+          }
+        },
+        {
+          "at": "2026-11-25T01:20:10.900Z",
           "stepId": "ask",
           "speaker": "npc",
           "text": "네, 우유 하나요. 천오백 원이에요."
         },
         {
-          "at": "2026-11-25T01:26:09.700Z",
+          "at": "2026-11-25T01:20:12.900Z",
           "stepId": "pay",
           "speaker": "guide",
           "kind": "task",
           "text": "\"돈 내기\" 버튼을 눌러서 돈을 내요."
         },
         {
-          "at": "2026-11-25T01:26:21.700Z",
+          "at": "2026-11-25T01:20:24.900Z",
           "stepId": "pay",
           "speaker": "guide",
           "kind": "hint1",
           "text": "화면 아래에 있는 돈 내기 버튼을 눌러요."
         },
         {
-          "at": "2026-11-25T01:26:28.700Z",
+          "at": "2026-11-25T01:20:36.900Z",
+          "stepId": "pay",
+          "speaker": "guide",
+          "kind": "hint2",
+          "text": "반짝이는 돈 내기 버튼을 눌러요."
+        },
+        {
+          "at": "2026-11-25T01:20:43.900Z",
           "stepId": "pay",
           "speaker": "npc",
           "kind": "npc",
           "text": "이천 원 받았어요. 거스름돈 오백 원이에요. 여기 우유 있어요."
         },
         {
-          "at": "2026-11-25T01:26:30.700Z",
+          "at": "2026-11-25T01:20:45.900Z",
           "stepId": "bye",
           "speaker": "guide",
           "kind": "task",
           "text": "우유를 받았어요. 직원에게 인사해요."
         },
         {
-          "at": "2026-11-25T01:26:44.400Z",
+          "at": "2026-11-25T01:20:57.500Z",
           "stepId": "bye",
           "speaker": "student",
           "text": "음…",
@@ -384,7 +491,7 @@
             "fit": "맞지 않음",
             "fitReason": "지금 단계와 관련된 말이 들리지 않음",
             "stepDone": false,
-            "latencySec": 12.7,
+            "latencySec": 10.6,
             "hintLevel": 0,
             "volumeDb": -49,
             "volumeLabel": "너무 작음",
@@ -396,40 +503,40 @@
           }
         },
         {
-          "at": "2026-11-25T01:26:46.400Z",
+          "at": "2026-11-25T01:20:59.500Z",
           "stepId": "bye",
           "speaker": "npc",
           "text": "물건을 받으면 \"감사합니다\"라고 인사해요."
         },
         {
-          "at": "2026-11-25T01:26:47.400Z",
+          "at": "2026-11-25T01:21:00.500Z",
           "stepId": "bye",
           "speaker": "guide",
           "kind": "hint1",
           "text": "물건을 받으면 직원에게 뭐라고 인사할까요?"
         },
         {
-          "at": "2026-11-25T01:26:58.600Z",
+          "at": "2026-11-25T01:21:12.200Z",
           "stepId": "bye",
           "speaker": "student",
-          "text": "감사합니다",
+          "text": "고맙습니다",
           "analysis": {
             "fit": "맞음",
             "fitReason": "단계에 맞게 뜻을 전함",
             "stepDone": true,
-            "latencySec": 10.2,
+            "latencySec": 10.7,
             "hintLevel": 1,
-            "volumeDb": -50,
+            "volumeDb": -47,
             "volumeLabel": "너무 작음",
-            "confidence": 0.5,
+            "confidence": 0.6,
             "intelligibility": "대체로 알아들을 수 있음",
-            "clarity": 58,
+            "clarity": 63,
             "clarityLabel": "보통",
             "source": "demo"
           }
         },
         {
-          "at": "2026-11-25T01:27:00.600Z",
+          "at": "2026-11-25T01:21:14.200Z",
           "stepId": "bye",
           "speaker": "npc",
           "text": "고마워요. 안녕히 가세요. 또 오세요!"
@@ -442,139 +549,118 @@
       "sceneId": "store",
       "round": 1,
       "demo": true,
-      "startedAt": "2026-11-26T01:19:00.000Z",
-      "endedAt": "2026-11-26T01:20:51.200Z",
+      "startedAt": "2026-11-26T01:11:00.000Z",
+      "endedAt": "2026-11-26T01:12:50.000Z",
       "completed": true,
       "aiMode": "demo",
+      "sensory": {
+        "soundLevel": 1,
+        "goalSound": 3,
+        "brightness": "기본",
+        "reduceMotion": true,
+        "simplify": false,
+        "caption": "보통",
+        "earVolume": 0.8,
+        "soundLevelEnd": null
+      },
+      "breaks": [],
+      "volumeDowns": [],
       "steps": [
         {
           "stepId": "enter",
           "name": "들어가기",
           "result": "혼자",
           "hintMax": 0,
-          "startedAt": "2026-11-26T01:19:01.000Z",
-          "endedAt": "2026-11-26T01:19:08.000Z"
+          "startedAt": "2026-11-26T01:11:01.000Z",
+          "endedAt": "2026-11-26T01:11:08.000Z"
         },
         {
           "stepId": "milk",
           "name": "우유 찾기",
           "result": "힌트",
           "hintMax": 1,
-          "startedAt": "2026-11-26T01:19:09.000Z",
-          "endedAt": "2026-11-26T01:19:28.000Z"
+          "startedAt": "2026-11-26T01:11:09.000Z",
+          "endedAt": "2026-11-26T01:11:28.000Z"
         },
         {
           "stepId": "ask",
           "name": "\"이거 주세요\" 말하기",
-          "result": "도움",
-          "hintMax": 2,
-          "startedAt": "2026-11-26T01:19:29.000Z",
-          "endedAt": "2026-11-26T01:20:07.600Z"
+          "result": "힌트",
+          "hintMax": 1,
+          "startedAt": "2026-11-26T01:11:29.000Z",
+          "endedAt": "2026-11-26T01:11:53.400Z"
         },
         {
           "stepId": "pay",
           "name": "돈 내기",
-          "result": "힌트",
-          "hintMax": 1,
-          "startedAt": "2026-11-26T01:20:08.600Z",
-          "endedAt": "2026-11-26T01:20:28.600Z"
+          "result": "도움",
+          "hintMax": 2,
+          "startedAt": "2026-11-26T01:11:54.400Z",
+          "endedAt": "2026-11-26T01:12:26.400Z"
         },
         {
           "stepId": "bye",
           "name": "인사하기",
           "result": "힌트",
           "hintMax": 1,
-          "startedAt": "2026-11-26T01:20:29.600Z",
-          "endedAt": "2026-11-26T01:20:49.200Z"
+          "startedAt": "2026-11-26T01:12:27.400Z",
+          "endedAt": "2026-11-26T01:12:48.000Z"
         }
       ],
       "turns": [
         {
-          "at": "2026-11-26T01:19:01.000Z",
+          "at": "2026-11-26T01:11:01.000Z",
           "stepId": "enter",
           "speaker": "guide",
           "kind": "task",
           "text": "편의점 안으로 들어가요."
         },
         {
-          "at": "2026-11-26T01:19:09.000Z",
+          "at": "2026-11-26T01:11:09.000Z",
           "stepId": "milk",
           "speaker": "guide",
           "kind": "task",
           "text": "우유를 찾아서 눌러요."
         },
         {
-          "at": "2026-11-26T01:19:21.000Z",
+          "at": "2026-11-26T01:11:21.000Z",
           "stepId": "milk",
           "speaker": "guide",
           "kind": "hint1",
           "text": "우유는 시원한 냉장고 안에 있어요. 왼쪽을 둘러봐요."
         },
         {
-          "at": "2026-11-26T01:19:29.000Z",
+          "at": "2026-11-26T01:11:29.000Z",
           "stepId": "ask",
           "speaker": "guide",
           "kind": "task",
           "text": "계산대 직원에게 \"이거 주세요\"라고 말해요."
         },
         {
-          "at": "2026-11-26T01:19:32.000Z",
+          "at": "2026-11-26T01:11:32.000Z",
           "stepId": "ask",
           "speaker": "npc",
           "kind": "npc",
           "text": "어서 오세요. 계산 도와드릴까요?"
         },
         {
-          "at": "2026-11-26T01:19:42.700Z",
-          "stepId": "ask",
-          "speaker": "student",
-          "text": "네?",
-          "analysis": {
-            "fit": "맞지 않음",
-            "fitReason": "지금 단계와 관련된 말이 들리지 않음",
-            "stepDone": false,
-            "latencySec": 9.7,
-            "hintLevel": 0,
-            "volumeDb": -20,
-            "volumeLabel": "적당함",
-            "confidence": 0.5,
-            "intelligibility": "대체로 알아들을 수 있음",
-            "clarity": 58,
-            "clarityLabel": "보통",
-            "source": "demo"
-          }
-        },
-        {
-          "at": "2026-11-26T01:19:44.700Z",
-          "stepId": "ask",
-          "speaker": "npc",
-          "text": "우유를 사고 싶으면 \"이거 주세요\"라고 말해 주세요."
-        },
-        {
-          "at": "2026-11-26T01:19:45.700Z",
+          "at": "2026-11-26T01:11:41.000Z",
           "stepId": "ask",
           "speaker": "guide",
           "kind": "hint1",
           "text": "직원에게 무엇을 사고 싶은지 말해 볼까요?"
         },
         {
-          "at": "2026-11-26T01:19:54.700Z",
-          "stepId": "ask",
-          "speaker": "guide",
-          "kind": "hint2",
-          "text": "따라 말해 보세요. 이거 주세요."
-        },
-        {
-          "at": "2026-11-26T01:20:04.600Z",
+          "at": "2026-11-26T01:11:50.400Z",
           "stepId": "ask",
           "speaker": "student",
-          "text": "이거 주세요",
+          "text": "우유 살게요",
           "analysis": {
             "fit": "맞음",
-            "fitReason": "예시 문장을 따라 말함",
+            "fitReason": "단계에 맞게 뜻을 전함",
             "stepDone": true,
-            "latencySec": 8.9,
-            "hintLevel": 2,
+            "latencySec": 8.4,
+            "hintLevel": 1,
             "volumeDb": -21,
             "volumeLabel": "적당함",
             "confidence": 0.5,
@@ -585,58 +671,65 @@
           }
         },
         {
-          "at": "2026-11-26T01:20:06.600Z",
+          "at": "2026-11-26T01:11:52.400Z",
           "stepId": "ask",
           "speaker": "npc",
           "text": "네, 우유 하나요. 천오백 원이에요."
         },
         {
-          "at": "2026-11-26T01:20:08.600Z",
+          "at": "2026-11-26T01:11:54.400Z",
           "stepId": "pay",
           "speaker": "guide",
           "kind": "task",
           "text": "\"돈 내기\" 버튼을 눌러서 돈을 내요."
         },
         {
-          "at": "2026-11-26T01:20:20.600Z",
+          "at": "2026-11-26T01:12:06.400Z",
           "stepId": "pay",
           "speaker": "guide",
           "kind": "hint1",
           "text": "화면 아래에 있는 돈 내기 버튼을 눌러요."
         },
         {
-          "at": "2026-11-26T01:20:27.600Z",
+          "at": "2026-11-26T01:12:18.400Z",
+          "stepId": "pay",
+          "speaker": "guide",
+          "kind": "hint2",
+          "text": "반짝이는 돈 내기 버튼을 눌러요."
+        },
+        {
+          "at": "2026-11-26T01:12:25.400Z",
           "stepId": "pay",
           "speaker": "npc",
           "kind": "npc",
           "text": "이천 원 받았어요. 거스름돈 오백 원이에요. 여기 우유 있어요."
         },
         {
-          "at": "2026-11-26T01:20:29.600Z",
+          "at": "2026-11-26T01:12:27.400Z",
           "stepId": "bye",
           "speaker": "guide",
           "kind": "task",
           "text": "우유를 받았어요. 직원에게 인사해요."
         },
         {
-          "at": "2026-11-26T01:20:38.600Z",
+          "at": "2026-11-26T01:12:36.400Z",
           "stepId": "bye",
           "speaker": "guide",
           "kind": "hint1",
           "text": "물건을 받으면 직원에게 뭐라고 인사할까요?"
         },
         {
-          "at": "2026-11-26T01:20:46.200Z",
+          "at": "2026-11-26T01:12:45.000Z",
           "stepId": "bye",
           "speaker": "student",
-          "text": "안녕히 계세요",
+          "text": "고맙습니다",
           "analysis": {
             "fit": "맞음",
             "fitReason": "단계에 맞게 뜻을 전함",
             "stepDone": true,
-            "latencySec": 6.6,
+            "latencySec": 7.6,
             "hintLevel": 1,
-            "volumeDb": -19,
+            "volumeDb": -22,
             "volumeLabel": "적당함",
             "confidence": 0.5,
             "intelligibility": "대체로 알아들을 수 있음",
@@ -646,7 +739,7 @@
           }
         },
         {
-          "at": "2026-11-26T01:20:48.200Z",
+          "at": "2026-11-26T01:12:47.000Z",
           "stepId": "bye",
           "speaker": "npc",
           "text": "고마워요. 안녕히 가세요. 또 오세요!"
@@ -663,6 +756,18 @@
       "endedAt": "2026-11-27T01:30:26.600Z",
       "completed": true,
       "aiMode": "demo",
+      "sensory": {
+        "soundLevel": 0,
+        "goalSound": 3,
+        "brightness": "기본",
+        "reduceMotion": false,
+        "simplify": false,
+        "caption": "보통",
+        "earVolume": 0.7,
+        "soundLevelEnd": null
+      },
+      "breaks": [],
+      "volumeDowns": [],
       "steps": [
         {
           "stepId": "enter",
@@ -862,147 +967,132 @@
       "sceneId": "store",
       "round": 2,
       "demo": true,
-      "startedAt": "2026-11-28T01:26:00.000Z",
-      "endedAt": "2026-11-28T01:27:46.600Z",
+      "startedAt": "2026-11-28T01:19:00.000Z",
+      "endedAt": "2026-11-28T01:20:30.000Z",
       "completed": true,
       "aiMode": "demo",
+      "sensory": {
+        "soundLevel": 0,
+        "goalSound": 2,
+        "brightness": "어둡게",
+        "reduceMotion": false,
+        "simplify": true,
+        "caption": "크게",
+        "earVolume": 0.5,
+        "soundLevelEnd": null
+      },
+      "breaks": [
+        {
+          "at": "2026-11-28T01:19:21.000Z",
+          "sec": 50,
+          "stepId": "milk"
+        }
+      ],
+      "volumeDowns": [],
       "steps": [
         {
           "stepId": "enter",
           "name": "들어가기",
           "result": "힌트",
           "hintMax": 1,
-          "startedAt": "2026-11-28T01:26:01.000Z",
-          "endedAt": "2026-11-28T01:26:20.000Z"
+          "startedAt": "2026-11-28T01:19:01.000Z",
+          "endedAt": "2026-11-28T01:19:20.000Z"
         },
         {
           "stepId": "milk",
           "name": "우유 찾기",
           "result": "힌트",
           "hintMax": 1,
-          "startedAt": "2026-11-28T01:26:21.000Z",
-          "endedAt": "2026-11-28T01:26:40.000Z"
+          "startedAt": "2026-11-28T01:19:21.000Z",
+          "endedAt": "2026-11-28T01:19:40.000Z"
         },
         {
           "stepId": "ask",
           "name": "\"이거 주세요\" 말하기",
-          "result": "도움",
-          "hintMax": 2,
-          "startedAt": "2026-11-28T01:26:41.000Z",
-          "endedAt": "2026-11-28T01:27:21.200Z"
+          "result": "힌트",
+          "hintMax": 1,
+          "startedAt": "2026-11-28T01:19:41.000Z",
+          "endedAt": "2026-11-28T01:20:06.100Z"
         },
         {
           "stepId": "pay",
           "name": "돈 내기",
           "result": "혼자",
           "hintMax": 0,
-          "startedAt": "2026-11-28T01:27:22.200Z",
-          "endedAt": "2026-11-28T01:27:30.200Z"
+          "startedAt": "2026-11-28T01:20:07.100Z",
+          "endedAt": "2026-11-28T01:20:15.100Z"
         },
         {
           "stepId": "bye",
           "name": "인사하기",
           "result": "혼자",
           "hintMax": 0,
-          "startedAt": "2026-11-28T01:27:31.200Z",
-          "endedAt": "2026-11-28T01:27:44.600Z"
+          "startedAt": "2026-11-28T01:20:16.100Z",
+          "endedAt": "2026-11-28T01:20:28.000Z"
         }
       ],
       "turns": [
         {
-          "at": "2026-11-28T01:26:01.000Z",
+          "at": "2026-11-28T01:19:01.000Z",
           "stepId": "enter",
           "speaker": "guide",
           "kind": "task",
           "text": "편의점 안으로 들어가요."
         },
         {
-          "at": "2026-11-28T01:26:13.000Z",
+          "at": "2026-11-28T01:19:13.000Z",
           "stepId": "enter",
           "speaker": "guide",
           "kind": "hint1",
           "text": "문 앞 바닥을 눌러 보세요. 그쪽으로 걸어가요."
         },
         {
-          "at": "2026-11-28T01:26:21.000Z",
+          "at": "2026-11-28T01:19:21.000Z",
           "stepId": "milk",
           "speaker": "guide",
           "kind": "task",
           "text": "우유를 찾아서 눌러요."
         },
         {
-          "at": "2026-11-28T01:26:33.000Z",
+          "at": "2026-11-28T01:19:33.000Z",
           "stepId": "milk",
           "speaker": "guide",
           "kind": "hint1",
           "text": "우유는 시원한 냉장고 안에 있어요. 왼쪽을 둘러봐요."
         },
         {
-          "at": "2026-11-28T01:26:41.000Z",
+          "at": "2026-11-28T01:19:41.000Z",
           "stepId": "ask",
           "speaker": "guide",
           "kind": "task",
           "text": "계산대 직원에게 \"이거 주세요\"라고 말해요."
         },
         {
-          "at": "2026-11-28T01:26:44.000Z",
+          "at": "2026-11-28T01:19:44.000Z",
           "stepId": "ask",
           "speaker": "npc",
           "kind": "npc",
           "text": "어서 오세요. 계산 도와드릴까요?"
         },
         {
-          "at": "2026-11-28T01:26:54.400Z",
-          "stepId": "ask",
-          "speaker": "student",
-          "text": "과자",
-          "analysis": {
-            "fit": "맞지 않음",
-            "fitReason": "지금 단계와 관련된 말이 들리지 않음",
-            "stepDone": false,
-            "latencySec": 9.4,
-            "hintLevel": 0,
-            "volumeDb": -46,
-            "volumeLabel": "너무 작음",
-            "confidence": 0.6,
-            "intelligibility": "대체로 알아들을 수 있음",
-            "clarity": 63,
-            "clarityLabel": "보통",
-            "source": "demo"
-          }
-        },
-        {
-          "at": "2026-11-28T01:26:56.400Z",
-          "stepId": "ask",
-          "speaker": "npc",
-          "text": "우유를 사고 싶으면 \"이거 주세요\"라고 말해 주세요."
-        },
-        {
-          "at": "2026-11-28T01:26:57.400Z",
+          "at": "2026-11-28T01:19:53.000Z",
           "stepId": "ask",
           "speaker": "guide",
           "kind": "hint1",
           "text": "직원에게 무엇을 사고 싶은지 말해 볼까요?"
         },
         {
-          "at": "2026-11-28T01:27:06.400Z",
-          "stepId": "ask",
-          "speaker": "guide",
-          "kind": "hint2",
-          "text": "따라 말해 보세요. 이거 주세요."
-        },
-        {
-          "at": "2026-11-28T01:27:18.200Z",
+          "at": "2026-11-28T01:20:03.100Z",
           "stepId": "ask",
           "speaker": "student",
-          "text": "이거 주세요",
+          "text": "우유 주세요",
           "analysis": {
-            "fit": "부분적으로 맞음",
-            "fitReason": "예시 문장을 따라 말함",
+            "fit": "맞음",
+            "fitReason": "단계에 맞게 뜻을 전함",
             "stepDone": true,
-            "latencySec": 10.8,
-            "hintLevel": 2,
-            "volumeDb": -46,
+            "latencySec": 9.1,
+            "hintLevel": 1,
+            "volumeDb": -48,
             "volumeLabel": "너무 작음",
             "confidence": 0.6,
             "intelligibility": "대체로 알아들을 수 있음",
@@ -1012,34 +1102,34 @@
           }
         },
         {
-          "at": "2026-11-28T01:27:20.200Z",
+          "at": "2026-11-28T01:20:05.100Z",
           "stepId": "ask",
           "speaker": "npc",
           "text": "네, 우유 하나요. 천오백 원이에요."
         },
         {
-          "at": "2026-11-28T01:27:22.200Z",
+          "at": "2026-11-28T01:20:07.100Z",
           "stepId": "pay",
           "speaker": "guide",
           "kind": "task",
           "text": "\"돈 내기\" 버튼을 눌러서 돈을 내요."
         },
         {
-          "at": "2026-11-28T01:27:29.200Z",
+          "at": "2026-11-28T01:20:14.100Z",
           "stepId": "pay",
           "speaker": "npc",
           "kind": "npc",
           "text": "이천 원 받았어요. 거스름돈 오백 원이에요. 여기 우유 있어요."
         },
         {
-          "at": "2026-11-28T01:27:31.200Z",
+          "at": "2026-11-28T01:20:16.100Z",
           "stepId": "bye",
           "speaker": "guide",
           "kind": "task",
           "text": "우유를 받았어요. 직원에게 인사해요."
         },
         {
-          "at": "2026-11-28T01:27:41.600Z",
+          "at": "2026-11-28T01:20:25.000Z",
           "stepId": "bye",
           "speaker": "student",
           "text": "고맙습니다",
@@ -1047,19 +1137,19 @@
             "fit": "맞음",
             "fitReason": "단계에 맞게 뜻을 전함",
             "stepDone": true,
-            "latencySec": 9.4,
+            "latencySec": 7.9,
             "hintLevel": 0,
-            "volumeDb": -47,
+            "volumeDb": -43,
             "volumeLabel": "너무 작음",
-            "confidence": 0.5,
+            "confidence": 0.6,
             "intelligibility": "대체로 알아들을 수 있음",
-            "clarity": 58,
+            "clarity": 63,
             "clarityLabel": "보통",
             "source": "demo"
           }
         },
         {
-          "at": "2026-11-28T01:27:43.600Z",
+          "at": "2026-11-28T01:20:27.000Z",
           "stepId": "bye",
           "speaker": "npc",
           "text": "고마워요. 안녕히 가세요. 또 오세요!"
@@ -1076,6 +1166,31 @@
       "endedAt": "2026-12-01T01:21:24.100Z",
       "completed": true,
       "aiMode": "demo",
+      "sensory": {
+        "soundLevel": 1,
+        "goalSound": 3,
+        "brightness": "기본",
+        "reduceMotion": false,
+        "simplify": false,
+        "caption": "보통",
+        "earVolume": 0.7,
+        "soundLevelEnd": 0
+      },
+      "breaks": [
+        {
+          "at": "2026-12-01T01:20:09.000Z",
+          "sec": 30,
+          "stepId": "milk"
+        }
+      ],
+      "volumeDowns": [
+        {
+          "at": "2026-12-01T01:20:17.000Z",
+          "from": 1,
+          "to": 0,
+          "stepId": "ask"
+        }
+      ],
       "steps": [
         {
           "stepId": "enter",
@@ -1275,97 +1390,102 @@
       "sceneId": "store",
       "round": 3,
       "demo": true,
-      "startedAt": "2026-12-02T01:38:00.000Z",
-      "endedAt": "2026-12-02T01:39:46.000Z",
+      "startedAt": "2026-12-02T01:19:00.000Z",
+      "endedAt": "2026-12-02T01:20:38.300Z",
       "completed": true,
       "aiMode": "demo",
+      "sensory": {
+        "soundLevel": 0,
+        "goalSound": 2,
+        "brightness": "어둡게",
+        "reduceMotion": false,
+        "simplify": true,
+        "caption": "크게",
+        "earVolume": 0.5,
+        "soundLevelEnd": null
+      },
+      "breaks": [],
+      "volumeDowns": [],
       "steps": [
         {
           "stepId": "enter",
           "name": "들어가기",
-          "result": "힌트",
-          "hintMax": 1,
-          "startedAt": "2026-12-02T01:38:01.000Z",
-          "endedAt": "2026-12-02T01:38:20.000Z"
+          "result": "혼자",
+          "hintMax": 0,
+          "startedAt": "2026-12-02T01:19:01.000Z",
+          "endedAt": "2026-12-02T01:19:08.000Z"
         },
         {
           "stepId": "milk",
           "name": "우유 찾기",
-          "result": "힌트",
-          "hintMax": 1,
-          "startedAt": "2026-12-02T01:38:21.000Z",
-          "endedAt": "2026-12-02T01:38:40.000Z"
+          "result": "혼자",
+          "hintMax": 0,
+          "startedAt": "2026-12-02T01:19:09.000Z",
+          "endedAt": "2026-12-02T01:19:16.000Z"
         },
         {
           "stepId": "ask",
           "name": "\"이거 주세요\" 말하기",
-          "result": "혼자",
-          "hintMax": 0,
-          "startedAt": "2026-12-02T01:38:41.000Z",
-          "endedAt": "2026-12-02T01:38:55.600Z"
+          "result": "힌트",
+          "hintMax": 1,
+          "startedAt": "2026-12-02T01:19:17.000Z",
+          "endedAt": "2026-12-02T01:19:41.200Z"
         },
         {
           "stepId": "pay",
           "name": "돈 내기",
-          "result": "혼자",
-          "hintMax": 0,
-          "startedAt": "2026-12-02T01:38:56.600Z",
-          "endedAt": "2026-12-02T01:39:04.600Z"
+          "result": "도움",
+          "hintMax": 2,
+          "startedAt": "2026-12-02T01:19:42.200Z",
+          "endedAt": "2026-12-02T01:20:14.200Z"
         },
         {
           "stepId": "bye",
           "name": "인사하기",
-          "result": "도움",
-          "hintMax": 2,
-          "startedAt": "2026-12-02T01:39:05.600Z",
-          "endedAt": "2026-12-02T01:39:44.000Z"
+          "result": "힌트",
+          "hintMax": 1,
+          "startedAt": "2026-12-02T01:20:15.200Z",
+          "endedAt": "2026-12-02T01:20:36.300Z"
         }
       ],
       "turns": [
         {
-          "at": "2026-12-02T01:38:01.000Z",
+          "at": "2026-12-02T01:19:01.000Z",
           "stepId": "enter",
           "speaker": "guide",
           "kind": "task",
           "text": "편의점 안으로 들어가요."
         },
         {
-          "at": "2026-12-02T01:38:13.000Z",
-          "stepId": "enter",
-          "speaker": "guide",
-          "kind": "hint1",
-          "text": "문 앞 바닥을 눌러 보세요. 그쪽으로 걸어가요."
-        },
-        {
-          "at": "2026-12-02T01:38:21.000Z",
+          "at": "2026-12-02T01:19:09.000Z",
           "stepId": "milk",
           "speaker": "guide",
           "kind": "task",
           "text": "우유를 찾아서 눌러요."
         },
         {
-          "at": "2026-12-02T01:38:33.000Z",
-          "stepId": "milk",
-          "speaker": "guide",
-          "kind": "hint1",
-          "text": "우유는 시원한 냉장고 안에 있어요. 왼쪽을 둘러봐요."
-        },
-        {
-          "at": "2026-12-02T01:38:41.000Z",
+          "at": "2026-12-02T01:19:17.000Z",
           "stepId": "ask",
           "speaker": "guide",
           "kind": "task",
           "text": "계산대 직원에게 \"이거 주세요\"라고 말해요."
         },
         {
-          "at": "2026-12-02T01:38:44.000Z",
+          "at": "2026-12-02T01:19:20.000Z",
           "stepId": "ask",
           "speaker": "npc",
           "kind": "npc",
           "text": "어서 오세요. 계산 도와드릴까요?"
         },
         {
-          "at": "2026-12-02T01:38:52.600Z",
+          "at": "2026-12-02T01:19:29.000Z",
+          "stepId": "ask",
+          "speaker": "guide",
+          "kind": "hint1",
+          "text": "직원에게 무엇을 사고 싶은지 말해 볼까요?"
+        },
+        {
+          "at": "2026-12-02T01:19:38.200Z",
           "stepId": "ask",
           "speaker": "student",
           "text": "우유 주세요",
@@ -1373,57 +1493,10 @@
             "fit": "맞음",
             "fitReason": "단계에 맞게 뜻을 전함",
             "stepDone": true,
-            "latencySec": 7.6,
-            "hintLevel": 0,
+            "latencySec": 8.2,
+            "hintLevel": 1,
             "volumeDb": -45,
             "volumeLabel": "너무 작음",
-            "confidence": 0.7,
-            "intelligibility": "대체로 알아들을 수 있음",
-            "clarity": 68,
-            "clarityLabel": "보통",
-            "source": "demo"
-          }
-        },
-        {
-          "at": "2026-12-02T01:38:54.600Z",
-          "stepId": "ask",
-          "speaker": "npc",
-          "text": "네, 우유 하나요. 천오백 원이에요."
-        },
-        {
-          "at": "2026-12-02T01:38:56.600Z",
-          "stepId": "pay",
-          "speaker": "guide",
-          "kind": "task",
-          "text": "\"돈 내기\" 버튼을 눌러서 돈을 내요."
-        },
-        {
-          "at": "2026-12-02T01:39:03.600Z",
-          "stepId": "pay",
-          "speaker": "npc",
-          "kind": "npc",
-          "text": "이천 원 받았어요. 거스름돈 오백 원이에요. 여기 우유 있어요."
-        },
-        {
-          "at": "2026-12-02T01:39:05.600Z",
-          "stepId": "bye",
-          "speaker": "guide",
-          "kind": "task",
-          "text": "우유를 받았어요. 직원에게 인사해요."
-        },
-        {
-          "at": "2026-12-02T01:39:17.800Z",
-          "stepId": "bye",
-          "speaker": "student",
-          "text": "음…",
-          "analysis": {
-            "fit": "맞지 않음",
-            "fitReason": "지금 단계와 관련된 말이 들리지 않음",
-            "stepDone": false,
-            "latencySec": 11.2,
-            "hintLevel": 0,
-            "volumeDb": -40,
-            "volumeLabel": "적당함",
             "confidence": 0.6,
             "intelligibility": "대체로 알아들을 수 있음",
             "clarity": 63,
@@ -1432,38 +1505,178 @@
           }
         },
         {
-          "at": "2026-12-02T01:39:19.800Z",
-          "stepId": "bye",
+          "at": "2026-12-02T01:19:40.200Z",
+          "stepId": "ask",
           "speaker": "npc",
-          "text": "물건을 받으면 \"감사합니다\"라고 인사해요."
+          "text": "네, 우유 하나요. 천오백 원이에요."
         },
         {
-          "at": "2026-12-02T01:39:20.800Z",
+          "at": "2026-12-02T01:19:42.200Z",
+          "stepId": "pay",
+          "speaker": "guide",
+          "kind": "task",
+          "text": "\"돈 내기\" 버튼을 눌러서 돈을 내요."
+        },
+        {
+          "at": "2026-12-02T01:19:54.200Z",
+          "stepId": "pay",
+          "speaker": "guide",
+          "kind": "hint1",
+          "text": "화면 아래에 있는 돈 내기 버튼을 눌러요."
+        },
+        {
+          "at": "2026-12-02T01:20:06.200Z",
+          "stepId": "pay",
+          "speaker": "guide",
+          "kind": "hint2",
+          "text": "반짝이는 돈 내기 버튼을 눌러요."
+        },
+        {
+          "at": "2026-12-02T01:20:13.200Z",
+          "stepId": "pay",
+          "speaker": "npc",
+          "kind": "npc",
+          "text": "이천 원 받았어요. 거스름돈 오백 원이에요. 여기 우유 있어요."
+        },
+        {
+          "at": "2026-12-02T01:20:15.200Z",
+          "stepId": "bye",
+          "speaker": "guide",
+          "kind": "task",
+          "text": "우유를 받았어요. 직원에게 인사해요."
+        },
+        {
+          "at": "2026-12-02T01:20:24.200Z",
           "stepId": "bye",
           "speaker": "guide",
           "kind": "hint1",
           "text": "물건을 받으면 직원에게 뭐라고 인사할까요?"
         },
         {
-          "at": "2026-12-02T01:39:29.800Z",
-          "stepId": "bye",
-          "speaker": "guide",
-          "kind": "hint2",
-          "text": "따라 말해 보세요. 감사합니다. 안녕히 계세요."
-        },
-        {
-          "at": "2026-12-02T01:39:41.000Z",
+          "at": "2026-12-02T01:20:33.300Z",
           "stepId": "bye",
           "speaker": "student",
-          "text": "감사합니다. 안녕히 계세요",
+          "text": "고맙습니다",
           "analysis": {
-            "fit": "부분적으로 맞음",
-            "fitReason": "예시 문장을 따라 말함",
+            "fit": "맞음",
+            "fitReason": "단계에 맞게 뜻을 전함",
             "stepDone": true,
-            "latencySec": 10.2,
-            "hintLevel": 2,
+            "latencySec": 8.1,
+            "hintLevel": 1,
             "volumeDb": -45,
             "volumeLabel": "너무 작음",
+            "confidence": 0.6,
+            "intelligibility": "대체로 알아들을 수 있음",
+            "clarity": 63,
+            "clarityLabel": "보통",
+            "source": "demo"
+          }
+        },
+        {
+          "at": "2026-12-02T01:20:35.300Z",
+          "stepId": "bye",
+          "speaker": "npc",
+          "text": "고마워요. 안녕히 가세요. 또 오세요!"
+        }
+      ]
+    },
+    {
+      "id": "demo-s1-burger-1",
+      "studentId": "s1",
+      "sceneId": "burger",
+      "round": 1,
+      "demo": true,
+      "startedAt": "2026-12-02T01:31:00.000Z",
+      "endedAt": "2026-12-02T01:32:05.300Z",
+      "completed": true,
+      "aiMode": "demo",
+      "sensory": {
+        "soundLevel": 1,
+        "goalSound": 3,
+        "brightness": "기본",
+        "reduceMotion": false,
+        "simplify": false,
+        "caption": "보통",
+        "earVolume": 0.7,
+        "soundLevelEnd": null
+      },
+      "breaks": [
+        {
+          "at": "2026-12-02T01:31:24.600Z",
+          "sec": 25,
+          "stepId": "where"
+        }
+      ],
+      "volumeDowns": [],
+      "steps": [
+        {
+          "stepId": "order",
+          "name": "메뉴 주문하기",
+          "result": "힌트",
+          "hintMax": 1,
+          "startedAt": "2026-12-02T01:31:01.000Z",
+          "endedAt": "2026-12-02T01:31:23.600Z"
+        },
+        {
+          "stepId": "where",
+          "name": "\"매장/포장\" 대답하기",
+          "result": "혼자",
+          "hintMax": 0,
+          "startedAt": "2026-12-02T01:31:24.600Z",
+          "endedAt": "2026-12-02T01:31:34.300Z"
+        },
+        {
+          "stepId": "pay",
+          "name": "결제하기",
+          "result": "힌트",
+          "hintMax": 1,
+          "startedAt": "2026-12-02T01:31:35.300Z",
+          "endedAt": "2026-12-02T01:31:55.300Z"
+        },
+        {
+          "stepId": "pickup",
+          "name": "번호 듣고 받기",
+          "result": "혼자",
+          "hintMax": 0,
+          "startedAt": "2026-12-02T01:31:56.300Z",
+          "endedAt": "2026-12-02T01:32:03.300Z"
+        }
+      ],
+      "turns": [
+        {
+          "at": "2026-12-02T01:31:01.000Z",
+          "stepId": "order",
+          "speaker": "guide",
+          "kind": "task",
+          "text": "메뉴판을 보고 먹고 싶은 것을 직원에게 말해요."
+        },
+        {
+          "at": "2026-12-02T01:31:04.000Z",
+          "stepId": "order",
+          "speaker": "npc",
+          "kind": "npc",
+          "text": "어서 오세요. 무엇을 드릴까요?"
+        },
+        {
+          "at": "2026-12-02T01:31:13.000Z",
+          "stepId": "order",
+          "speaker": "guide",
+          "kind": "hint1",
+          "text": "메뉴판에서 먹고 싶은 것을 골라서 말해 볼까요?"
+        },
+        {
+          "at": "2026-12-02T01:31:20.600Z",
+          "stepId": "order",
+          "speaker": "student",
+          "text": "치즈버거 하나 주세요",
+          "analysis": {
+            "fit": "맞음",
+            "fitReason": "단계에 맞게 뜻을 전함",
+            "stepDone": true,
+            "latencySec": 6.6,
+            "hintLevel": 1,
+            "volumeDb": -29,
+            "volumeLabel": "적당함",
             "confidence": 0.7,
             "intelligibility": "대체로 알아들을 수 있음",
             "clarity": 68,
@@ -1472,10 +1685,71 @@
           }
         },
         {
-          "at": "2026-12-02T01:39:43.000Z",
-          "stepId": "bye",
+          "at": "2026-12-02T01:31:22.600Z",
+          "stepId": "order",
           "speaker": "npc",
-          "text": "고마워요. 안녕히 가세요. 또 오세요!"
+          "text": "네, 알겠어요. 매장에서 드세요, 포장하세요?"
+        },
+        {
+          "at": "2026-12-02T01:31:24.600Z",
+          "stepId": "where",
+          "speaker": "guide",
+          "kind": "task",
+          "text": "여기서 먹으면 \"매장에서 먹어요\", 가져가면 \"포장이요\"라고 말해요."
+        },
+        {
+          "at": "2026-12-02T01:31:31.300Z",
+          "stepId": "where",
+          "speaker": "student",
+          "text": "여기서 먹을게요",
+          "analysis": {
+            "fit": "맞음",
+            "fitReason": "단계에 맞게 뜻을 전함",
+            "stepDone": true,
+            "latencySec": 5.7,
+            "hintLevel": 0,
+            "volumeDb": -35,
+            "volumeLabel": "적당함",
+            "confidence": 0.7,
+            "intelligibility": "대체로 알아들을 수 있음",
+            "clarity": 68,
+            "clarityLabel": "보통",
+            "source": "demo"
+          }
+        },
+        {
+          "at": "2026-12-02T01:31:33.300Z",
+          "stepId": "where",
+          "speaker": "npc",
+          "text": "네, 알겠어요. 카드를 내 주세요."
+        },
+        {
+          "at": "2026-12-02T01:31:35.300Z",
+          "stepId": "pay",
+          "speaker": "guide",
+          "kind": "task",
+          "text": "\"카드 내기\" 버튼을 눌러서 결제해요."
+        },
+        {
+          "at": "2026-12-02T01:31:47.300Z",
+          "stepId": "pay",
+          "speaker": "guide",
+          "kind": "hint1",
+          "text": "화면 아래에 있는 카드 내기 버튼을 눌러요."
+        },
+        {
+          "at": "2026-12-02T01:31:54.300Z",
+          "stepId": "pay",
+          "speaker": "npc",
+          "kind": "npc",
+          "text": "결제됐어요. 주문 번호는 27번이에요. 번호를 부르면 받으러 오세요."
+        },
+        {
+          "at": "2026-12-02T01:31:56.300Z",
+          "stepId": "pickup",
+          "speaker": "guide",
+          "kind": "task",
+          "text": "내 번호는 27번이에요. \"27번\"을 부르면 음식을 받아요."
         }
       ]
     },
@@ -1485,113 +1759,138 @@
       "sceneId": "store",
       "round": 2,
       "demo": true,
-      "startedAt": "2026-12-03T01:13:00.000Z",
-      "endedAt": "2026-12-03T01:14:38.900Z",
+      "startedAt": "2026-12-03T01:11:00.000Z",
+      "endedAt": "2026-12-03T01:12:55.900Z",
       "completed": true,
       "aiMode": "demo",
+      "sensory": {
+        "soundLevel": 2,
+        "goalSound": 3,
+        "brightness": "기본",
+        "reduceMotion": true,
+        "simplify": false,
+        "caption": "보통",
+        "earVolume": 0.8,
+        "soundLevelEnd": null
+      },
+      "breaks": [
+        {
+          "at": "2026-12-03T01:11:33.000Z",
+          "sec": 25,
+          "stepId": "milk"
+        }
+      ],
+      "volumeDowns": [],
       "steps": [
         {
           "stepId": "enter",
           "name": "들어가기",
           "result": "도움",
           "hintMax": 2,
-          "startedAt": "2026-12-03T01:13:01.000Z",
-          "endedAt": "2026-12-03T01:13:32.000Z"
+          "startedAt": "2026-12-03T01:11:01.000Z",
+          "endedAt": "2026-12-03T01:11:32.000Z"
         },
         {
           "stepId": "milk",
           "name": "우유 찾기",
-          "result": "힌트",
-          "hintMax": 1,
-          "startedAt": "2026-12-03T01:13:33.000Z",
-          "endedAt": "2026-12-03T01:13:52.000Z"
+          "result": "혼자",
+          "hintMax": 0,
+          "startedAt": "2026-12-03T01:11:33.000Z",
+          "endedAt": "2026-12-03T01:11:40.000Z"
         },
         {
           "stepId": "ask",
           "name": "\"이거 주세요\" 말하기",
-          "result": "혼자",
-          "hintMax": 0,
-          "startedAt": "2026-12-03T01:13:53.000Z",
-          "endedAt": "2026-12-03T01:14:05.100Z"
+          "result": "도움",
+          "hintMax": 2,
+          "startedAt": "2026-12-03T01:11:41.000Z",
+          "endedAt": "2026-12-03T01:12:12.200Z"
         },
         {
           "stepId": "pay",
           "name": "돈 내기",
-          "result": "힌트",
-          "hintMax": 1,
-          "startedAt": "2026-12-03T01:14:06.100Z",
-          "endedAt": "2026-12-03T01:14:26.100Z"
+          "result": "혼자",
+          "hintMax": 0,
+          "startedAt": "2026-12-03T01:12:13.200Z",
+          "endedAt": "2026-12-03T01:12:21.200Z"
         },
         {
           "stepId": "bye",
           "name": "인사하기",
-          "result": "혼자",
-          "hintMax": 0,
-          "startedAt": "2026-12-03T01:14:27.100Z",
-          "endedAt": "2026-12-03T01:14:36.900Z"
+          "result": "도움",
+          "hintMax": 2,
+          "startedAt": "2026-12-03T01:12:22.200Z",
+          "endedAt": "2026-12-03T01:12:53.900Z"
         }
       ],
       "turns": [
         {
-          "at": "2026-12-03T01:13:01.000Z",
+          "at": "2026-12-03T01:11:01.000Z",
           "stepId": "enter",
           "speaker": "guide",
           "kind": "task",
           "text": "편의점 안으로 들어가요."
         },
         {
-          "at": "2026-12-03T01:13:13.000Z",
+          "at": "2026-12-03T01:11:13.000Z",
           "stepId": "enter",
           "speaker": "guide",
           "kind": "hint1",
           "text": "문 앞 바닥을 눌러 보세요. 그쪽으로 걸어가요."
         },
         {
-          "at": "2026-12-03T01:13:25.000Z",
+          "at": "2026-12-03T01:11:25.000Z",
           "stepId": "enter",
           "speaker": "guide",
           "kind": "hint2",
           "text": "반짝이는 곳을 눌러요."
         },
         {
-          "at": "2026-12-03T01:13:33.000Z",
+          "at": "2026-12-03T01:11:33.000Z",
           "stepId": "milk",
           "speaker": "guide",
           "kind": "task",
           "text": "우유를 찾아서 눌러요."
         },
         {
-          "at": "2026-12-03T01:13:45.000Z",
-          "stepId": "milk",
-          "speaker": "guide",
-          "kind": "hint1",
-          "text": "우유는 시원한 냉장고 안에 있어요. 왼쪽을 둘러봐요."
-        },
-        {
-          "at": "2026-12-03T01:13:53.000Z",
+          "at": "2026-12-03T01:11:41.000Z",
           "stepId": "ask",
           "speaker": "guide",
           "kind": "task",
           "text": "계산대 직원에게 \"이거 주세요\"라고 말해요."
         },
         {
-          "at": "2026-12-03T01:13:56.000Z",
+          "at": "2026-12-03T01:11:44.000Z",
           "stepId": "ask",
           "speaker": "npc",
           "kind": "npc",
           "text": "어서 오세요. 계산 도와드릴까요?"
         },
         {
-          "at": "2026-12-03T01:14:02.100Z",
+          "at": "2026-12-03T01:11:53.000Z",
+          "stepId": "ask",
+          "speaker": "guide",
+          "kind": "hint1",
+          "text": "직원에게 무엇을 사고 싶은지 말해 볼까요?"
+        },
+        {
+          "at": "2026-12-03T01:12:02.000Z",
+          "stepId": "ask",
+          "speaker": "guide",
+          "kind": "hint2",
+          "text": "따라 말해 보세요. 이거 주세요."
+        },
+        {
+          "at": "2026-12-03T01:12:09.200Z",
           "stepId": "ask",
           "speaker": "student",
-          "text": "우유 살게요",
+          "text": "이거 주세요",
           "analysis": {
             "fit": "맞음",
-            "fitReason": "단계에 맞게 뜻을 전함",
+            "fitReason": "예시 문장을 따라 말함",
             "stepDone": true,
-            "latencySec": 5.1,
-            "hintLevel": 0,
+            "latencySec": 6.2,
+            "hintLevel": 2,
             "volumeDb": -17,
             "volumeLabel": "적당함",
             "confidence": 0.6,
@@ -1602,49 +1901,42 @@
           }
         },
         {
-          "at": "2026-12-03T01:14:04.100Z",
+          "at": "2026-12-03T01:12:11.200Z",
           "stepId": "ask",
           "speaker": "npc",
           "text": "네, 우유 하나요. 천오백 원이에요."
         },
         {
-          "at": "2026-12-03T01:14:06.100Z",
+          "at": "2026-12-03T01:12:13.200Z",
           "stepId": "pay",
           "speaker": "guide",
           "kind": "task",
           "text": "\"돈 내기\" 버튼을 눌러서 돈을 내요."
         },
         {
-          "at": "2026-12-03T01:14:18.100Z",
-          "stepId": "pay",
-          "speaker": "guide",
-          "kind": "hint1",
-          "text": "화면 아래에 있는 돈 내기 버튼을 눌러요."
-        },
-        {
-          "at": "2026-12-03T01:14:25.100Z",
+          "at": "2026-12-03T01:12:20.200Z",
           "stepId": "pay",
           "speaker": "npc",
           "kind": "npc",
           "text": "이천 원 받았어요. 거스름돈 오백 원이에요. 여기 우유 있어요."
         },
         {
-          "at": "2026-12-03T01:14:27.100Z",
+          "at": "2026-12-03T01:12:22.200Z",
           "stepId": "bye",
           "speaker": "guide",
           "kind": "task",
           "text": "우유를 받았어요. 직원에게 인사해요."
         },
         {
-          "at": "2026-12-03T01:14:33.900Z",
+          "at": "2026-12-03T01:12:31.300Z",
           "stepId": "bye",
           "speaker": "student",
-          "text": "안녕히 계세요",
+          "text": "네",
           "analysis": {
-            "fit": "맞음",
-            "fitReason": "단계에 맞게 뜻을 전함",
-            "stepDone": true,
-            "latencySec": 5.8,
+            "fit": "맞지 않음",
+            "fitReason": "지금 단계와 관련된 말이 들리지 않음",
+            "stepDone": false,
+            "latencySec": 8.1,
             "hintLevel": 0,
             "volumeDb": -18,
             "volumeLabel": "적당함",
@@ -1656,7 +1948,47 @@
           }
         },
         {
-          "at": "2026-12-03T01:14:35.900Z",
+          "at": "2026-12-03T01:12:33.300Z",
+          "stepId": "bye",
+          "speaker": "npc",
+          "text": "물건을 받으면 \"감사합니다\"라고 인사해요."
+        },
+        {
+          "at": "2026-12-03T01:12:34.300Z",
+          "stepId": "bye",
+          "speaker": "guide",
+          "kind": "hint1",
+          "text": "물건을 받으면 직원에게 뭐라고 인사할까요?"
+        },
+        {
+          "at": "2026-12-03T01:12:43.300Z",
+          "stepId": "bye",
+          "speaker": "guide",
+          "kind": "hint2",
+          "text": "따라 말해 보세요. 감사합니다. 안녕히 계세요."
+        },
+        {
+          "at": "2026-12-03T01:12:50.900Z",
+          "stepId": "bye",
+          "speaker": "student",
+          "text": "감사합니다. 안녕히 계세요",
+          "analysis": {
+            "fit": "부분적으로 맞음",
+            "fitReason": "예시 문장을 따라 말함",
+            "stepDone": true,
+            "latencySec": 6.6,
+            "hintLevel": 2,
+            "volumeDb": -17,
+            "volumeLabel": "적당함",
+            "confidence": 0.6,
+            "intelligibility": "대체로 알아들을 수 있음",
+            "clarity": 63,
+            "clarityLabel": "보통",
+            "source": "demo"
+          }
+        },
+        {
+          "at": "2026-12-03T01:12:52.900Z",
           "stepId": "bye",
           "speaker": "npc",
           "text": "고마워요. 안녕히 가세요. 또 오세요!"
@@ -1673,6 +2005,18 @@
       "endedAt": "2026-12-04T01:14:07.300Z",
       "completed": true,
       "aiMode": "demo",
+      "sensory": {
+        "soundLevel": 1,
+        "goalSound": 3,
+        "brightness": "기본",
+        "reduceMotion": false,
+        "simplify": false,
+        "caption": "보통",
+        "earVolume": 0.7,
+        "soundLevelEnd": null
+      },
+      "breaks": [],
+      "volumeDowns": [],
       "steps": [
         {
           "stepId": "enter",
@@ -1839,119 +2183,124 @@
       "sceneId": "crosswalk",
       "round": 1,
       "demo": true,
-      "startedAt": "2026-12-04T01:14:00.000Z",
-      "endedAt": "2026-12-04T01:15:28.400Z",
+      "startedAt": "2026-12-04T01:24:00.000Z",
+      "endedAt": "2026-12-04T01:25:12.600Z",
       "completed": true,
       "aiMode": "demo",
+      "sensory": {
+        "soundLevel": 2,
+        "goalSound": 3,
+        "brightness": "기본",
+        "reduceMotion": true,
+        "simplify": false,
+        "caption": "보통",
+        "earVolume": 0.8,
+        "soundLevelEnd": null
+      },
+      "breaks": [],
+      "volumeDowns": [],
       "steps": [
         {
           "stepId": "waitRed",
           "name": "빨간불에 기다리기",
           "result": "힌트",
           "hintMax": 1,
-          "startedAt": "2026-12-04T01:14:01.000Z",
-          "endedAt": "2026-12-04T01:14:20.000Z"
+          "startedAt": "2026-12-04T01:24:01.000Z",
+          "endedAt": "2026-12-04T01:24:20.000Z"
         },
         {
           "stepId": "crossGreen",
           "name": "초록불에 건너기",
           "result": "힌트",
           "hintMax": 1,
-          "startedAt": "2026-12-04T01:14:21.000Z",
-          "endedAt": "2026-12-04T01:14:40.000Z"
+          "startedAt": "2026-12-04T01:24:21.000Z",
+          "endedAt": "2026-12-04T01:24:40.000Z"
         },
         {
           "stepId": "findHelper",
           "name": "도와줄 사람 찾기",
-          "result": "도움",
-          "hintMax": 2,
-          "startedAt": "2026-12-04T01:14:41.000Z",
-          "endedAt": "2026-12-04T01:15:12.000Z"
+          "result": "혼자",
+          "hintMax": 0,
+          "startedAt": "2026-12-04T01:24:41.000Z",
+          "endedAt": "2026-12-04T01:24:48.000Z"
         },
         {
           "stepId": "askHelp",
           "name": "도움 요청하기",
-          "result": "혼자",
-          "hintMax": 0,
-          "startedAt": "2026-12-04T01:15:13.000Z",
-          "endedAt": "2026-12-04T01:15:26.400Z"
+          "result": "힌트",
+          "hintMax": 1,
+          "startedAt": "2026-12-04T01:24:49.000Z",
+          "endedAt": "2026-12-04T01:25:10.600Z"
         }
       ],
       "turns": [
         {
-          "at": "2026-12-04T01:14:01.000Z",
+          "at": "2026-12-04T01:24:01.000Z",
           "stepId": "waitRed",
           "speaker": "guide",
           "kind": "task",
           "text": "빨간불이에요. 멈춰서 기다려요."
         },
         {
-          "at": "2026-12-04T01:14:13.000Z",
+          "at": "2026-12-04T01:24:13.000Z",
           "stepId": "waitRed",
           "speaker": "guide",
           "kind": "hint1",
           "text": "빨간불에는 건너지 않아요. 초록불이 될 때까지 기다려요."
         },
         {
-          "at": "2026-12-04T01:14:21.000Z",
+          "at": "2026-12-04T01:24:21.000Z",
           "stepId": "crossGreen",
           "speaker": "guide",
           "kind": "task",
           "text": "초록불이 켜졌어요. 횡단보도를 건너요."
         },
         {
-          "at": "2026-12-04T01:14:33.000Z",
+          "at": "2026-12-04T01:24:33.000Z",
           "stepId": "crossGreen",
           "speaker": "guide",
           "kind": "hint1",
           "text": "건너편 길을 눌러 보세요. 횡단보도로 건너가요."
         },
         {
-          "at": "2026-12-04T01:14:41.000Z",
+          "at": "2026-12-04T01:24:41.000Z",
           "stepId": "findHelper",
           "speaker": "guide",
           "kind": "task",
           "text": "길을 잃었어요. 도와줄 사람에게 가요."
         },
         {
-          "at": "2026-12-04T01:14:53.000Z",
-          "stepId": "findHelper",
-          "speaker": "guide",
-          "kind": "hint1",
-          "text": "경찰관이나 가게 직원은 도와줄 수 있어요. 둘러보세요."
-        },
-        {
-          "at": "2026-12-04T01:15:05.000Z",
-          "stepId": "findHelper",
-          "speaker": "guide",
-          "kind": "hint2",
-          "text": "반짝이는 경찰관에게 가요."
-        },
-        {
-          "at": "2026-12-04T01:15:13.000Z",
+          "at": "2026-12-04T01:24:49.000Z",
           "stepId": "askHelp",
           "speaker": "guide",
           "kind": "task",
           "text": "\"길을 잃었어요. 도와주세요.\"라고 말해요."
         },
         {
-          "at": "2026-12-04T01:15:16.000Z",
+          "at": "2026-12-04T01:24:52.000Z",
           "stepId": "askHelp",
           "speaker": "npc",
           "kind": "npc",
           "text": "무슨 일이에요? 도와줄까요?"
         },
         {
-          "at": "2026-12-04T01:15:23.400Z",
+          "at": "2026-12-04T01:25:01.000Z",
+          "stepId": "askHelp",
+          "speaker": "guide",
+          "kind": "hint1",
+          "text": "지금 어떤 일이 생겼는지 말해 볼까요?"
+        },
+        {
+          "at": "2026-12-04T01:25:07.600Z",
           "stepId": "askHelp",
           "speaker": "student",
-          "text": "길을 잃었어요 도와주세요",
+          "text": "도와주세요",
           "analysis": {
             "fit": "맞음",
             "fitReason": "단계에 맞게 뜻을 전함",
             "stepDone": true,
-            "latencySec": 6.4,
-            "hintLevel": 0,
+            "latencySec": 5.6,
+            "hintLevel": 1,
             "volumeDb": -13,
             "volumeLabel": "너무 큼",
             "confidence": 0.6,
@@ -1962,7 +2311,7 @@
           }
         },
         {
-          "at": "2026-12-04T01:15:25.400Z",
+          "at": "2026-12-04T01:25:09.600Z",
           "stepId": "askHelp",
           "speaker": "npc",
           "text": "알려 줘서 고마워요. 여기서 같이 기다리면 보호자에게 연락해 줄게요."
@@ -1975,154 +2324,125 @@
       "sceneId": "store",
       "round": 4,
       "demo": true,
-      "startedAt": "2026-12-05T01:29:00.000Z",
-      "endedAt": "2026-12-05T01:30:16.800Z",
+      "startedAt": "2026-12-05T01:37:00.000Z",
+      "endedAt": "2026-12-05T01:38:30.000Z",
       "completed": true,
       "aiMode": "demo",
+      "sensory": {
+        "soundLevel": 1,
+        "goalSound": 2,
+        "brightness": "어둡게",
+        "reduceMotion": false,
+        "simplify": true,
+        "caption": "크게",
+        "earVolume": 0.5,
+        "soundLevelEnd": 0
+      },
+      "breaks": [
+        {
+          "at": "2026-12-05T01:37:21.000Z",
+          "sec": 35,
+          "stepId": "milk"
+        }
+      ],
+      "volumeDowns": [
+        {
+          "at": "2026-12-05T01:37:29.000Z",
+          "from": 1,
+          "to": 0,
+          "stepId": "ask"
+        }
+      ],
       "steps": [
         {
           "stepId": "enter",
           "name": "들어가기",
           "result": "힌트",
           "hintMax": 1,
-          "startedAt": "2026-12-05T01:29:01.000Z",
-          "endedAt": "2026-12-05T01:29:20.000Z"
+          "startedAt": "2026-12-05T01:37:01.000Z",
+          "endedAt": "2026-12-05T01:37:20.000Z"
         },
         {
           "stepId": "milk",
           "name": "우유 찾기",
           "result": "혼자",
           "hintMax": 0,
-          "startedAt": "2026-12-05T01:29:21.000Z",
-          "endedAt": "2026-12-05T01:29:28.000Z"
+          "startedAt": "2026-12-05T01:37:21.000Z",
+          "endedAt": "2026-12-05T01:37:28.000Z"
         },
         {
           "stepId": "ask",
           "name": "\"이거 주세요\" 말하기",
           "result": "혼자",
           "hintMax": 0,
-          "startedAt": "2026-12-05T01:29:29.000Z",
-          "endedAt": "2026-12-05T01:29:42.000Z"
+          "startedAt": "2026-12-05T01:37:29.000Z",
+          "endedAt": "2026-12-05T01:37:42.900Z"
         },
         {
           "stepId": "pay",
           "name": "돈 내기",
-          "result": "힌트",
-          "hintMax": 1,
-          "startedAt": "2026-12-05T01:29:43.000Z",
-          "endedAt": "2026-12-05T01:30:03.000Z"
+          "result": "혼자",
+          "hintMax": 0,
+          "startedAt": "2026-12-05T01:37:43.900Z",
+          "endedAt": "2026-12-05T01:37:51.900Z"
         },
         {
           "stepId": "bye",
           "name": "인사하기",
-          "result": "혼자",
-          "hintMax": 0,
-          "startedAt": "2026-12-05T01:30:04.000Z",
-          "endedAt": "2026-12-05T01:30:14.800Z"
+          "result": "도움",
+          "hintMax": 2,
+          "startedAt": "2026-12-05T01:37:52.900Z",
+          "endedAt": "2026-12-05T01:38:28.000Z"
         }
       ],
       "turns": [
         {
-          "at": "2026-12-05T01:29:01.000Z",
+          "at": "2026-12-05T01:37:01.000Z",
           "stepId": "enter",
           "speaker": "guide",
           "kind": "task",
           "text": "편의점 안으로 들어가요."
         },
         {
-          "at": "2026-12-05T01:29:13.000Z",
+          "at": "2026-12-05T01:37:13.000Z",
           "stepId": "enter",
           "speaker": "guide",
           "kind": "hint1",
           "text": "문 앞 바닥을 눌러 보세요. 그쪽으로 걸어가요."
         },
         {
-          "at": "2026-12-05T01:29:21.000Z",
+          "at": "2026-12-05T01:37:21.000Z",
           "stepId": "milk",
           "speaker": "guide",
           "kind": "task",
           "text": "우유를 찾아서 눌러요."
         },
         {
-          "at": "2026-12-05T01:29:29.000Z",
+          "at": "2026-12-05T01:37:29.000Z",
           "stepId": "ask",
           "speaker": "guide",
           "kind": "task",
           "text": "계산대 직원에게 \"이거 주세요\"라고 말해요."
         },
         {
-          "at": "2026-12-05T01:29:32.000Z",
+          "at": "2026-12-05T01:37:32.000Z",
           "stepId": "ask",
           "speaker": "npc",
           "kind": "npc",
           "text": "어서 오세요. 계산 도와드릴까요?"
         },
         {
-          "at": "2026-12-05T01:29:39.000Z",
+          "at": "2026-12-05T01:37:39.900Z",
           "stepId": "ask",
           "speaker": "student",
-          "text": "우유 주세요",
+          "text": "이거 계산해 주세요",
           "analysis": {
             "fit": "맞음",
             "fitReason": "단계에 맞게 뜻을 전함",
             "stepDone": true,
-            "latencySec": 6,
+            "latencySec": 6.9,
             "hintLevel": 0,
-            "volumeDb": -42,
-            "volumeLabel": "적당함",
-            "confidence": 0.7,
-            "intelligibility": "대체로 알아들을 수 있음",
-            "clarity": 68,
-            "clarityLabel": "보통",
-            "source": "demo"
-          }
-        },
-        {
-          "at": "2026-12-05T01:29:41.000Z",
-          "stepId": "ask",
-          "speaker": "npc",
-          "text": "네, 우유 하나요. 천오백 원이에요."
-        },
-        {
-          "at": "2026-12-05T01:29:43.000Z",
-          "stepId": "pay",
-          "speaker": "guide",
-          "kind": "task",
-          "text": "\"돈 내기\" 버튼을 눌러서 돈을 내요."
-        },
-        {
-          "at": "2026-12-05T01:29:55.000Z",
-          "stepId": "pay",
-          "speaker": "guide",
-          "kind": "hint1",
-          "text": "화면 아래에 있는 돈 내기 버튼을 눌러요."
-        },
-        {
-          "at": "2026-12-05T01:30:02.000Z",
-          "stepId": "pay",
-          "speaker": "npc",
-          "kind": "npc",
-          "text": "이천 원 받았어요. 거스름돈 오백 원이에요. 여기 우유 있어요."
-        },
-        {
-          "at": "2026-12-05T01:30:04.000Z",
-          "stepId": "bye",
-          "speaker": "guide",
-          "kind": "task",
-          "text": "우유를 받았어요. 직원에게 인사해요."
-        },
-        {
-          "at": "2026-12-05T01:30:11.800Z",
-          "stepId": "bye",
-          "speaker": "student",
-          "text": "고맙습니다",
-          "analysis": {
-            "fit": "맞음",
-            "fitReason": "단계에 맞게 뜻을 전함",
-            "stepDone": true,
-            "latencySec": 6.8,
-            "hintLevel": 0,
-            "volumeDb": -41,
+            "volumeDb": -39,
             "volumeLabel": "적당함",
             "confidence": 0.6,
             "intelligibility": "대체로 알아들을 수 있음",
@@ -2132,7 +2452,94 @@
           }
         },
         {
-          "at": "2026-12-05T01:30:13.800Z",
+          "at": "2026-12-05T01:37:41.900Z",
+          "stepId": "ask",
+          "speaker": "npc",
+          "text": "네, 우유 하나요. 천오백 원이에요."
+        },
+        {
+          "at": "2026-12-05T01:37:43.900Z",
+          "stepId": "pay",
+          "speaker": "guide",
+          "kind": "task",
+          "text": "\"돈 내기\" 버튼을 눌러서 돈을 내요."
+        },
+        {
+          "at": "2026-12-05T01:37:50.900Z",
+          "stepId": "pay",
+          "speaker": "npc",
+          "kind": "npc",
+          "text": "이천 원 받았어요. 거스름돈 오백 원이에요. 여기 우유 있어요."
+        },
+        {
+          "at": "2026-12-05T01:37:52.900Z",
+          "stepId": "bye",
+          "speaker": "guide",
+          "kind": "task",
+          "text": "우유를 받았어요. 직원에게 인사해요."
+        },
+        {
+          "at": "2026-12-05T01:38:03.500Z",
+          "stepId": "bye",
+          "speaker": "student",
+          "text": "네",
+          "analysis": {
+            "fit": "맞지 않음",
+            "fitReason": "지금 단계와 관련된 말이 들리지 않음",
+            "stepDone": false,
+            "latencySec": 9.6,
+            "hintLevel": 0,
+            "volumeDb": -39,
+            "volumeLabel": "적당함",
+            "confidence": 0.7,
+            "intelligibility": "대체로 알아들을 수 있음",
+            "clarity": 68,
+            "clarityLabel": "보통",
+            "source": "demo"
+          }
+        },
+        {
+          "at": "2026-12-05T01:38:05.500Z",
+          "stepId": "bye",
+          "speaker": "npc",
+          "text": "물건을 받으면 \"감사합니다\"라고 인사해요."
+        },
+        {
+          "at": "2026-12-05T01:38:06.500Z",
+          "stepId": "bye",
+          "speaker": "guide",
+          "kind": "hint1",
+          "text": "물건을 받으면 직원에게 뭐라고 인사할까요?"
+        },
+        {
+          "at": "2026-12-05T01:38:15.500Z",
+          "stepId": "bye",
+          "speaker": "guide",
+          "kind": "hint2",
+          "text": "따라 말해 보세요. 감사합니다. 안녕히 계세요."
+        },
+        {
+          "at": "2026-12-05T01:38:25.000Z",
+          "stepId": "bye",
+          "speaker": "student",
+          "text": "감사합니다. 안녕히 계세요",
+          "analysis": {
+            "fit": "맞음",
+            "fitReason": "예시 문장을 따라 말함",
+            "stepDone": true,
+            "latencySec": 8.5,
+            "hintLevel": 2,
+            "volumeDb": -40,
+            "volumeLabel": "적당함",
+            "confidence": 0.6,
+            "intelligibility": "대체로 알아들을 수 있음",
+            "clarity": 63,
+            "clarityLabel": "보통",
+            "source": "demo"
+          }
+        },
+        {
+          "at": "2026-12-05T01:38:27.000Z",
           "stepId": "bye",
           "speaker": "npc",
           "text": "고마워요. 안녕히 가세요. 또 오세요!"
@@ -2149,6 +2556,18 @@
       "endedAt": "2026-12-08T01:39:47.600Z",
       "completed": true,
       "aiMode": "demo",
+      "sensory": {
+        "soundLevel": 1,
+        "goalSound": 3,
+        "brightness": "기본",
+        "reduceMotion": false,
+        "simplify": false,
+        "caption": "보통",
+        "earVolume": 0.7,
+        "soundLevelEnd": null
+      },
+      "breaks": [],
+      "volumeDowns": [],
       "steps": [
         {
           "stepId": "enter",
@@ -2301,94 +2720,93 @@
       "sceneId": "pharmacy",
       "round": 1,
       "demo": true,
-      "startedAt": "2026-12-09T01:27:00.000Z",
-      "endedAt": "2026-12-09T01:28:32.000Z",
+      "startedAt": "2026-12-09T01:29:00.000Z",
+      "endedAt": "2026-12-09T01:30:44.400Z",
       "completed": true,
       "aiMode": "demo",
+      "sensory": {
+        "soundLevel": 1,
+        "goalSound": 2,
+        "brightness": "어둡게",
+        "reduceMotion": false,
+        "simplify": true,
+        "caption": "크게",
+        "earVolume": 0.5,
+        "soundLevelEnd": 0
+      },
+      "breaks": [
+        {
+          "at": "2026-12-09T01:29:27.800Z",
+          "sec": 40,
+          "stepId": "answer"
+        }
+      ],
+      "volumeDowns": [
+        {
+          "at": "2026-12-09T01:29:57.100Z",
+          "from": 1,
+          "to": 0,
+          "stepId": "take"
+        }
+      ],
       "steps": [
         {
           "stepId": "symptom",
           "name": "아픈 곳 말하기",
           "result": "힌트",
           "hintMax": 1,
-          "startedAt": "2026-12-09T01:27:01.000Z",
-          "endedAt": "2026-12-09T01:27:32.900Z"
+          "startedAt": "2026-12-09T01:29:01.000Z",
+          "endedAt": "2026-12-09T01:29:26.800Z"
         },
         {
           "stepId": "answer",
           "name": "약사 질문에 대답하기",
           "result": "힌트",
           "hintMax": 1,
-          "startedAt": "2026-12-09T01:27:33.900Z",
-          "endedAt": "2026-12-09T01:27:56.100Z"
+          "startedAt": "2026-12-09T01:29:27.800Z",
+          "endedAt": "2026-12-09T01:29:56.100Z"
         },
         {
           "stepId": "take",
           "name": "약 받기",
-          "result": "힌트",
-          "hintMax": 1,
-          "startedAt": "2026-12-09T01:27:57.100Z",
-          "endedAt": "2026-12-09T01:28:16.100Z"
+          "result": "도움",
+          "hintMax": 2,
+          "startedAt": "2026-12-09T01:29:57.100Z",
+          "endedAt": "2026-12-09T01:30:28.100Z"
         },
         {
           "stepId": "bye",
           "name": "인사하기",
           "result": "혼자",
           "hintMax": 0,
-          "startedAt": "2026-12-09T01:28:17.100Z",
-          "endedAt": "2026-12-09T01:28:30.000Z"
+          "startedAt": "2026-12-09T01:30:29.100Z",
+          "endedAt": "2026-12-09T01:30:42.400Z"
         }
       ],
       "turns": [
         {
-          "at": "2026-12-09T01:27:01.000Z",
+          "at": "2026-12-09T01:29:01.000Z",
           "stepId": "symptom",
           "speaker": "guide",
           "kind": "task",
           "text": "약사에게 어디가 아픈지 말해요. (예: 머리가 아파요)"
         },
         {
-          "at": "2026-12-09T01:27:04.000Z",
+          "at": "2026-12-09T01:29:04.000Z",
           "stepId": "symptom",
           "speaker": "npc",
           "kind": "npc",
           "text": "어서 오세요. 어디가 아파서 왔어요?"
         },
         {
-          "at": "2026-12-09T01:27:15.800Z",
-          "stepId": "symptom",
-          "speaker": "student",
-          "text": "약이요",
-          "analysis": {
-            "fit": "맞지 않음",
-            "fitReason": "지금 단계와 관련된 말이 들리지 않음",
-            "stepDone": false,
-            "latencySec": 10.8,
-            "hintLevel": 0,
-            "volumeDb": -43,
-            "volumeLabel": "너무 작음",
-            "confidence": 0.6,
-            "intelligibility": "대체로 알아들을 수 있음",
-            "clarity": 63,
-            "clarityLabel": "보통",
-            "source": "demo"
-          }
-        },
-        {
-          "at": "2026-12-09T01:27:17.800Z",
-          "stepId": "symptom",
-          "speaker": "npc",
-          "text": "어디가 아픈지 말해 주면 약을 찾아 줄게요."
-        },
-        {
-          "at": "2026-12-09T01:27:18.800Z",
+          "at": "2026-12-09T01:29:13.000Z",
           "stepId": "symptom",
           "speaker": "guide",
           "kind": "hint1",
           "text": "몸의 어디가 아픈지 약사에게 말해 볼까요?"
         },
         {
-          "at": "2026-12-09T01:27:29.900Z",
+          "at": "2026-12-09T01:29:23.800Z",
           "stepId": "symptom",
           "speaker": "student",
           "text": "목이 아파요",
@@ -2396,9 +2814,9 @@
             "fit": "맞음",
             "fitReason": "단계에 맞게 뜻을 전함",
             "stepDone": true,
-            "latencySec": 10.1,
+            "latencySec": 9.8,
             "hintLevel": 1,
-            "volumeDb": -43,
+            "volumeDb": -47,
             "volumeLabel": "너무 작음",
             "confidence": 0.6,
             "intelligibility": "대체로 알아들을 수 있음",
@@ -2408,84 +2826,30 @@
           }
         },
         {
-          "at": "2026-12-09T01:27:31.900Z",
+          "at": "2026-12-09T01:29:25.800Z",
           "stepId": "symptom",
           "speaker": "npc",
           "text": "그렇군요. 언제부터 아팠어요?"
         },
         {
-          "at": "2026-12-09T01:27:33.900Z",
+          "at": "2026-12-09T01:29:27.800Z",
           "stepId": "answer",
           "speaker": "guide",
           "kind": "task",
           "text": "약사가 물어본 것에 대답해요."
         },
         {
-          "at": "2026-12-09T01:27:42.900Z",
-          "stepId": "answer",
-          "speaker": "guide",
-          "kind": "hint1",
-          "text": "약사가 언제부터 아팠는지 물어봤어요. 대답해 볼까요?"
-        },
-        {
-          "at": "2026-12-09T01:27:53.100Z",
+          "at": "2026-12-09T01:29:38.500Z",
           "stepId": "answer",
           "speaker": "student",
-          "text": "조금 아파요",
+          "text": "몰라요",
           "analysis": {
-            "fit": "맞음",
-            "fitReason": "단계에 맞게 뜻을 전함",
-            "stepDone": true,
-            "latencySec": 9.2,
-            "hintLevel": 1,
-            "volumeDb": -43,
-            "volumeLabel": "너무 작음",
-            "confidence": 0.6,
-            "intelligibility": "대체로 알아들을 수 있음",
-            "clarity": 63,
-            "clarityLabel": "보통",
-            "source": "demo"
-          }
-        },
-        {
-          "at": "2026-12-09T01:27:55.100Z",
-          "stepId": "answer",
-          "speaker": "npc",
-          "text": "알겠어요. 이 약을 밥 먹고 하루 세 번 먹어요. 약 봉투를 가져가세요."
-        },
-        {
-          "at": "2026-12-09T01:27:57.100Z",
-          "stepId": "take",
-          "speaker": "guide",
-          "kind": "task",
-          "text": "계산대 위의 약 봉투를 눌러서 받아요."
-        },
-        {
-          "at": "2026-12-09T01:28:09.100Z",
-          "stepId": "take",
-          "speaker": "guide",
-          "kind": "hint1",
-          "text": "약사가 약 봉투를 놓아 줬어요. 계산대 위를 봐요."
-        },
-        {
-          "at": "2026-12-09T01:28:17.100Z",
-          "stepId": "bye",
-          "speaker": "guide",
-          "kind": "task",
-          "text": "약을 받았어요. 약사에게 인사해요."
-        },
-        {
-          "at": "2026-12-09T01:28:27.000Z",
-          "stepId": "bye",
-          "speaker": "student",
-          "text": "안녕히 계세요",
-          "analysis": {
-            "fit": "맞음",
-            "fitReason": "단계에 맞게 뜻을 전함",
-            "stepDone": true,
-            "latencySec": 8.9,
+            "fit": "맞지 않음",
+            "fitReason": "지금 단계와 관련된 말이 들리지 않음",
+            "stepDone": false,
+            "latencySec": 9.7,
             "hintLevel": 0,
-            "volumeDb": -48,
+            "volumeDb": -46,
             "volumeLabel": "너무 작음",
             "confidence": 0.5,
             "intelligibility": "대체로 알아들을 수 있음",
@@ -2495,165 +2859,97 @@
           }
         },
         {
-          "at": "2026-12-09T01:28:29.000Z",
+          "at": "2026-12-09T01:29:40.500Z",
+          "stepId": "answer",
+          "speaker": "npc",
+          "text": "언제부터 아팠는지 말해 줄래요?"
+        },
+        {
+          "at": "2026-12-09T01:29:41.500Z",
+          "stepId": "answer",
+          "speaker": "guide",
+          "kind": "hint1",
+          "text": "약사가 언제부터 아팠는지 물어봤어요. 대답해 볼까요?"
+        },
+        {
+          "at": "2026-12-09T01:29:53.100Z",
+          "stepId": "answer",
+          "speaker": "student",
+          "text": "조금 아파요",
+          "analysis": {
+            "fit": "맞음",
+            "fitReason": "단계에 맞게 뜻을 전함",
+            "stepDone": true,
+            "latencySec": 10.6,
+            "hintLevel": 1,
+            "volumeDb": -47,
+            "volumeLabel": "너무 작음",
+            "confidence": 0.6,
+            "intelligibility": "대체로 알아들을 수 있음",
+            "clarity": 63,
+            "clarityLabel": "보통",
+            "source": "demo"
+          }
+        },
+        {
+          "at": "2026-12-09T01:29:55.100Z",
+          "stepId": "answer",
+          "speaker": "npc",
+          "text": "알겠어요. 이 약을 밥 먹고 하루 세 번 먹어요. 약 봉투를 가져가세요."
+        },
+        {
+          "at": "2026-12-09T01:29:57.100Z",
+          "stepId": "take",
+          "speaker": "guide",
+          "kind": "task",
+          "text": "계산대 위의 약 봉투를 눌러서 받아요."
+        },
+        {
+          "at": "2026-12-09T01:30:09.100Z",
+          "stepId": "take",
+          "speaker": "guide",
+          "kind": "hint1",
+          "text": "약사가 약 봉투를 놓아 줬어요. 계산대 위를 봐요."
+        },
+        {
+          "at": "2026-12-09T01:30:21.100Z",
+          "stepId": "take",
+          "speaker": "guide",
+          "kind": "hint2",
+          "text": "반짝이는 약 봉투를 눌러요."
+        },
+        {
+          "at": "2026-12-09T01:30:29.100Z",
+          "stepId": "bye",
+          "speaker": "guide",
+          "kind": "task",
+          "text": "약을 받았어요. 약사에게 인사해요."
+        },
+        {
+          "at": "2026-12-09T01:30:39.400Z",
+          "stepId": "bye",
+          "speaker": "student",
+          "text": "안녕히 계세요",
+          "analysis": {
+            "fit": "맞음",
+            "fitReason": "단계에 맞게 뜻을 전함",
+            "stepDone": true,
+            "latencySec": 9.3,
+            "hintLevel": 0,
+            "volumeDb": -46,
+            "volumeLabel": "너무 작음",
+            "confidence": 0.6,
+            "intelligibility": "대체로 알아들을 수 있음",
+            "clarity": 63,
+            "clarityLabel": "보통",
+            "source": "demo"
+          }
+        },
+        {
+          "at": "2026-12-09T01:30:41.400Z",
           "stepId": "bye",
           "speaker": "npc",
           "text": "몸조심해요. 안녕히 가세요."
-        }
-      ]
-    },
-    {
-      "id": "demo-s1-burger-1",
-      "studentId": "s1",
-      "sceneId": "burger",
-      "round": 1,
-      "demo": true,
-      "startedAt": "2026-12-09T01:31:00.000Z",
-      "endedAt": "2026-12-09T01:32:05.300Z",
-      "completed": true,
-      "aiMode": "demo",
-      "steps": [
-        {
-          "stepId": "order",
-          "name": "메뉴 주문하기",
-          "result": "힌트",
-          "hintMax": 1,
-          "startedAt": "2026-12-09T01:31:01.000Z",
-          "endedAt": "2026-12-09T01:31:23.600Z"
-        },
-        {
-          "stepId": "where",
-          "name": "\"매장/포장\" 대답하기",
-          "result": "혼자",
-          "hintMax": 0,
-          "startedAt": "2026-12-09T01:31:24.600Z",
-          "endedAt": "2026-12-09T01:31:34.300Z"
-        },
-        {
-          "stepId": "pay",
-          "name": "결제하기",
-          "result": "힌트",
-          "hintMax": 1,
-          "startedAt": "2026-12-09T01:31:35.300Z",
-          "endedAt": "2026-12-09T01:31:55.300Z"
-        },
-        {
-          "stepId": "pickup",
-          "name": "번호 듣고 받기",
-          "result": "혼자",
-          "hintMax": 0,
-          "startedAt": "2026-12-09T01:31:56.300Z",
-          "endedAt": "2026-12-09T01:32:03.300Z"
-        }
-      ],
-      "turns": [
-        {
-          "at": "2026-12-09T01:31:01.000Z",
-          "stepId": "order",
-          "speaker": "guide",
-          "kind": "task",
-          "text": "메뉴판을 보고 먹고 싶은 것을 직원에게 말해요."
-        },
-        {
-          "at": "2026-12-09T01:31:04.000Z",
-          "stepId": "order",
-          "speaker": "npc",
-          "kind": "npc",
-          "text": "어서 오세요. 무엇을 드릴까요?"
-        },
-        {
-          "at": "2026-12-09T01:31:13.000Z",
-          "stepId": "order",
-          "speaker": "guide",
-          "kind": "hint1",
-          "text": "메뉴판에서 먹고 싶은 것을 골라서 말해 볼까요?"
-        },
-        {
-          "at": "2026-12-09T01:31:20.600Z",
-          "stepId": "order",
-          "speaker": "student",
-          "text": "치즈버거 하나 주세요",
-          "analysis": {
-            "fit": "맞음",
-            "fitReason": "단계에 맞게 뜻을 전함",
-            "stepDone": true,
-            "latencySec": 6.6,
-            "hintLevel": 1,
-            "volumeDb": -29,
-            "volumeLabel": "적당함",
-            "confidence": 0.7,
-            "intelligibility": "대체로 알아들을 수 있음",
-            "clarity": 68,
-            "clarityLabel": "보통",
-            "source": "demo"
-          }
-        },
-        {
-          "at": "2026-12-09T01:31:22.600Z",
-          "stepId": "order",
-          "speaker": "npc",
-          "text": "네, 알겠어요. 매장에서 드세요, 포장하세요?"
-        },
-        {
-          "at": "2026-12-09T01:31:24.600Z",
-          "stepId": "where",
-          "speaker": "guide",
-          "kind": "task",
-          "text": "여기서 먹으면 \"매장에서 먹어요\", 가져가면 \"포장이요\"라고 말해요."
-        },
-        {
-          "at": "2026-12-09T01:31:31.300Z",
-          "stepId": "where",
-          "speaker": "student",
-          "text": "여기서 먹을게요",
-          "analysis": {
-            "fit": "맞음",
-            "fitReason": "단계에 맞게 뜻을 전함",
-            "stepDone": true,
-            "latencySec": 5.7,
-            "hintLevel": 0,
-            "volumeDb": -35,
-            "volumeLabel": "적당함",
-            "confidence": 0.7,
-            "intelligibility": "대체로 알아들을 수 있음",
-            "clarity": 68,
-            "clarityLabel": "보통",
-            "source": "demo"
-          }
-        },
-        {
-          "at": "2026-12-09T01:31:33.300Z",
-          "stepId": "where",
-          "speaker": "npc",
-          "text": "네, 알겠어요. 카드를 내 주세요."
-        },
-        {
-          "at": "2026-12-09T01:31:35.300Z",
-          "stepId": "pay",
-          "speaker": "guide",
-          "kind": "task",
-          "text": "\"카드 내기\" 버튼을 눌러서 결제해요."
-        },
-        {
-          "at": "2026-12-09T01:31:47.300Z",
-          "stepId": "pay",
-          "speaker": "guide",
-          "kind": "hint1",
-          "text": "화면 아래에 있는 카드 내기 버튼을 눌러요."
-        },
-        {
-          "at": "2026-12-09T01:31:54.300Z",
-          "stepId": "pay",
-          "speaker": "npc",
-          "kind": "npc",
-          "text": "결제됐어요. 주문 번호는 27번이에요. 번호를 부르면 받으러 오세요."
-        },
-        {
-          "at": "2026-12-09T01:31:56.300Z",
-          "stepId": "pickup",
-          "speaker": "guide",
-          "kind": "task",
-          "text": "내 번호는 27번이에요. \"27번\"을 부르면 음식을 받아요."
         }
       ]
     },
@@ -2663,195 +2959,113 @@
       "sceneId": "store",
       "round": 3,
       "demo": true,
-      "startedAt": "2026-12-10T01:11:00.000Z",
-      "endedAt": "2026-12-10T01:12:33.600Z",
+      "startedAt": "2026-12-10T01:13:00.000Z",
+      "endedAt": "2026-12-10T01:14:10.500Z",
       "completed": true,
       "aiMode": "demo",
+      "sensory": {
+        "soundLevel": 2,
+        "goalSound": 3,
+        "brightness": "기본",
+        "reduceMotion": true,
+        "simplify": false,
+        "caption": "보통",
+        "earVolume": 0.8,
+        "soundLevelEnd": null
+      },
+      "breaks": [],
+      "volumeDowns": [],
       "steps": [
         {
           "stepId": "enter",
           "name": "들어가기",
-          "result": "혼자",
-          "hintMax": 0,
-          "startedAt": "2026-12-10T01:11:01.000Z",
-          "endedAt": "2026-12-10T01:11:08.000Z"
+          "result": "힌트",
+          "hintMax": 1,
+          "startedAt": "2026-12-10T01:13:01.000Z",
+          "endedAt": "2026-12-10T01:13:20.000Z"
         },
         {
           "stepId": "milk",
           "name": "우유 찾기",
-          "result": "도움",
-          "hintMax": 2,
-          "startedAt": "2026-12-10T01:11:09.000Z",
-          "endedAt": "2026-12-10T01:11:40.000Z"
+          "result": "혼자",
+          "hintMax": 0,
+          "startedAt": "2026-12-10T01:13:21.000Z",
+          "endedAt": "2026-12-10T01:13:28.000Z"
         },
         {
           "stepId": "ask",
           "name": "\"이거 주세요\" 말하기",
-          "result": "도움",
-          "hintMax": 2,
-          "startedAt": "2026-12-10T01:11:41.000Z",
-          "endedAt": "2026-12-10T01:12:13.000Z"
+          "result": "혼자",
+          "hintMax": 0,
+          "startedAt": "2026-12-10T01:13:29.000Z",
+          "endedAt": "2026-12-10T01:13:40.600Z"
         },
         {
           "stepId": "pay",
           "name": "돈 내기",
           "result": "혼자",
           "hintMax": 0,
-          "startedAt": "2026-12-10T01:12:14.000Z",
-          "endedAt": "2026-12-10T01:12:22.000Z"
+          "startedAt": "2026-12-10T01:13:41.600Z",
+          "endedAt": "2026-12-10T01:13:49.600Z"
         },
         {
           "stepId": "bye",
           "name": "인사하기",
-          "result": "혼자",
-          "hintMax": 0,
-          "startedAt": "2026-12-10T01:12:23.000Z",
-          "endedAt": "2026-12-10T01:12:31.600Z"
+          "result": "힌트",
+          "hintMax": 1,
+          "startedAt": "2026-12-10T01:13:50.600Z",
+          "endedAt": "2026-12-10T01:14:08.500Z"
         }
       ],
       "turns": [
         {
-          "at": "2026-12-10T01:11:01.000Z",
+          "at": "2026-12-10T01:13:01.000Z",
           "stepId": "enter",
           "speaker": "guide",
           "kind": "task",
           "text": "편의점 안으로 들어가요."
         },
         {
-          "at": "2026-12-10T01:11:09.000Z",
+          "at": "2026-12-10T01:13:13.000Z",
+          "stepId": "enter",
+          "speaker": "guide",
+          "kind": "hint1",
+          "text": "문 앞 바닥을 눌러 보세요. 그쪽으로 걸어가요."
+        },
+        {
+          "at": "2026-12-10T01:13:21.000Z",
           "stepId": "milk",
           "speaker": "guide",
           "kind": "task",
           "text": "우유를 찾아서 눌러요."
         },
         {
-          "at": "2026-12-10T01:11:21.000Z",
-          "stepId": "milk",
-          "speaker": "guide",
-          "kind": "hint1",
-          "text": "우유는 시원한 냉장고 안에 있어요. 왼쪽을 둘러봐요."
-        },
-        {
-          "at": "2026-12-10T01:11:33.000Z",
-          "stepId": "milk",
-          "speaker": "guide",
-          "kind": "hint2",
-          "text": "반짝이는 우유를 눌러요."
-        },
-        {
-          "at": "2026-12-10T01:11:41.000Z",
+          "at": "2026-12-10T01:13:29.000Z",
           "stepId": "ask",
           "speaker": "guide",
           "kind": "task",
           "text": "계산대 직원에게 \"이거 주세요\"라고 말해요."
         },
         {
-          "at": "2026-12-10T01:11:44.000Z",
+          "at": "2026-12-10T01:13:32.000Z",
           "stepId": "ask",
           "speaker": "npc",
           "kind": "npc",
           "text": "어서 오세요. 계산 도와드릴까요?"
         },
         {
-          "at": "2026-12-10T01:11:50.900Z",
-          "stepId": "ask",
-          "speaker": "student",
-          "text": "어…",
-          "analysis": {
-            "fit": "맞지 않음",
-            "fitReason": "지금 단계와 관련된 말이 들리지 않음",
-            "stepDone": false,
-            "latencySec": 5.9,
-            "hintLevel": 0,
-            "volumeDb": -13,
-            "volumeLabel": "너무 큼",
-            "confidence": 0.6,
-            "intelligibility": "대체로 알아들을 수 있음",
-            "clarity": 63,
-            "clarityLabel": "보통",
-            "source": "demo"
-          }
-        },
-        {
-          "at": "2026-12-10T01:11:52.900Z",
-          "stepId": "ask",
-          "speaker": "npc",
-          "text": "우유를 사고 싶으면 \"이거 주세요\"라고 말해 주세요."
-        },
-        {
-          "at": "2026-12-10T01:11:53.900Z",
-          "stepId": "ask",
-          "speaker": "guide",
-          "kind": "hint1",
-          "text": "직원에게 무엇을 사고 싶은지 말해 볼까요?"
-        },
-        {
-          "at": "2026-12-10T01:12:02.900Z",
-          "stepId": "ask",
-          "speaker": "guide",
-          "kind": "hint2",
-          "text": "따라 말해 보세요. 이거 주세요."
-        },
-        {
-          "at": "2026-12-10T01:12:10.000Z",
+          "at": "2026-12-10T01:13:37.600Z",
           "stepId": "ask",
           "speaker": "student",
           "text": "이거 주세요",
-          "analysis": {
-            "fit": "부분적으로 맞음",
-            "fitReason": "예시 문장을 따라 말함",
-            "stepDone": true,
-            "latencySec": 6.1,
-            "hintLevel": 2,
-            "volumeDb": -12,
-            "volumeLabel": "너무 큼",
-            "confidence": 0.6,
-            "intelligibility": "대체로 알아들을 수 있음",
-            "clarity": 63,
-            "clarityLabel": "보통",
-            "source": "demo"
-          }
-        },
-        {
-          "at": "2026-12-10T01:12:12.000Z",
-          "stepId": "ask",
-          "speaker": "npc",
-          "text": "네, 우유 하나요. 천오백 원이에요."
-        },
-        {
-          "at": "2026-12-10T01:12:14.000Z",
-          "stepId": "pay",
-          "speaker": "guide",
-          "kind": "task",
-          "text": "\"돈 내기\" 버튼을 눌러서 돈을 내요."
-        },
-        {
-          "at": "2026-12-10T01:12:21.000Z",
-          "stepId": "pay",
-          "speaker": "npc",
-          "kind": "npc",
-          "text": "이천 원 받았어요. 거스름돈 오백 원이에요. 여기 우유 있어요."
-        },
-        {
-          "at": "2026-12-10T01:12:23.000Z",
-          "stepId": "bye",
-          "speaker": "guide",
-          "kind": "task",
-          "text": "우유를 받았어요. 직원에게 인사해요."
-        },
-        {
-          "at": "2026-12-10T01:12:28.600Z",
-          "stepId": "bye",
-          "speaker": "student",
-          "text": "감사합니다",
           "analysis": {
             "fit": "맞음",
             "fitReason": "단계에 맞게 뜻을 전함",
             "stepDone": true,
             "latencySec": 4.6,
             "hintLevel": 0,
-            "volumeDb": -10,
-            "volumeLabel": "너무 큼",
+            "volumeDb": -14,
+            "volumeLabel": "적당함",
             "confidence": 0.6,
             "intelligibility": "대체로 알아들을 수 있음",
             "clarity": 63,
@@ -2860,7 +3074,61 @@
           }
         },
         {
-          "at": "2026-12-10T01:12:30.600Z",
+          "at": "2026-12-10T01:13:39.600Z",
+          "stepId": "ask",
+          "speaker": "npc",
+          "text": "네, 우유 하나요. 천오백 원이에요."
+        },
+        {
+          "at": "2026-12-10T01:13:41.600Z",
+          "stepId": "pay",
+          "speaker": "guide",
+          "kind": "task",
+          "text": "\"돈 내기\" 버튼을 눌러서 돈을 내요."
+        },
+        {
+          "at": "2026-12-10T01:13:48.600Z",
+          "stepId": "pay",
+          "speaker": "npc",
+          "kind": "npc",
+          "text": "이천 원 받았어요. 거스름돈 오백 원이에요. 여기 우유 있어요."
+        },
+        {
+          "at": "2026-12-10T01:13:50.600Z",
+          "stepId": "bye",
+          "speaker": "guide",
+          "kind": "task",
+          "text": "우유를 받았어요. 직원에게 인사해요."
+        },
+        {
+          "at": "2026-12-10T01:13:59.600Z",
+          "stepId": "bye",
+          "speaker": "guide",
+          "kind": "hint1",
+          "text": "물건을 받으면 직원에게 뭐라고 인사할까요?"
+        },
+        {
+          "at": "2026-12-10T01:14:05.500Z",
+          "stepId": "bye",
+          "speaker": "student",
+          "text": "안녕히 계세요",
+          "analysis": {
+            "fit": "맞음",
+            "fitReason": "단계에 맞게 뜻을 전함",
+            "stepDone": true,
+            "latencySec": 4.9,
+            "hintLevel": 1,
+            "volumeDb": -14,
+            "volumeLabel": "적당함",
+            "confidence": 0.6,
+            "intelligibility": "대체로 알아들을 수 있음",
+            "clarity": 63,
+            "clarityLabel": "보통",
+            "source": "demo"
+          }
+        },
+        {
+          "at": "2026-12-10T01:14:07.500Z",
           "stepId": "bye",
           "speaker": "npc",
           "text": "고마워요. 안녕히 가세요. 또 오세요!"
@@ -2874,9 +3142,21 @@
       "round": 2,
       "demo": true,
       "startedAt": "2026-12-11T01:13:00.000Z",
-      "endedAt": "2026-12-11T01:14:05.400Z",
+      "endedAt": "2026-12-11T01:13:41.400Z",
       "completed": true,
       "aiMode": "demo",
+      "sensory": {
+        "soundLevel": 1,
+        "goalSound": 3,
+        "brightness": "기본",
+        "reduceMotion": false,
+        "simplify": false,
+        "caption": "보통",
+        "earVolume": 0.7,
+        "soundLevelEnd": null
+      },
+      "breaks": [],
+      "volumeDowns": [],
       "steps": [
         {
           "stepId": "order",
@@ -2897,18 +3177,18 @@
         {
           "stepId": "pay",
           "name": "결제하기",
-          "result": "도움",
-          "hintMax": 2,
+          "result": "혼자",
+          "hintMax": 0,
           "startedAt": "2026-12-11T01:13:23.400Z",
-          "endedAt": "2026-12-11T01:13:55.400Z"
+          "endedAt": "2026-12-11T01:13:31.400Z"
         },
         {
           "stepId": "pickup",
           "name": "번호 듣고 받기",
           "result": "혼자",
           "hintMax": 0,
-          "startedAt": "2026-12-11T01:13:56.400Z",
-          "endedAt": "2026-12-11T01:14:03.400Z"
+          "startedAt": "2026-12-11T01:13:32.400Z",
+          "endedAt": "2026-12-11T01:13:39.400Z"
         }
       ],
       "turns": [
@@ -2993,28 +3273,14 @@
           "text": "\"카드 내기\" 버튼을 눌러서 결제해요."
         },
         {
-          "at": "2026-12-11T01:13:35.400Z",
-          "stepId": "pay",
-          "speaker": "guide",
-          "kind": "hint1",
-          "text": "화면 아래에 있는 카드 내기 버튼을 눌러요."
-        },
-        {
-          "at": "2026-12-11T01:13:47.400Z",
-          "stepId": "pay",
-          "speaker": "guide",
-          "kind": "hint2",
-          "text": "반짝이는 카드 내기 버튼을 눌러요."
-        },
-        {
-          "at": "2026-12-11T01:13:54.400Z",
+          "at": "2026-12-11T01:13:30.400Z",
           "stepId": "pay",
           "speaker": "npc",
           "kind": "npc",
           "text": "결제됐어요. 주문 번호는 27번이에요. 번호를 부르면 받으러 오세요."
         },
         {
-          "at": "2026-12-11T01:13:56.400Z",
+          "at": "2026-12-11T01:13:32.400Z",
           "stepId": "pickup",
           "speaker": "guide",
           "kind": "task",
@@ -3028,106 +3294,131 @@
       "sceneId": "crosswalk",
       "round": 2,
       "demo": true,
-      "startedAt": "2026-12-11T01:33:00.000Z",
-      "endedAt": "2026-12-11T01:34:22.700Z",
+      "startedAt": "2026-12-11T01:21:00.000Z",
+      "endedAt": "2026-12-11T01:22:15.300Z",
       "completed": true,
       "aiMode": "demo",
+      "sensory": {
+        "soundLevel": 2,
+        "goalSound": 3,
+        "brightness": "기본",
+        "reduceMotion": true,
+        "simplify": false,
+        "caption": "보통",
+        "earVolume": 0.8,
+        "soundLevelEnd": null
+      },
+      "breaks": [
+        {
+          "at": "2026-12-11T01:21:21.000Z",
+          "sec": 20,
+          "stepId": "crossGreen"
+        }
+      ],
+      "volumeDowns": [],
       "steps": [
         {
           "stepId": "waitRed",
           "name": "빨간불에 기다리기",
-          "result": "도움",
-          "hintMax": 2,
-          "startedAt": "2026-12-11T01:33:01.000Z",
-          "endedAt": "2026-12-11T01:33:32.000Z"
+          "result": "힌트",
+          "hintMax": 1,
+          "startedAt": "2026-12-11T01:21:01.000Z",
+          "endedAt": "2026-12-11T01:21:20.000Z"
         },
         {
           "stepId": "crossGreen",
           "name": "초록불에 건너기",
-          "result": "혼자",
-          "hintMax": 0,
-          "startedAt": "2026-12-11T01:33:33.000Z",
-          "endedAt": "2026-12-11T01:33:40.000Z"
+          "result": "도움",
+          "hintMax": 2,
+          "startedAt": "2026-12-11T01:21:21.000Z",
+          "endedAt": "2026-12-11T01:21:52.000Z"
         },
         {
           "stepId": "findHelper",
           "name": "도와줄 사람 찾기",
           "result": "혼자",
           "hintMax": 0,
-          "startedAt": "2026-12-11T01:33:41.000Z",
-          "endedAt": "2026-12-11T01:33:48.000Z"
+          "startedAt": "2026-12-11T01:21:53.000Z",
+          "endedAt": "2026-12-11T01:22:00.000Z"
         },
         {
           "stepId": "askHelp",
           "name": "도움 요청하기",
-          "result": "도움",
-          "hintMax": 2,
-          "startedAt": "2026-12-11T01:33:49.000Z",
-          "endedAt": "2026-12-11T01:34:20.700Z"
+          "result": "혼자",
+          "hintMax": 0,
+          "startedAt": "2026-12-11T01:22:01.000Z",
+          "endedAt": "2026-12-11T01:22:13.300Z"
         }
       ],
       "turns": [
         {
-          "at": "2026-12-11T01:33:01.000Z",
+          "at": "2026-12-11T01:21:01.000Z",
           "stepId": "waitRed",
           "speaker": "guide",
           "kind": "task",
           "text": "빨간불이에요. 멈춰서 기다려요."
         },
         {
-          "at": "2026-12-11T01:33:13.000Z",
+          "at": "2026-12-11T01:21:13.000Z",
           "stepId": "waitRed",
           "speaker": "guide",
           "kind": "hint1",
           "text": "빨간불에는 건너지 않아요. 초록불이 될 때까지 기다려요."
         },
         {
-          "at": "2026-12-11T01:33:25.000Z",
-          "stepId": "waitRed",
-          "speaker": "guide",
-          "kind": "hint2",
-          "text": "빨간불이에요. 그 자리에 서서 기다려요."
-        },
-        {
-          "at": "2026-12-11T01:33:33.000Z",
+          "at": "2026-12-11T01:21:21.000Z",
           "stepId": "crossGreen",
           "speaker": "guide",
           "kind": "task",
           "text": "초록불이 켜졌어요. 횡단보도를 건너요."
         },
         {
-          "at": "2026-12-11T01:33:41.000Z",
+          "at": "2026-12-11T01:21:33.000Z",
+          "stepId": "crossGreen",
+          "speaker": "guide",
+          "kind": "hint1",
+          "text": "건너편 길을 눌러 보세요. 횡단보도로 건너가요."
+        },
+        {
+          "at": "2026-12-11T01:21:45.000Z",
+          "stepId": "crossGreen",
+          "speaker": "guide",
+          "kind": "hint2",
+          "text": "반짝이는 곳을 눌러요."
+        },
+        {
+          "at": "2026-12-11T01:21:53.000Z",
           "stepId": "findHelper",
           "speaker": "guide",
           "kind": "task",
           "text": "길을 잃었어요. 도와줄 사람에게 가요."
         },
         {
-          "at": "2026-12-11T01:33:49.000Z",
+          "at": "2026-12-11T01:22:01.000Z",
           "stepId": "askHelp",
           "speaker": "guide",
           "kind": "task",
           "text": "\"길을 잃었어요. 도와주세요.\"라고 말해요."
         },
         {
-          "at": "2026-12-11T01:33:52.000Z",
+          "at": "2026-12-11T01:22:04.000Z",
           "stepId": "askHelp",
           "speaker": "npc",
           "kind": "npc",
           "text": "무슨 일이에요? 도와줄까요?"
         },
         {
-          "at": "2026-12-11T01:33:59.200Z",
+          "at": "2026-12-11T01:22:10.300Z",
           "stepId": "askHelp",
           "speaker": "student",
-          "text": "어…",
+          "text": "길을 잃었어요 도와주세요",
           "analysis": {
-            "fit": "맞지 않음",
-            "fitReason": "지금 단계와 관련된 말이 들리지 않음",
-            "stepDone": false,
-            "latencySec": 6.2,
+            "fit": "맞음",
+            "fitReason": "단계에 맞게 뜻을 전함",
+            "stepDone": true,
+            "latencySec": 5.3,
             "hintLevel": 0,
-            "volumeDb": -12,
+            "volumeDb": -11,
             "volumeLabel": "너무 큼",
             "confidence": 0.6,
             "intelligibility": "대체로 알아들을 수 있음",
@@ -3137,47 +3428,7 @@
           }
         },
         {
-          "at": "2026-12-11T01:34:01.200Z",
-          "stepId": "askHelp",
-          "speaker": "npc",
-          "text": "괜찮아요. 길을 잃었으면 \"도와주세요\"라고 말해 줘요."
-        },
-        {
-          "at": "2026-12-11T01:34:02.200Z",
-          "stepId": "askHelp",
-          "speaker": "guide",
-          "kind": "hint1",
-          "text": "지금 어떤 일이 생겼는지 말해 볼까요?"
-        },
-        {
-          "at": "2026-12-11T01:34:11.200Z",
-          "stepId": "askHelp",
-          "speaker": "guide",
-          "kind": "hint2",
-          "text": "따라 말해 보세요. 길을 잃었어요. 도와주세요."
-        },
-        {
-          "at": "2026-12-11T01:34:17.700Z",
-          "stepId": "askHelp",
-          "speaker": "student",
-          "text": "길을 잃었어요. 도와주세요",
-          "analysis": {
-            "fit": "맞음",
-            "fitReason": "예시 문장을 따라 말함",
-            "stepDone": true,
-            "latencySec": 5.5,
-            "hintLevel": 2,
-            "volumeDb": -13,
-            "volumeLabel": "너무 큼",
-            "confidence": 0.7,
-            "intelligibility": "대체로 알아들을 수 있음",
-            "clarity": 68,
-            "clarityLabel": "보통",
-            "source": "demo"
-          }
-        },
-        {
-          "at": "2026-12-11T01:34:19.700Z",
+          "at": "2026-12-11T01:22:12.300Z",
           "stepId": "askHelp",
           "speaker": "npc",
           "text": "알려 줘서 고마워요. 여기서 같이 기다리면 보호자에게 연락해 줄게요."
@@ -3190,69 +3441,128 @@
       "sceneId": "pharmacy",
       "round": 1,
       "demo": true,
-      "startedAt": "2026-12-12T01:20:00.000Z",
-      "endedAt": "2026-12-12T01:21:17.000Z",
+      "startedAt": "2026-12-12T01:33:00.000Z",
+      "endedAt": "2026-12-12T01:34:12.300Z",
       "completed": true,
       "aiMode": "demo",
+      "sensory": {
+        "soundLevel": 2,
+        "goalSound": 3,
+        "brightness": "기본",
+        "reduceMotion": true,
+        "simplify": false,
+        "caption": "보통",
+        "earVolume": 0.8,
+        "soundLevelEnd": null
+      },
+      "breaks": [],
+      "volumeDowns": [],
       "steps": [
         {
           "stepId": "symptom",
           "name": "아픈 곳 말하기",
-          "result": "혼자",
-          "hintMax": 0,
-          "startedAt": "2026-12-12T01:20:01.000Z",
-          "endedAt": "2026-12-12T01:20:13.200Z"
+          "result": "도움",
+          "hintMax": 2,
+          "startedAt": "2026-12-12T01:33:01.000Z",
+          "endedAt": "2026-12-12T01:33:32.300Z"
         },
         {
           "stepId": "answer",
           "name": "약사 질문에 대답하기",
-          "result": "힌트",
-          "hintMax": 1,
-          "startedAt": "2026-12-12T01:20:14.200Z",
-          "endedAt": "2026-12-12T01:20:33.600Z"
+          "result": "혼자",
+          "hintMax": 0,
+          "startedAt": "2026-12-12T01:33:33.300Z",
+          "endedAt": "2026-12-12T01:33:41.400Z"
         },
         {
           "stepId": "take",
           "name": "약 받기",
-          "result": "도움",
-          "hintMax": 2,
-          "startedAt": "2026-12-12T01:20:34.600Z",
-          "endedAt": "2026-12-12T01:21:05.600Z"
+          "result": "혼자",
+          "hintMax": 0,
+          "startedAt": "2026-12-12T01:33:42.400Z",
+          "endedAt": "2026-12-12T01:33:49.400Z"
         },
         {
           "stepId": "bye",
           "name": "인사하기",
-          "result": "혼자",
-          "hintMax": 0,
-          "startedAt": "2026-12-12T01:21:06.600Z",
-          "endedAt": "2026-12-12T01:21:15.000Z"
+          "result": "힌트",
+          "hintMax": 1,
+          "startedAt": "2026-12-12T01:33:50.400Z",
+          "endedAt": "2026-12-12T01:34:10.300Z"
         }
       ],
       "turns": [
         {
-          "at": "2026-12-12T01:20:01.000Z",
+          "at": "2026-12-12T01:33:01.000Z",
           "stepId": "symptom",
           "speaker": "guide",
           "kind": "task",
           "text": "약사에게 어디가 아픈지 말해요. (예: 머리가 아파요)"
         },
         {
-          "at": "2026-12-12T01:20:04.000Z",
+          "at": "2026-12-12T01:33:04.000Z",
           "stepId": "symptom",
           "speaker": "npc",
           "kind": "npc",
           "text": "어서 오세요. 어디가 아파서 왔어요?"
         },
         {
-          "at": "2026-12-12T01:20:10.200Z",
+          "at": "2026-12-12T01:33:13.000Z",
+          "stepId": "symptom",
+          "speaker": "guide",
+          "kind": "hint1",
+          "text": "몸의 어디가 아픈지 약사에게 말해 볼까요?"
+        },
+        {
+          "at": "2026-12-12T01:33:22.000Z",
+          "stepId": "symptom",
+          "speaker": "guide",
+          "kind": "hint2",
+          "text": "따라 말해 보세요. 머리가 아파요."
+        },
+        {
+          "at": "2026-12-12T01:33:29.300Z",
           "stepId": "symptom",
           "speaker": "student",
-          "text": "배가 아파요",
+          "text": "머리가 아파요",
+          "analysis": {
+            "fit": "맞음",
+            "fitReason": "예시 문장을 따라 말함",
+            "stepDone": true,
+            "latencySec": 6.3,
+            "hintLevel": 2,
+            "volumeDb": -13,
+            "volumeLabel": "너무 큼",
+            "confidence": 0.6,
+            "intelligibility": "대체로 알아들을 수 있음",
+            "clarity": 63,
+            "clarityLabel": "보통",
+            "source": "demo"
+          }
+        },
+        {
+          "at": "2026-12-12T01:33:31.300Z",
+          "stepId": "symptom",
+          "speaker": "npc",
+          "text": "그렇군요. 언제부터 아팠어요?"
+        },
+        {
+          "at": "2026-12-12T01:33:33.300Z",
+          "stepId": "answer",
+          "speaker": "guide",
+          "kind": "task",
+          "text": "약사가 물어본 것에 대답해요."
+        },
+        {
+          "at": "2026-12-12T01:33:38.400Z",
+          "stepId": "answer",
+          "speaker": "student",
+          "text": "아침부터 아팠어요",
           "analysis": {
             "fit": "맞음",
             "fitReason": "단계에 맞게 뜻을 전함",
             "stepDone": true,
-            "latencySec": 5.2,
+            "latencySec": 4.1,
             "hintLevel": 0,
             "volumeDb": -12,
             "volumeLabel": "너무 큼",
@@ -3264,81 +3574,34 @@
           }
         },
         {
-          "at": "2026-12-12T01:20:12.200Z",
-          "stepId": "symptom",
-          "speaker": "npc",
-          "text": "그렇군요. 언제부터 아팠어요?"
-        },
-        {
-          "at": "2026-12-12T01:20:14.200Z",
-          "stepId": "answer",
-          "speaker": "guide",
-          "kind": "task",
-          "text": "약사가 물어본 것에 대답해요."
-        },
-        {
-          "at": "2026-12-12T01:20:23.200Z",
-          "stepId": "answer",
-          "speaker": "guide",
-          "kind": "hint1",
-          "text": "약사가 언제부터 아팠는지 물어봤어요. 대답해 볼까요?"
-        },
-        {
-          "at": "2026-12-12T01:20:30.600Z",
-          "stepId": "answer",
-          "speaker": "student",
-          "text": "조금 아파요",
-          "analysis": {
-            "fit": "맞음",
-            "fitReason": "단계에 맞게 뜻을 전함",
-            "stepDone": true,
-            "latencySec": 6.4,
-            "hintLevel": 1,
-            "volumeDb": -15,
-            "volumeLabel": "적당함",
-            "confidence": 0.6,
-            "intelligibility": "대체로 알아들을 수 있음",
-            "clarity": 63,
-            "clarityLabel": "보통",
-            "source": "demo"
-          }
-        },
-        {
-          "at": "2026-12-12T01:20:32.600Z",
+          "at": "2026-12-12T01:33:40.400Z",
           "stepId": "answer",
           "speaker": "npc",
           "text": "알겠어요. 이 약을 밥 먹고 하루 세 번 먹어요. 약 봉투를 가져가세요."
         },
         {
-          "at": "2026-12-12T01:20:34.600Z",
+          "at": "2026-12-12T01:33:42.400Z",
           "stepId": "take",
           "speaker": "guide",
           "kind": "task",
           "text": "계산대 위의 약 봉투를 눌러서 받아요."
         },
         {
-          "at": "2026-12-12T01:20:46.600Z",
-          "stepId": "take",
-          "speaker": "guide",
-          "kind": "hint1",
-          "text": "약사가 약 봉투를 놓아 줬어요. 계산대 위를 봐요."
-        },
-        {
-          "at": "2026-12-12T01:20:58.600Z",
-          "stepId": "take",
-          "speaker": "guide",
-          "kind": "hint2",
-          "text": "반짝이는 약 봉투를 눌러요."
-        },
-        {
-          "at": "2026-12-12T01:21:06.600Z",
+          "at": "2026-12-12T01:33:50.400Z",
           "stepId": "bye",
           "speaker": "guide",
           "kind": "task",
           "text": "약을 받았어요. 약사에게 인사해요."
         },
         {
-          "at": "2026-12-12T01:21:12.000Z",
+          "at": "2026-12-12T01:33:59.400Z",
+          "stepId": "bye",
+          "speaker": "guide",
+          "kind": "hint1",
+          "text": "약을 받으면 약사에게 뭐라고 인사할까요?"
+        },
+        {
+          "at": "2026-12-12T01:34:07.300Z",
           "stepId": "bye",
           "speaker": "student",
           "text": "안녕히 계세요",
@@ -3346,9 +3609,9 @@
             "fit": "맞음",
             "fitReason": "단계에 맞게 뜻을 전함",
             "stepDone": true,
-            "latencySec": 4.4,
-            "hintLevel": 0,
-            "volumeDb": -16,
+            "latencySec": 6.9,
+            "hintLevel": 1,
+            "volumeDb": -14,
             "volumeLabel": "적당함",
             "confidence": 0.6,
             "intelligibility": "대체로 알아들을 수 있음",
@@ -3358,7 +3621,7 @@
           }
         },
         {
-          "at": "2026-12-12T01:21:14.000Z",
+          "at": "2026-12-12T01:34:09.300Z",
           "stepId": "bye",
           "speaker": "npc",
           "text": "몸조심해요. 안녕히 가세요."
