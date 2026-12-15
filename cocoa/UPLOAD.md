@@ -1,8 +1,9 @@
 # ☕ EP03 · Melt, Melt, Marshmallow! — 업로드 패키지
 
-## 파일 (편집 후 이 폴더에 넣기)
-- `ep03_melt_melt_marshmallow.mp4` — 최종 영상 (1080×1920, 약 15초)
-- `thumb_shapes.jpg` ⭐ 썸네일: 코코아 위에 눈사람·하트·별이 함께 떠 있는 장면 (`frames/E_all.png`를 그대로 사용)
+## 파일
+- `preview_no_music.mp4` — 미리보기 (1080×1920, 14.4초, 노래 없이 영상 속 효과음만)
+- `ep03_melt_melt_marshmallow.mp4` — 최종 영상 (노래와 자막을 넣은 뒤 이 이름으로 저장)
+- `thumb_shapes.jpg` ⭐ 썸네일: 코코아 위에 눈사람·하트·별이 함께 떠 있는 장면 (`frames/E_all.png`를 1080×1920으로 키운 파일)
 
 ## 제목 (하나 골라서 사용)
 1. `Snowman, Heart, Star… Melt! ☕☃️💗⭐ #shorts`  ⭐ 추천
