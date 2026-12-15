@@ -68,7 +68,8 @@ function renderCards() {
           const sec = st.stepStartedAt ? Math.floor((Date.now() - st.stepStartedAt) / 1000) : 0;
           stepline = `${st.stepIndex + 1}/${st.stepCount}단계 · ${esc(st.stepName)} · ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
         }
-        pdots = `<div class="pdots">${(sc?.steps || [])
+        const stepList = st.stepNames ? st.stepNames.map((name) => ({ name })) : sc?.steps || [];
+        pdots = `<div class="pdots">${stepList
           .map((step, k) => {
             const r = st.results?.[k];
             const cls = r ? 'r-' + r : k === st.stepIndex && !st.finished ? 'now' : '';
@@ -79,7 +80,7 @@ function renderCards() {
       else if (st) where = '화면을 닫았어요';
 
       const sensChips = online && st.sceneId && !st.finished
-        ? `${st.soundLevel != null ? `<span class="chip">🎧 소리 ${st.soundLevel}단계</span>` : ''}${st.breaks ? `<span class="chip">☕ 쉬기 ${st.breaks}회</span>` : ''}${st.volumeDowns ? `<span class="chip good">👍 스스로 소리 줄임 ${st.volumeDowns}회</span>` : ''}`
+        ? `${st.soundLevel != null ? `<span class="chip">🎧 소리 ${st.soundLevel}단계</span>` : ''}${st.breaks ? `<span class="chip">☕ 쉬기 ${st.breaks}회</span>` : ''}${st.volumeDowns ? `<span class="chip good">👍 스스로 소리 줄임 ${st.volumeDowns}회</span>` : ''}${st.level ? `<span class="chip">🎯 연습 ${st.level}단계</span>` : ''}${st.eventName ? `<span class="chip event">⚡ 깜짝 상황: ${esc(st.eventName)}</span>` : ''}${st.reasks ? `<span class="chip good">🙋 다시 묻기 ${st.reasks}회</span>` : ''}`
         : '';
       const breakLine = online && st.onBreak && !st.finished ? '<div class="breakline">☕ 지금 잠깐 쉬는 중이에요 (소리 꺼짐)</div>' : '';
       const fitChip = st?.lastFit ? `<span class="chip fit-${st.lastFit.split(' ')[0]}">상황 적합: ${st.lastFit}</span>` : '';
@@ -235,7 +236,22 @@ async function loadReport({ keepSession } = {}) {
           return `<td class="res ${r ? 'r-' + r : ''}" data-tip="${s.round}회차 · ${esc(step.name)}\n${r || '하지 않음'}">${r || '—'}</td>`;
         })
         .join('')}</tr>`)
-      .join('')}</tbody></table>
+      .join('')}
+      <tr class="extra"><td class="name">🎯 연습 단계</td>${showN.map((s) => `<td class="res">${s.level ? s.level + '단계' : '—'}</td>`).join('')}</tr>
+      <tr class="extra"><td class="name">⚡ 깜짝 상황</td>${showN
+        .map((s) => {
+          if (!s.event) return '<td class="res">—</td>';
+          const r = s.steps.find((x) => x.stepId === s.event.stepId)?.result;
+          return `<td class="res ev ${r ? 'r-' + r : ''}" data-tip="${esc(s.event.name)} → ${esc(s.event.goodAction)}
+${r || '하지 않음'}">${esc(s.event.name)}<br>${r === '혼자' ? '✓' : r ? r : '—'}</td>`;
+        })
+        .join('')}</tr>
+      <tr class="extra"><td class="name">🙋 다시 묻기 <small>(좋은 행동)</small></td>${showN
+        .map((s) => {
+          const n = (s.turns || []).filter((t) => t.speaker === 'student' && t.analysis?.reask).length;
+          return `<td class="res">${n ? n + '회' : '—'}</td>`;
+        })
+        .join('')}</tr></tbody></table>
     <div class="legend"><span style="--c:var(--ok)">혼자: 힌트 없이 해냄</span><span style="--c:#e08a00">힌트: 1단계 힌트(말로 안내) 뒤 해냄</span><span style="--c:#6b7a90">도움: 2단계 도움(따라 말할 예시·반짝이 표시) 뒤 해냄</span></div>
   </div>`;
 
@@ -321,17 +337,32 @@ function renderLog(s, scene) {
       let head = '';
       if (t.stepId !== curStep) {
         curStep = t.stepId;
-        const st = scene.steps.find((x) => x.id === t.stepId);
+        const st = scene.steps.find((x) => x.id === t.stepId) || { name: s.steps.find((x) => x.stepId === t.stepId)?.name };
         const r = s.steps.find((x) => x.stepId === t.stepId)?.result;
-        head = `<div class="steplabel">▸ ${esc(st?.name || t.stepId)}${r ? ` — ${r}` : ''}</div>`;
+        const ev = s.event?.stepId === t.stepId ? '⚡ 깜짝 상황: ' : '';
+        head = `<div class="steplabel">▸ ${ev}${esc(st?.name || t.stepId)}${r ? ` — ${r}` : ''}</div>`;
       }
-      const who = t.speaker === 'student' ? '학생' : t.speaker === 'npc' ? (scene.npcs[scene.steps.find((x) => x.id === t.stepId)?.npc]?.name || '직원') : t.kind?.startsWith('hint') ? (t.kind === 'hint2' ? '도움' : '힌트') : '안내';
+      const who = t.speaker === 'student' ? '학생' : t.speaker === 'npc' ? (scene.npcs[scene.steps.find((x) => x.id === t.stepId)?.npc]?.name || Object.values(scene.npcs)[0]?.name || '직원') : t.kind?.startsWith('hint') ? (t.kind === 'hint2' ? '도움' : '힌트') : '안내';
       return `${head}<div class="turn ${t.speaker}"><div class="who">${who}</div><div class="body"><div class="txt">${t.speaker === 'student' ? '“' + esc(t.text) + '”' : esc(t.text)}</div>${chipsFor(t.analysis)}</div></div>`;
     })
     .join('');
 }
 
 // 관찰 근거 메모: 기록된 사실만. 진단·단정·평가 표현은 쓰지 않아요.
+// 연습 단계 · 깜짝 상황 · 다시 묻기 (사실만)
+const MARK = { 혼자: '✓', 힌트: '✓ (힌트 뒤)', 도움: '△ (도움 뒤)' };
+export function practiceLines(s) {
+  const L = [];
+  if (s.level) L.push(`- 연습 단계: ${s.level}단계${s.level >= 3 ? ' (직원이 짧고 빠르게 말함)' : ' (직원이 천천히 끝까지 말함)'}`);
+  if (s.event) {
+    const r = s.steps.find((x) => x.stepId === s.event.stepId)?.result;
+    L.push(`- 깜짝 상황: ${s.event.name} → ${s.event.goodAction} ${r ? MARK[r] : '(수행 기록 없음)'}`);
+  }
+  const re = (s.turns || []).filter((t) => t.speaker === 'student' && t.analysis?.reask);
+  if (re.length) L.push(`- 다시 묻기(스스로 도움 구하기): ${re.length}회 — ${re.map((t) => `"${t.text}"`).join(', ')}`);
+  return L;
+}
+
 function buildMemo(student, scene, s) {
   if (!s) return '';
   const m = metrics(s);
@@ -343,8 +374,9 @@ function buildMemo(student, scene, s) {
   L.push('※ 연습 도구가 자동으로 남긴 기록이에요. 목소리 크기와 명료도는 추정값이에요.');
   L.push('');
   L.push('1. 단계별 수행');
-  for (const step of scene.steps) {
-    const r = s.steps.find((x) => x.stepId === step.id)?.result;
+  for (const ss of s.steps) {
+    const step = scene.steps.find((x) => x.id === ss.stepId) || { id: ss.stepId, name: ss.name, type: 'speak', hint1: '', hint2: '' };
+    const r = ss.result;
     const hint1 = s.turns.find((t) => t.stepId === step.id && t.kind === 'hint1');
     const hint2 = s.turns.find((t) => t.stepId === step.id && t.kind === 'hint2');
     let line = `- ${step.name}: `;
@@ -355,11 +387,12 @@ function buildMemo(student, scene, s) {
     L.push(line);
   }
   L.push(`- 힌트 없이 수행한 단계: ${m.total}단계 중 ${m.indep}단계(${m.pct}%) / IEP 목표 기준 ${target}%`);
+  for (const x of practiceLines(s)) L.push(x);
   L.push('');
   L.push('2. 학생 발화 (음성 인식으로 바뀐 글자)');
   if (!m.said.length) L.push('- 기록된 발화 없음');
   for (const t of m.said) {
-    const step = scene.steps.find((x) => x.id === t.stepId);
+    const step = scene.steps.find((x) => x.id === t.stepId) || { name: s.steps.find((x) => x.stepId === t.stepId)?.name };
     const a = t.analysis;
     L.push(`- [${step?.name}] "${t.text}" → 상황 적합성: ${a.fit} (근거: ${a.fitReason})${a.latencySec != null ? `, 말 시작까지 ${a.latencySec}초` : ''}${a.hintLevel ? `, ${a.hintLevel === 2 ? '2단계 도움' : '1단계 힌트'} 뒤 발화` : ''}`);
   }

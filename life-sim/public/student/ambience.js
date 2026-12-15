@@ -190,6 +190,62 @@ export class Ambience {
   }
 
   // 시험 소리 (이어폰 확인용): 짧은 '딩동' + 잠깐 배경 소리
+  // 목표 소리 (진동벨, 보행 신호음): 배경 소리 단계와 상관없이 들려요. 이어폰 음량만 따라요.
+  oneShot(name) {
+    this._ensure();
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    const ctx = this.ctx;
+    const t0 = ctx.currentTime + 0.03;
+    const out = ctx.createGain();
+    out.gain.value = 0.5;
+    out.connect(this.master);
+    const tone = (f, a, b, type = 'sine', v = 0.3) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = type;
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0, a);
+      g.gain.linearRampToValueAtTime(v, a + 0.01);
+      g.gain.setValueAtTime(v, b - 0.02);
+      g.gain.linearRampToValueAtTime(0, b);
+      o.connect(g).connect(out);
+      o.start(a);
+      o.stop(b + 0.05);
+    };
+    if (name === 'buzz') {
+      // 드르르 (낮은 떨림) + 삐삐
+      for (let k = 0; k < 3; k++) {
+        const a = t0 + k * 0.5;
+        const o = ctx.createOscillator();
+        const lfo = ctx.createOscillator();
+        const lg = ctx.createGain();
+        const g = ctx.createGain();
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 900;
+        o.type = 'square';
+        o.frequency.value = 150;
+        lfo.frequency.value = 28;
+        lg.gain.value = 0.18;
+        lfo.connect(lg).connect(g.gain);
+        g.gain.value = 0.18;
+        o.connect(lp).connect(g).connect(out);
+        o.start(a);
+        lfo.start(a);
+        o.stop(a + 0.32);
+        lfo.stop(a + 0.32);
+        tone(1320, a + 0.02, a + 0.14, 'sine', 0.16);
+        tone(1320, a + 0.18, a + 0.3, 'sine', 0.16);
+      }
+    } else if (name === 'walk') {
+      // 보행 신호음: 짧은 '뚜-' 여러 번 (직접 만든 소리)
+      for (let k = 0; k < 6; k++) tone(1100, t0 + k * 0.32, t0 + k * 0.32 + 0.12, 'triangle', 0.22);
+    } else if (name === 'button') {
+      tone(660, t0, t0 + 0.12, 'sine', 0.25);
+      tone(990, t0 + 0.14, t0 + 0.3, 'sine', 0.25);
+    }
+  }
+
   testSound() {
     this._ensure();
     this.ctx.resume?.();

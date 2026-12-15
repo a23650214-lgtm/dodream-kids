@@ -175,7 +175,7 @@ body { overflow: hidden; touch-action: none; -webkit-user-select: none; user-sel
 #play.cap-huge .me-bubble { font-size: 35px; }
 
 /* 칭찬 알림 */
-.praise { position: absolute; top: 300px; left: 230px; max-width: 46vw; background: #e7f6ef; color: #17734f; border: 3px solid #2f8f6f;
+.praise { position: absolute; top: 150px; right: 20px; max-width: 34vw; background: #e7f6ef; color: #17734f; border: 3px solid #2f8f6f;
   padding: 12px 22px; border-radius: 16px; font-size: 22px; font-weight: 800; z-index: 5; box-shadow: var(--shadow); }
 
 /* ── 대화 화면 (직원 사진) ─────────────────────────────── */
@@ -235,3 +235,7 @@ body { overflow: hidden; touch-action: none; -webkit-user-select: none; user-sel
   .ear-q { font-size: 21px; }
   .overlay-card { padding: 22px 18px; }
 }
+
+/* 깜짝 상황 표시 · 안전 문구 */
+#taskText[data-event]:not([data-event=''])::before { content: attr(data-event); display: inline-block; margin-right: 8px; padding: 2px 10px; border-radius: 999px; background: #fef3c7; color: #92400e; font-size: 0.6em; vertical-align: middle; }
+.done-safety { margin: 4px 0 14px; padding: 12px 16px; border-radius: 14px; background: #fff7ed; border: 2px solid #fdba74; color: #9a3412; font-weight: 700; font-size: 20px; }

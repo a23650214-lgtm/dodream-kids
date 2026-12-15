@@ -28,6 +28,10 @@ export class Game {
     this.breakCount = 0;
     this.volumeDownCount = 0;
     this._hintArm = null; // 다시 하기 뒤에 힌트 시계를 다시 켜려고 기억해요
+    this.reaskCount = 0; // 다시 묻기 ("다시 말해 주세요"): 좋은 행동
+    // 연습 단계: 1~2 천천히 끝까지, 3~4 실제처럼 빠르고 짧게
+    this.level = session.level || 2;
+    this.voice.npcRate = { 1: 0.78, 2: 0.86, 3: 1.0, 4: 1.1 }[this.level] || 0.88;
     this.world.onTap = (hit) => this.onTap(hit);
     this.world.onFrame((dt) => this._tick(dt));
   }
@@ -191,6 +195,12 @@ export class Game {
     const a = resp.analysis;
     this.last = { utterance: r.text, fit: a.fit, latency: a.latencySec, volume: a.volumeLabel, clarity: a.clarityLabel };
     this.pushLive();
+    if (resp.reask) {
+      this.reaskCount++;
+      this.voice.slowOnce = true;
+      this.ui.praise?.('👍 다시 물어본 것, 아주 잘했어요!');
+      this.pushLive();
+    }
     await this.npcSay(npcId, resp.npcSay, { log: false });
     if (token !== this.token) return true;
     this.promptEndAt = performance.now();
@@ -408,8 +418,10 @@ export class Game {
     this.ui.setAction(null);
     await this.api.post(`/api/sessions/${this.session.id}/end`, { completed: true }).catch(() => {});
     this.pushLive({ finished: true });
-    this.ui.showDone(this.results);
-    this.guide('잘했어요! 장면을 끝까지 해냈어요.', 'done', { log: false });
+    this.ui.showDone(this.results, this.scene.safety);
+    await this.guide('잘했어요! 장면을 끝까지 해냈어요.', 'done', { log: false });
+    // 안전 문구 (예: 약국 - 약은 보호자나 선생님과 함께 먹어요)
+    if (this.scene.safety && !this.brk) this.guide(this.scene.safety, 'safety', { log: false });
   }
 
   quit() {
@@ -547,6 +559,7 @@ export class Game {
         sceneName: this.scene.name,
         stepIndex: this.i,
         stepCount: this.scene.steps.length,
+        stepNames: this.scene.steps.map((x) => x.name),
         stepName: step?.name || '',
         stepType: step?.type,
         stepStartedAt: this.st?.startedMs,
@@ -563,6 +576,9 @@ export class Game {
         onBreak: Boolean(this.brk),
         breaks: this.breakCount,
         volumeDowns: this.volumeDownCount,
+        reasks: this.reaskCount,
+        level: this.level,
+        eventName: this.session.event?.name || null,
         online: true,
         finished: this.finished,
         ...extra,

@@ -128,3 +128,12 @@ select { font: inherit; font-size: 15px; padding: 6px 10px; border-radius: 10px;
 .sens-table td.lv2 { background: #d6e3fb; } .sens-table td.lv3 { background: #bcd0f5; }
 .chip.good { background: #e7f6ef; color: #17734f; }
 .breakline { background: #d9ebe4; color: #1f4f40; border-radius: 10px; padding: 6px 10px; font-weight: 800; margin: 6px 0; }
+
+/* 연습 단계 · 깜짝 상황 */
+.tip-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.6; }
+.ev-scene { margin: 10px 0; }
+.ev-scene ul { margin: 6px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.5; }
+.ev-scene li { margin-bottom: 6px; }
+.chip.event { background: #fef3c7; color: #92400e; }
+.steptable tr.extra td { background: #fafaf7; font-size: 13px; }
+.steptable td.res.ev { font-size: 12px; line-height: 1.3; }

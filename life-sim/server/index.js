@@ -10,7 +10,8 @@ import { randomUUID } from 'node:crypto';
 import { store } from './store.js';
 import { getScene, publicScenes } from './scenes.js';
 import { judgeTurn, estimateClarity, aiEnabled } from './ai.js';
-import { withDefaults, cleanSensory } from './settings.js';
+import { withDefaults, cleanSensory, cleanPractice } from './settings.js';
+import { pickEvent, stepsFor, publicSteps, sceneEvents, eventStepId } from './events.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT) || 3000;
@@ -76,6 +77,7 @@ app.put('/api/students/:id/settings', (req, res) => {
   store.updateStudent(st.id, (x) => {
     x.settings ||= {};
     if (body.sensory) x.settings.sensory = cleanSensory(body.sensory, x.settings.sensory);
+    if (body.practice) x.settings.practice = cleanPractice(body.practice, x.settings.practice);
   });
   broadcast('record', { studentId: st.id, settings: true });
   res.json(withDefaults(store.getStudent(st.id)));
@@ -84,6 +86,11 @@ app.put('/api/students/:id/settings', (req, res) => {
 
 app.get('/api/scenes', (req, res) => {
   res.json(publicScenes());
+});
+
+// 장면별 깜짝 상황 목록 (교사 화면 안내용)
+app.get('/api/scenes/:id/events', (req, res) => {
+  res.json(sceneEvents(req.params.id).map((e) => ({ id: e.id, name: e.name, goodAction: e.goodAction || '', line: e.step?.npcOpening || e.step?.task || '' })));
 });
 
 // ── 연습 기록 (회차) ─────────────────────────────────
@@ -107,6 +114,11 @@ app.post('/api/sessions', (req, res) => {
   const scene = getScene(sceneId);
   if (!student || !scene) return res.status(400).json({ error: '학생이나 장면을 찾을 수 없어요' });
   const round = store.listSessions({ studentId, sceneId }).length + 1;
+  // 연습 단계: 교사가 정한 값 (시연할 때는 학생 화면 주소의 ?level= 로 바꿀 수 있어요)
+  const practice = withDefaults(student).settings.practice;
+  const level = cleanPractice({ level: Number(req.body?.level) || undefined }, practice).level;
+  const ev = pickEvent(sceneId, { level, enabled: practice.events, force: req.body?.event });
+  const steps = stepsFor(scene, { level, eventId: ev?.id });
   const session = store.addSession({
     id: randomUUID(),
     studentId,
@@ -120,11 +132,14 @@ app.post('/api/sessions', (req, res) => {
     sensory: { ...cleanSensory(req.body?.sensory || {}, withDefaults(student).settings.sensory), soundLevelEnd: null },
     breaks: [],
     volumeDowns: [],
-    steps: scene.steps.map((st) => ({ stepId: st.id, name: st.name, result: null, hintMax: 0, startedAt: null, endedAt: null })),
+    level,
+    // 깜짝 상황 (3~4단계): 무엇이 나왔고, 바람직한 행동을 했는지는 그 단계 결과로 봐요
+    event: ev ? { id: ev.id, name: ev.name, goodAction: ev.goodAction || '', stepId: eventStepId(ev) } : null,
+    steps: steps.map((st) => ({ stepId: st.id, name: st.name, result: null, hintMax: 0, startedAt: null, endedAt: null })),
     turns: [],
   });
   broadcast('record', { sessionId: session.id, studentId, sceneId });
-  res.json(session);
+  res.json({ ...session, stepDefs: publicSteps(steps) });
 });
 
 // NPC 첫마디, 안내 음성, 힌트 같은 '말'을 기록해요.
@@ -143,16 +158,18 @@ app.post('/api/sessions/:id/turn', async (req, res) => {
   if (!s) return;
   const scene = getScene(s.sceneId);
   const b = req.body || {};
-  const idx = scene.steps.findIndex((st) => st.id === b.stepId);
+  const steps = stepsFor(scene, { level: s.level ?? 2, eventId: s.event?.id });
+  const idx = steps.findIndex((st) => st.id === b.stepId);
   if (idx < 0) return res.status(400).json({ error: '단계를 찾을 수 없어요' });
-  const step = scene.steps[idx];
+  const step = steps[idx];
   const text = cleanText(b.text).trim();
   const confidence = typeof b.confidence === 'number' ? Math.max(0, Math.min(1, b.confidence)) : null;
 
   const judged = await judgeTurn({
     scene,
     step,
-    nextStep: scene.steps[idx + 1],
+    nextStep: steps[idx + 1],
+    level: s.level ?? 2,
     npcId: b.npcId || step.npc,
     history: s.turns,
     text,
@@ -163,6 +180,8 @@ app.post('/api/sessions/:id/turn', async (req, res) => {
     fit: judged.fit,
     fitReason: judged.fit_reason,
     stepDone: judged.step_done,
+    // 다시 묻기 ("다시 말해 주세요", "잘 모르겠어요"): 스스로 도움을 구한 좋은 행동으로 기록해요
+    reask: Boolean(judged.asked_again),
     latencySec: typeof b.latencySec === 'number' ? Math.round(b.latencySec * 10) / 10 : null,
     hintLevel: Number(b.hintLevel) || 0,
     volumeDb: typeof b.volumeDb === 'number' ? Math.round(b.volumeDb) : null,
@@ -178,7 +197,7 @@ app.post('/api/sessions/:id/turn', async (req, res) => {
     x.turns.push({ at: now(), stepId: step.id, speaker: 'npc', text: judged.npc_say });
   });
   broadcast('record', { sessionId: s.id, studentId: s.studentId, sceneId: s.sceneId });
-  res.json({ npcSay: judged.npc_say, stepDone: judged.step_done, analysis });
+  res.json({ npcSay: judged.npc_say, stepDone: judged.step_done, reask: Boolean(judged.asked_again), analysis });
 });
 
 // 한 단계가 끝났어요: 혼자 / 힌트 / 도움

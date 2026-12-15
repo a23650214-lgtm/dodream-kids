@@ -69,7 +69,9 @@ export class Voice {
       if (!this.ttsSupported) return;
       const u = new SpeechSynthesisUtterance(clean);
       u.lang = 'ko-KR';
-      u.rate = who === 'npc' ? 0.88 : 0.92;
+      // 직원 말 빠르기: 연습 단계에 따라 (npcRate), 다시 묻기에 대답할 때는 한 번만 더 천천히 (slowOnce)
+      u.rate = who === 'npc' ? (this.slowOnce ? 0.75 : this.npcRate || 0.88) : 0.92;
+      if (who === 'npc') this.slowOnce = false;
       u.pitch = who === 'npc' ? 0.95 : 1.12;
       u.volume = Math.max(0.3, this.volume);
       const v = this._voices[who];

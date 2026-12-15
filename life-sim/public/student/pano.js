@@ -136,6 +136,10 @@ export class PanoWorld {
       group.add(mesh);
     }
 
+    // 단계에 맞춰 나타나는 물건 (약 봉투, 쟁반, 신호등 불빛 …)
+    node.props = [];
+    for (const pc of nc.props || []) this._buildProp(node, pc);
+
     // 직원
     if (nc.npc) this._buildNpc(node, nc.npc);
 
@@ -351,9 +355,54 @@ export class PanoWorld {
     return mesh;
   }
 
+  // 물건 그림: 배경을 지운 이미지(PNG/WebP)를 사진 속 자리에 세우거나(서 있는 물건) 눕혀요(flat: 계산대 위 봉투).
+  // { id, img, yaw: 각도, dist: 거리(m), y: 아래 끝 높이(m), h: 높이(m) 또는 w: 너비(m), flat, tap: 누를 수 있음, hidden: 처음엔 숨김 }
+  _buildProp(node, pc) {
+    const group = new THREE.Group();
+    group.visible = false;
+    group.userData = { kind: pc.tap ? 'area' : 'prop', id: pc.id, prop: true, hidden: Boolean(pc.hidden), area: pc };
+    node.group.add(group);
+    if (pc.tap) node.areas.push(group);
+    else node.props.push(group);
+    new THREE.TextureLoader().load(pc.img, (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      const aspect = tex.image.width / tex.image.height;
+      const h = pc.h ?? (pc.w ? pc.w / aspect : 0.3);
+      const w = pc.w ?? h * aspect;
+      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.04, depthWrite: false, opacity: 1 });
+      if (pc.glow) mat.color.setScalar(pc.glow);
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+      pl.renderOrder = 3;
+      pl.userData = group.userData;
+      const flat = localDir(pc.yaw, 0).setY(0).normalize().multiplyScalar(pc.dist ?? 2);
+      const y = (pc.y ?? 1) - EYE;
+      if (pc.flat) {
+        pl.position.set(flat.x, y + 0.005, flat.z);
+        pl.rotation.order = 'YXZ';
+        pl.rotation.y = Math.atan2(-flat.x, -flat.z);
+        pl.rotation.x = -Math.PI / 2;
+      } else {
+        pl.position.set(flat.x, y + h / 2, flat.z);
+        pl.lookAt(new THREE.Vector3(0, y + h / 2, 0));
+      }
+      group.add(pl);
+    });
+  }
+  setProp(id, on) {
+    for (const n of Object.values(this.nodes)) {
+      for (const g of [...n.props, ...n.areas]) {
+        if (g.userData.id !== id || !g.userData.prop) continue;
+        g.userData.hidden = !on;
+        g.visible = on && n.id === this.nodeId;
+      }
+    }
+  }
+
   // 사진이 있으면 영역을 투명하게, 사진이 없거나 편집 화면이면 보이게
   _refreshAreaLook(node) {
     for (const m of node.areas) {
+      if (m.userData.prop) continue;
       m.userData.baseOpacity = node.placeholder || this.edit ? 0.9 : 0;
       m.material.opacity = m.userData.baseOpacity;
     }
@@ -568,6 +617,9 @@ export class PanoWorld {
     const deg = this.degAt(clientX, clientY);
     for (const h of hits) {
       let o = h.object;
+      let hiddenHit = false;
+      for (let q = o; q; q = q.parent) if (!q.visible) hiddenHit = true;
+      if (hiddenHit) continue;
       while (o && !o.userData.kind && !o.userData.tapId && o.parent) o = o.parent;
       if (o.userData.kind === 'link') {
         const to = this.nodes[o.userData.link.to];
@@ -705,7 +757,7 @@ export class PanoWorld {
     this.onNodeChange?.(id);
   }
   _setHotVisible(n, on) {
-    for (const o of [...n.links, ...n.areas]) o.visible = on;
+    for (const o of [...n.links, ...n.areas, ...n.props]) o.visible = on && !o.userData.hidden;
     const npc = n.npc && this.npcs[n.npc.id];
     if (npc && !on) npc.obj.visible = false;
     if (!on) for (const nn of Object.values(this.npcs)) for (const pl of nn.holder?.extra || []) if (pl.userData.viewNode === n.id) pl.visible = false;
@@ -832,7 +884,7 @@ export class PanoWorld {
     if (!this._hl) return;
     if (this._hl.arrow) this._hl.arrow.userData.draw('#ffffff');
     if (this._hl.cone) this.scene.remove(this._hl.cone);
-    if (this._hl.obj?.userData.kind === 'area') {
+    if (this._hl.obj?.userData.kind === 'area' && !this._hl.obj.userData.prop) {
       this._hl.obj.material.color.set('#ffffff');
       this._hl.obj.material.opacity = this._hl.obj.userData.baseOpacity;
     }
@@ -916,7 +968,7 @@ export class PanoWorld {
         this._hl.cone.rotation.y += dt * 2;
       }
       if (this._hl.arrow) this._hl.arrow.scale.setScalar(1 + 0.12 * (s + 1));
-      if (this._hl.obj?.userData.kind === 'area') {
+      if (this._hl.obj?.userData.kind === 'area' && !this._hl.obj.userData.prop) {
         this._hl.obj.material.color.set('#ffb703');
         this._hl.obj.material.opacity = 0.55 + 0.4 * (s + 1) / 2;
       }

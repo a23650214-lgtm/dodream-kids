@@ -36,8 +36,59 @@ export async function loadSettings(sceneList) {
     };
   });
   const box = $('#settingsBody');
-  if (state.sub === 'practice') box.innerHTML = `<div class="panel empty">연습 단계 설정은 곧 추가돼요.</div>`;
+  if (state.sub === 'practice') renderPractice(box, st);
   else renderSensory(box, st, sessions);
+}
+
+const LEVELS = {
+  1: ['1단계 · 천천히', '직원이 아주 천천히, 문장을 끝까지 말해요. 깜짝 상황 없음.'],
+  2: ['2단계 · 또박또박', '직원이 천천히, 문장을 끝까지 말해요. 깜짝 상황 없음.'],
+  3: ['3단계 · 실제처럼', '직원이 보통 빠르기로 짧게 줄여 말해요 ("봉투요?"). 깜짝 상황이 하나 나와요.'],
+  4: ['4단계 · 바쁜 가게', '직원이 빠르고 아주 짧게 말해요. 깜짝 상황이 하나 나와요.'],
+};
+
+async function renderPractice(box, st) {
+  const x = st.settings.practice;
+  const evLists = await Promise.all(scenes.map((s) => get(`/api/scenes/${s.id}/events`).catch(() => [])));
+  box.innerHTML = `
+    <div class="grid2">
+      <div class="panel form">
+        <h3>🎯 연습 단계</h3>
+        <div class="field"><label>직원 말투와 빠르기</label>${seg('level', [1, 2, 3, 4], x.level, ['1 천천히', '2 또박또박', '3 실제처럼', '4 바쁜 가게'])}</div>
+        <p class="muted" id="levelDesc" style="margin:-4px 0 14px">${esc(LEVELS[x.level][1])}</p>
+        <div class="field"><label>깜짝 상황 <span class="muted">(3~4단계에서 한 번에 하나, 무작위)</span></label>${seg('events', [true, false], x.events, ['나오게', '안 나오게'])}</div>
+        <div class="tip-box">🙋 학생이 <b>"다시 말해 주세요"</b>, <b>"잘 모르겠어요"</b>라고 하면 직원이 친절하게 천천히 다시 말해요. 이건 스스로 도움을 구한 <b>좋은 행동</b>으로 기록돼요.</div>
+        <div id="savedMsg" class="saved-msg"></div>
+      </div>
+      <div class="panel">
+        <h3>⚡ 장면별 깜짝 상황</h3>
+        <p class="muted" style="margin-top:0;font-size:14px">각 장면 설정 파일(public/scenes/*.json)의 events 목록이에요. 기록에는 "상황 → 바람직한 행동 ✓"처럼 남아요.</p>
+        ${scenes
+          .map((s, i) => `<div class="ev-scene"><b>${s.emoji} ${esc(s.name)}</b>${
+            evLists[i].length
+              ? `<ul>${evLists[i].map((e) => `<li><b>${esc(e.name)}</b> → ${esc(e.goodAction)}<br><span class="muted">"${esc(e.line)}"</span></li>`).join('')}</ul>`
+              : '<div class="muted">아직 없어요</div>'
+          }</div>`)
+          .join('')}
+      </div>
+    </div>`;
+  box.querySelectorAll('.form .seg').forEach((g) => {
+    g.onclick = async (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const name = g.dataset.name;
+      let v = b.dataset.v;
+      if (v === 'true' || v === 'false') v = v === 'true';
+      else v = Number(v);
+      g.querySelectorAll('button').forEach((k) => k.classList.toggle('on', k === b));
+      await put(`/api/students/${st.id}/settings`, { practice: { [name]: v } });
+      if (name === 'level') $('#levelDesc').textContent = LEVELS[v][1];
+      const m = $('#savedMsg');
+      m.textContent = '✔ 저장했어요. 학생이 다음에 장면을 시작할 때 적용돼요.';
+      clearTimeout(m._t);
+      m._t = setTimeout(() => (m.textContent = ''), 2500);
+    };
+  });
 }
 
 function seg(name, options, value, labels = options) {

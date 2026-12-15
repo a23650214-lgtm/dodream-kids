@@ -197,10 +197,18 @@ async function openScene(sc) {
       voice.resumeAudio();
     }
     saveEarVolume();
-    const session = await api.post('/api/sessions', { studentId: student.id, sceneId: sc.id, sensory });
+    const session = await api.post('/api/sessions', {
+      studentId: student.id,
+      sceneId: sc.id,
+      sensory,
+      level: Number(params.get('level')) || undefined, // 시연용: ?level=4
+      event: params.get('event') || undefined, // 시연용: ?event=품절 id
+    });
     ambience.start(sc.id, session.sensory?.soundLevel ?? sensory.soundLevel);
     $('#quieterBtn').disabled = ambience.level === 0;
-    game = new Game({ world, voice, ui, api, scene: sc, module, session, student, textMode, ambience });
+    // 이번 회차의 단계 (연습 단계에 맞는 말 + 깜짝 상황이 들어간 목록)
+    const scene = session.stepDefs ? { ...sc, steps: session.stepDefs } : sc;
+    game = new Game({ world, voice, ui, api, scene, module, session, student, textMode, ambience });
     window.__game = game; // 점검용
     game.start();
   };
@@ -327,6 +335,8 @@ const ui = {
 
   setTask(step, i, n) {
     $('#taskText').textContent = step.task;
+    // 깜짝 상황 단계는 작은 표시를 붙여요 (놀라지 않게, 부드러운 색)
+    $('#taskText').dataset.event = step.event ? '⚡ 깜짝 상황' : '';
     $('#meBubble').classList.add('hidden');
     const dots = $('#dots');
     if (i <= 0) dots.innerHTML = Array.from({ length: n }, () => '<span></span>').join('');
@@ -468,10 +478,13 @@ const ui = {
     el.textContent = t ? `가방: ${t}` : '';
     el.classList.toggle('hidden', !t);
   },
-  showDone(results) {
+  showDone(results, safety) {
     $('#doneTitle').textContent = `${currentScene.name} 연습 끝!`;
     const label = { 혼자: '⭐ 혼자 했어요', 힌트: '👍 힌트 듣고 했어요', 도움: '🤝 도움 받고 했어요' };
     $('#doneList').innerHTML = results.map((r) => `<li><span>${r.name}</span><b>${label[r.result]}</b></li>`).join('');
+    const sf = $('#doneSafety');
+    sf.textContent = safety ? `⚠️ ${safety}` : '';
+    sf.classList.toggle('hidden', !safety);
     $('#doneOverlay').classList.remove('hidden');
     chime(true);
   },

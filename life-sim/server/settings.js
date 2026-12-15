@@ -27,7 +27,25 @@ export function cleanSensory(x = {}, base = SENSORY_DEFAULT) {
   };
 }
 
+// 연습 단계 (1~4)
+// 1~2단계: 직원이 천천히, 문장을 끝까지 말해요. 깜짝 상황 없음.
+// 3~4단계: 실제처럼 빠르고 짧게 말해요 ("봉투요?"). 깜짝 상황이 하나씩 무작위로 나와요.
+export const PRACTICE_DEFAULT = { level: 2, events: true };
+export const LEVEL_INFO = {
+  1: { name: '1단계 · 천천히', desc: '직원이 아주 천천히, 끝까지 말해요.' },
+  2: { name: '2단계 · 또박또박', desc: '직원이 천천히, 문장을 끝까지 말해요.' },
+  3: { name: '3단계 · 실제처럼', desc: '직원이 보통 빠르기로 짧게 말해요. 깜짝 상황이 나와요.' },
+  4: { name: '4단계 · 바쁜 가게', desc: '직원이 빠르고 아주 짧게 말해요. 깜짝 상황이 나와요.' },
+};
+export function cleanPractice(x = {}, base = PRACTICE_DEFAULT) {
+  const b = { ...PRACTICE_DEFAULT, ...base };
+  return {
+    level: Number.isInteger(x.level) && x.level >= 1 && x.level <= 4 ? x.level : b.level,
+    events: typeof x.events === 'boolean' ? x.events : b.events,
+  };
+}
+
 export function withDefaults(student) {
   const settings = student.settings || {};
-  return { ...student, settings: { ...settings, sensory: cleanSensory(settings.sensory || {}) } };
+  return { ...student, settings: { ...settings, sensory: cleanSensory(settings.sensory || {}), practice: cleanPractice(settings.practice || {}) } };
 }

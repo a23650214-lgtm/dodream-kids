@@ -1,9 +1,128 @@
 {
-  "_설명": "약국(3D 장면)의 약사 사진 설정. npcs = 3D 장면 속 직원 id → 어떤 사람(people)을 쓸지 + 계산대에 세울 높이. people의 뜻은 convenience.json과 같아요(focus = 얼굴 가운데, faceH = 얼굴 높이, video가 있으면 사진 대신 영상).",
-  "npcs": {
-    "pharmacist": {
-      "person": "pharmacist",
-      "stand": { "_설명": "bottom = 계산대 높이(m), top = 머리 위 높이(m), forward = 계산대 쪽으로 나올 거리(m)", "bottom": 1.0, "top": 1.72, "forward": 0.35 }
+  "_설명": "약국 360도 사진 장면 설정. 각도는 '도' 단위 (yaw: 사진 가운데 0, 오른쪽 +, pitch: 위 +). 사진은 tools/render-store/pharmacy.py 로 만든 가상 약국 렌더 이미지예요 (브랜드·사람 없음).",
+  "sceneId": "pharmacy",
+  "start": "outside",
+  "nodes": {
+    "outside": {
+      "name": "약국 앞",
+      "photo": "/assets/pharmacy/outside.jpg",
+      "pos": [
+        0.0,
+        -3.2
+      ],
+      "startYaw": 0,
+      "links": [
+        {
+          "to": "entrance",
+          "label": "약국 안으로",
+          "yaw": 0.0,
+          "pitch": -26.0
+        }
+      ],
+      "areas": [],
+      "blur": []
+    },
+    "entrance": {
+      "name": "약국 안 입구",
+      "photo": "/assets/pharmacy/entrance.jpg",
+      "pos": [
+        0.0,
+        0.9
+      ],
+      "startYaw": 0,
+      "links": [
+        {
+          "to": "counter",
+          "label": "약사에게",
+          "yaw": 0.0,
+          "pitch": -28.0
+        },
+        {
+          "to": "outside",
+          "label": "밖으로",
+          "yaw": 180.0,
+          "pitch": -26.0
+        }
+      ],
+      "areas": [],
+      "blur": []
+    },
+    "counter": {
+      "name": "계산대 앞",
+      "photo": "/assets/pharmacy/counter.jpg",
+      "pos": [
+        0.0,
+        3.3
+      ],
+      "startYaw": 0,
+      "links": [
+        {
+          "to": "entrance",
+          "label": "입구 쪽",
+          "yaw": 180.0,
+          "pitch": -28.0
+        }
+      ],
+      "areas": [],
+      "props": [
+        {
+          "id": "medbag",
+          "label": "약 봉투",
+          "img": "/assets/pharmacy/medbag.png",
+          "yaw": 22.6,
+          "dist": 1.17,
+          "y": 0.995,
+          "w": 0.34,
+          "flat": true,
+          "tap": true,
+          "hidden": true
+        }
+      ],
+      "npc": {
+        "id": "pharmacist",
+        "yaw": 0.0,
+        "pitch": -6.7,
+        "size": 36,
+        "keyColor": null,
+        "fallback": {
+          "distance": 1.7,
+          "coat": "#ffffff",
+          "shirt": "#ffffff",
+          "hair": "#1f2937"
+        },
+        "person": "pharmacist",
+        "stand": {
+          "_설명": "3D 화면에서 사람 그림을 세울 자리: 카메라에서 거리(m), 손이 놓인 계산대 높이(m), 머리 꼭대기 높이(m)",
+          "distance": 1.7,
+          "bottom": 0.99,
+          "top": 1.72
+        },
+        "visibleFrom": {
+          "_설명": "입구에서도 약사가 멀리 보이게: 그 자리 사진 기준 각도와 거리(m)",
+          "entrance": {
+            "yaw": 0.0,
+            "distance": 4.1
+          }
+        }
+      },
+      "blur": []
+    }
+  },
+  "steps": {
+    "enter": {
+      "reach": "entrance"
+    },
+    "howto": {
+      "showOnStart": [
+        "medbag"
+      ]
+    },
+    "take": {
+      "tap": "medbag",
+      "inventory": "💊 약 봉투",
+      "hideOnDone": [
+        "medbag"
+      ]
     }
   },
   "people": {
@@ -13,7 +132,10 @@
         "basic": {
           "name": "약사",
           "photo": "/assets/people/pharmacist.webp",
-          "focus": { "x": 0.635, "y": 0.278 },
+          "focus": {
+            "x": 0.635,
+            "y": 0.278
+          },
           "faceH": 0.2,
           "video": {
             "idle": "/assets/people/pharmacist_idle.mp4",
@@ -23,5 +145,85 @@
         }
       }
     }
-  }
+  },
+  "events": [
+    {
+      "id": "meds",
+      "name": "먹고 있는 약 질문",
+      "after": "allergy",
+      "goodAction": "먹고 있는 약이 있는지 대답함",
+      "step": {
+        "npc": "pharmacist",
+        "name": "먹고 있는 약 대답하기",
+        "task": "약사가 지금 먹고 있는 약이 있는지 물어봐요. 대답해요.",
+        "npcOpening": "지금 드시는 약 있어요?",
+        "npcSimple": "요즘 매일 먹는 약이 있어요? 있으면 있어요, 없으면 없어요라고 말해 주세요.",
+        "hint1": "요즘 먹는 약이 있으면 있어요, 없으면 없어요라고 말해요. 모르면 엄마나 선생님께 물어본다고 해도 돼요.",
+        "hint2": "먹는 약은 없어요.",
+        "criterion": "지금 먹고 있는 약이 있는지 대답한다. 잘 모르겠다고 하거나 보호자에게 물어보겠다고 해도 맞는 대답이다.",
+        "npcOnDone": "네, 알겠어요.",
+        "npcRedirect": "지금 먹는 약이 있어요? 있어요, 없어요로 말해 줄래요?",
+        "keywords": [
+          "없",
+          "있어",
+          "모르겠",
+          "몰라요",
+          "엄마",
+          "아빠",
+          "선생님",
+          "물어"
+        ],
+        "partial": [
+          "네",
+          "아니"
+        ]
+      }
+    },
+    {
+      "id": "guardian",
+      "name": "보호자와 같이 오세요",
+      "after": "since",
+      "goodAction": "보호자와 함께 오겠다고 대답함",
+      "step": {
+        "npc": "pharmacist",
+        "name": "보호자 이야기에 대답하기",
+        "task": "약사가 보호자 이야기를 해요. 잘 듣고 대답해요.",
+        "npcOpening": "아프면 다음엔 보호자랑 같이 와요. 그래야 더 잘 도와줄 수 있어요. 알겠죠?",
+        "hint1": "약사가 다음에는 누구랑 같이 오라고 했나요? 대답해 볼까요?",
+        "hint2": "네, 다음엔 엄마랑 같이 올게요.",
+        "criterion": "다음에 보호자와 같이 오겠다는 뜻으로 대답한다. (예: 네, 알겠어요, 엄마랑 올게요)",
+        "npcOnDone": "좋아요. 오늘은 간단한 약으로 드릴게요.",
+        "npcRedirect": "다음에는 보호자랑 같이 올 수 있어요?",
+        "keywords": [
+          "올게",
+          "올께",
+          "같이",
+          "엄마",
+          "아빠",
+          "보호자",
+          "선생님",
+          "알겠",
+          "알았"
+        ],
+        "partial": [
+          "네",
+          "예",
+          "응"
+        ]
+      }
+    },
+    {
+      "id": "fast_howto",
+      "name": "빠른 복용법 설명",
+      "mark": "howto",
+      "goodAction": "빠른 설명을 다시 묻거나 따라 말함",
+      "override": {
+        "howto": {
+          "npcOpening": "식후 삼십 분, 하루 세 번이요.",
+          "npcSimple": "밥 먹고 삼십 분 뒤에, 하루에 세 번 먹어요.",
+          "task": "약사가 빠르게 말했어요. 잘 못 들었으면 다시 물어봐도 돼요. 먹는 방법을 따라 말해요."
+        }
+      }
+    }
+  ]
 }

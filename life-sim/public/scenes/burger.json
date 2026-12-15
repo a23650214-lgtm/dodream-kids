@@ -1,9 +1,201 @@
 {
-  "_설명": "햄버거 가게(3D 장면)의 직원 사진 설정. npcs = 3D 장면 속 직원 id → 어떤 사람(people)을 쓸지 + 계산대에 세울 높이. people의 뜻은 convenience.json과 같아요(focus = 얼굴 가운데, faceH = 얼굴 높이, video가 있으면 사진 대신 영상).",
-  "npcs": {
-    "cashier": {
-      "person": "staff",
-      "stand": { "_설명": "bottom = 계산대 높이(m), top = 머리 위 높이(m), forward = 계산대 쪽으로 나올 거리(m)", "bottom": 1.05, "top": 1.76, "forward": 0.35 }
+  "_설명": "햄버거 가게 360도 사진 장면 설정. 각도는 '도' 단위 (yaw: 사진 가운데 0, 오른쪽 +, pitch: 위 +). 사진은 tools/render-store/burger.py 로 만든 가상 가게 렌더 이미지예요 (브랜드·사람 없음, 가게 이름과 메뉴는 지어낸 것). 주문 받는 직원이 음식도 건네줘요.",
+  "sceneId": "burger",
+  "start": "outside",
+  "nodes": {
+    "outside": {
+      "name": "가게 앞",
+      "photo": "/assets/burger/outside.jpg",
+      "pos": [
+        0.0,
+        -3.2
+      ],
+      "startYaw": 0,
+      "links": [
+        {
+          "to": "entrance",
+          "label": "가게 안으로",
+          "yaw": 0.0,
+          "pitch": -26.0
+        }
+      ],
+      "areas": [],
+      "blur": []
+    },
+    "entrance": {
+      "name": "가게 안 입구",
+      "photo": "/assets/burger/entrance.jpg",
+      "pos": [
+        0.0,
+        0.9
+      ],
+      "startYaw": 0,
+      "links": [
+        {
+          "to": "counter",
+          "label": "주문하는 곳",
+          "yaw": 15.3,
+          "pitch": -28.0
+        },
+        {
+          "to": "table",
+          "label": "식탁 쪽",
+          "yaw": -71.6,
+          "pitch": -28.3
+        },
+        {
+          "to": "outside",
+          "label": "밖으로",
+          "yaw": 180.0,
+          "pitch": -26.0
+        }
+      ],
+      "areas": [],
+      "blur": []
+    },
+    "counter": {
+      "name": "주문하는 곳",
+      "photo": "/assets/burger/counter.jpg",
+      "pos": [
+        -0.6,
+        3.1
+      ],
+      "startYaw": 0,
+      "links": [
+        {
+          "to": "table",
+          "label": "식탁 쪽",
+          "yaw": -105.8,
+          "pitch": -26.6
+        },
+        {
+          "to": "entrance",
+          "label": "입구 쪽",
+          "yaw": -164.7,
+          "pitch": -28.0
+        }
+      ],
+      "areas": [],
+      "props": [
+        {
+          "id": "buzzer",
+          "label": "진동벨",
+          "img": "/assets/burger/buzzer.png",
+          "yaw": -18.4,
+          "dist": 1.42,
+          "y": 1.075,
+          "w": 0.17,
+          "flat": true,
+          "tap": true,
+          "hidden": true
+        },
+        {
+          "id": "tray",
+          "label": "음식 쟁반",
+          "img": "/assets/burger/tray.png",
+          "yaw": -48.8,
+          "dist": 2.13,
+          "y": 1.1,
+          "w": 0.48,
+          "flat": true,
+          "tap": true,
+          "hidden": true
+        }
+      ],
+      "npc": {
+        "id": "cashier",
+        "yaw": 0.0,
+        "pitch": -5.6,
+        "size": 36,
+        "keyColor": null,
+        "fallback": {
+          "distance": 2.05,
+          "shirt": "#e4572e",
+          "cap": "#e4572e",
+          "hair": "#2b2118"
+        },
+        "person": "staff",
+        "stand": {
+          "_설명": "3D 화면에서 사람 그림을 세울 자리: 카메라에서 거리(m), 손이 놓인 계산대 높이(m), 머리 꼭대기 높이(m)",
+          "distance": 2.05,
+          "bottom": 1.07,
+          "top": 1.8
+        },
+        "visibleFrom": {
+          "_설명": "다른 자리에서도 직원이 멀리 보이게: 그 자리 사진 기준 각도와 거리(m)",
+          "entrance": {
+            "yaw": 8.0,
+            "distance": 4.29
+          },
+          "table": {
+            "yaw": -38.9,
+            "distance": 5.01
+          }
+        }
+      },
+      "blur": []
+    },
+    "table": {
+      "name": "식탁",
+      "photo": "/assets/burger/table.jpg",
+      "pos": [
+        3.3,
+        2.0
+      ],
+      "startYaw": 0,
+      "links": [
+        {
+          "to": "counter",
+          "label": "받는 곳",
+          "yaw": -15.8,
+          "pitch": -26.6
+        },
+        {
+          "to": "entrance",
+          "label": "입구 쪽",
+          "yaw": 18.4,
+          "pitch": -28.3
+        }
+      ],
+      "areas": [],
+      "blur": []
+    }
+  },
+  "steps": {
+    "enter": {
+      "reach": "entrance"
+    },
+    "pay": {
+      "showOnDone": [
+        "buzzer"
+      ]
+    },
+    "buzzer": {
+      "tap": "buzzer",
+      "inventory": "📳 진동벨 27번",
+      "hideOnDone": [
+        "buzzer"
+      ]
+    },
+    "sit": {
+      "reach": "table"
+    },
+    "wait": {
+      "wait": {
+        "sec": 7,
+        "sound": "buzz",
+        "alert": "📳 드르르! 진동벨이 울려요. 받는 곳으로 가요!",
+        "show": [
+          "tray"
+        ]
+      }
+    },
+    "pickup": {
+      "tap": "tray",
+      "inventory": "🍔 햄버거 세트",
+      "hideOnDone": [
+        "tray"
+      ]
     }
   },
   "people": {
@@ -13,7 +205,10 @@
         "basic": {
           "name": "주문 받는 직원",
           "photo": "/assets/people/burger.webp",
-          "focus": { "x": 0.564, "y": 0.25 },
+          "focus": {
+            "x": 0.564,
+            "y": 0.25
+          },
           "faceH": 0.19,
           "video": {
             "idle": "/assets/people/burger_idle.mp4",
@@ -23,5 +218,174 @@
         }
       }
     }
-  }
+  },
+  "events": [
+    {
+      "id": "kiosk",
+      "name": "키오스크로 주문해 주세요",
+      "before": "order",
+      "goodAction": "어려울 때 직원에게 도움을 요청함",
+      "override": {
+        "order": {
+          "npcOpening": "네, 무엇을 드릴까요?",
+          "npcOpeningFast": "네, 뭐 드릴까요?"
+        }
+      },
+      "step": {
+        "npc": "cashier",
+        "name": "키오스크 안내에 대답하기",
+        "task": "직원이 키오스크(주문 기계)에서 주문하라고 해요. 어려우면 직원에게 물어봐요.",
+        "npcOpening": "주문은 저쪽 키오스크에서 해 주세요.",
+        "npcSimple": "저기 있는 주문 기계에서 주문해 주세요.",
+        "hint1": "키오스크가 어려우면 직원에게 여기서 주문해도 되는지 물어봐요.",
+        "hint2": "키오스크가 어려워요. 여기서 주문해도 돼요?",
+        "criterion": "키오스크가 어렵다고 말하거나, 직원에게 주문해도 되는지 묻는다.",
+        "npcOnDone": "그럼요. 여기서 주문하셔도 돼요.",
+        "npcRedirect": "키오스크가 어려우면 말해 주세요. 여기서 받아 드릴게요.",
+        "keywords": [
+          "어려",
+          "여기서",
+          "주문해도",
+          "도와",
+          "못 하",
+          "모르겠",
+          "직원",
+          "해 주세요",
+          "해주세요"
+        ],
+        "partial": [
+          "네"
+        ]
+      }
+    },
+    {
+      "id": "soldout",
+      "name": "메뉴 품절",
+      "after": "order",
+      "goodAction": "다른 메뉴를 고름",
+      "step": {
+        "npc": "cashier",
+        "name": "다른 메뉴 고르기",
+        "task": "고른 버거가 다 떨어졌대요. 다른 버거를 골라요.",
+        "npcOpening": "아, 죄송해요. 그 버거는 지금 다 떨어졌어요. 다른 버거로 드릴까요?",
+        "npcSimple": "그 버거가 지금 없어요. 다른 버거를 골라 주세요.",
+        "hint1": "메뉴판에서 다른 버거를 골라 말해 볼까요?",
+        "hint2": "그럼 불고기버거 주세요.",
+        "criterion": "다른 메뉴를 고르거나, 그 메뉴 대신 무엇을 할지 말한다.",
+        "npcOnDone": "네, 그걸로 해 드릴게요.",
+        "npcRedirect": "다른 버거 중에 무엇을 드릴까요?",
+        "keywords": [
+          "버거",
+          "불고기",
+          "치즈",
+          "치킨",
+          "새우",
+          "그걸로",
+          "다른"
+        ],
+        "partial": [
+          "네",
+          "괜찮"
+        ]
+      }
+    },
+    {
+      "id": "drink_out",
+      "name": "음료가 안 돼요",
+      "after": "drink",
+      "goodAction": "다른 음료를 고름",
+      "step": {
+        "npc": "cashier",
+        "name": "다른 음료 고르기",
+        "task": "고른 음료가 지금 안 된대요. 다른 음료를 골라요.",
+        "npcOpening": "아, 그 음료는 지금 안 나와요. 다른 걸로 괜찮으세요?",
+        "npcSimple": "그 음료가 지금 없어요. 다른 음료를 골라 주세요.",
+        "hint1": "다른 음료를 골라 말해 볼까요?",
+        "hint2": "그럼 사이다 주세요.",
+        "criterion": "다른 음료를 고르거나 음료 없이 괜찮다고 말한다.",
+        "npcOnDone": "네, 바꿔 드릴게요.",
+        "npcRedirect": "콜라, 사이다, 오렌지 주스 중에 무엇으로 바꿀까요?",
+        "keywords": [
+          "콜라",
+          "사이다",
+          "주스",
+          "오렌지",
+          "물",
+          "괜찮",
+          "다른",
+          "그걸로"
+        ],
+        "partial": [
+          "네"
+        ]
+      }
+    },
+    {
+      "id": "bell_late",
+      "name": "진동벨이 안 울려요",
+      "after": "sit",
+      "goodAction": "음식이 언제 나오는지 직원에게 물어봄",
+      "override": {
+        "wait": {
+          "task": "직원이 금방 나온다고 했어요. 조금 더 기다려요."
+        }
+      },
+      "step": {
+        "npc": "cashier",
+        "name": "직원에게 물어보기",
+        "task": "진동벨이 한참 동안 안 울려요. 직원에게 가서 물어봐요.",
+        "approach": "계산대 직원에게 가요.",
+        "npcOpening": null,
+        "hint1": "음식이 언제 나오는지 직원에게 물어볼까요?",
+        "hint2": "진동벨이 안 울려요. 이십칠 번 언제 나와요?",
+        "criterion": "음식이 언제 나오는지, 진동벨이 안 울린다고 직원에게 묻는다.",
+        "npcOnDone": "아, 이십칠 번이요? 금방 나와요. 조금만 기다려 주세요.",
+        "npcRedirect": "무엇을 도와 드릴까요?",
+        "keywords": [
+          "진동벨",
+          "벨",
+          "안 울",
+          "언제",
+          "이십칠",
+          "27",
+          "음식",
+          "나와",
+          "주문"
+        ],
+        "partial": [
+          "저기요"
+        ]
+      }
+    },
+    {
+      "id": "refill",
+      "name": "음료 리필",
+      "after": "bye",
+      "goodAction": "필요한 것을 직원에게 물어봄",
+      "step": {
+        "npc": "cashier",
+        "name": "리필 물어보기",
+        "task": "음료를 다 마셨어요. 직원에게 음료를 더 받을 수 있는지 물어봐요.",
+        "npcOpening": null,
+        "hint1": "음료를 더 마시고 싶으면 직원에게 뭐라고 물어볼까요?",
+        "hint2": "음료 리필 돼요?",
+        "criterion": "음료를 더 받을 수 있는지(리필) 묻는다.",
+        "npcOnDone": "네, 리필은 한 번 돼요. 컵 주시면 채워 드릴게요.",
+        "npcRedirect": "무엇이 필요하세요?",
+        "keywords": [
+          "리필",
+          "더",
+          "한 잔",
+          "채워",
+          "돼요",
+          "될까요",
+          "되나요"
+        ],
+        "partial": [
+          "저기요",
+          "음료"
+        ]
+      }
+    }
+  ]
 }
