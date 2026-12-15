@@ -403,7 +403,7 @@ function sceneAdminView(sc) {
   for (const [role, r] of Object.entries(cfg?.people || {})) {
     if (role.startsWith('_') || !r?.variants) continue;
     for (const [vid, v] of Object.entries(r.variants)) {
-      people.push({ key: `${role}/${vid}`, name: v.name, photo: v.photo, on: !a.offPeople.includes(`${role}/${vid}`), when: v.when || null });
+      people.push({ key: `${role}/${vid}`, name: v.name, photo: v.photo || v.cutout, on: !a.offPeople.includes(`${role}/${vid}`), when: v.when || null });
     }
   }
   return {

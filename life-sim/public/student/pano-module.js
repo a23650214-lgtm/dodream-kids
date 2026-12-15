@@ -1,6 +1,10 @@
 // 360도 사진 장면의 단계 규칙을 설정 파일(JSON)에서 만들어요.
 // steps 에 쓸 수 있는 것
-//   reach: "위치 id"         → 그 위치에 가면 단계 완료 (예: 가게 안으로 들어가기)
+//   reach: "위치 id" 또는 ["위치 id", ...] → 그 위치(들 중 하나)에 가면 단계 완료 (예: 가게 안으로 들어가기)
+//         여러 곳이면 도착한 곳의 직원이 다음 말하기 단계의 상대가 돼요 (예: 경찰관 또는 가게 직원)
+//   block: { "위치 id": "안내 말" 또는 null } → 이 단계에서는 그 위치로 못 가요 (말이 있으면 부드럽게 안내)
+//   sayOnStart: { "사람 id": "말" } → 단계가 시작되면 그 사람이 하는 말 (예: 모르는 사람)
+//   lookOnStart: "영역 id"   → 단계가 시작되면 그쪽으로 돌아봐요 (예: 모르는 사람의 차)
 //   tap: "영역 id"           → 그 영역을 누르면 단계 완료 (예: 우유 누르기)
 //   inventory: "🥛 우유"     → 누른 뒤 가방에 넣을 물건
 //   wrong: { "영역 id": "안내 말" } → 잘못 누르면 부드럽게 안내 + 힌트
@@ -14,11 +18,27 @@ export function makePanoModule(cfg) {
   for (const [id, s] of Object.entries(cfg.steps || {})) {
     const b = {};
     if (s.reach) {
-      b.hintTarget = () => ({ node: s.reach });
-      // 시범 · 미리 보기: 그 위치로 대신 걸어가요
-      b.model = (g) => g.world.goTo(s.reach);
+      const goals = [].concat(s.reach);
+      b.hintTarget = () => ({ node: goals[0] });
+      // 시범 · 미리 보기: (첫) 위치로 대신 걸어가요
+      b.model = (g) => g.world.goTo(goals[0]);
       b.tick = (g) => {
-        if (g.world.nodeId === s.reach && !g.world.walking) g.completeStep();
+        const here = g.world.nodeId;
+        if (!goals.includes(here) || g.world.walking) return;
+        if (goals.length > 1) {
+          const npc = g.world.nodes[here]?.npc?.id;
+          if (npc) g.activeNpc = npc;
+        }
+        g.completeStep();
+      };
+    }
+    if (s.block) {
+      // 링크를 누르면 그 위치의 가운데 점이 와요 → 어느 위치인지 찾아서 막아요
+      b.floorTap = (g, point) => {
+        const to = Object.values(g.world.nodes).find((n) => Math.hypot(n.center.x - point.x, n.center.z - point.z) < 0.3);
+        if (!to || !(to.id in s.block)) return false;
+        if (s.block[to.id]) g.wrongAction(s.block[to.id]);
+        return true;
       };
     }
     if (s.tap) {
@@ -47,11 +67,22 @@ export function makePanoModule(cfg) {
         }
       };
     }
+    if (s.wrong && !s.tap) {
+      b.tap = (g, tapId) => {
+        if (s.wrong[tapId]) {
+          g.wrongAction(s.wrong[tapId]);
+          return true;
+        }
+      };
+    }
     const props = (g, list, on) => (list || []).forEach((id) => g.world.setProp?.(id, on));
-    if (s.showOnStart || s.hideOnStart || s.wait) {
+    if (s.showOnStart || s.hideOnStart || s.wait || s.sayOnStart || s.lookOnStart) {
       b.start = (g) => {
         props(g, s.showOnStart, true);
         props(g, s.hideOnStart, false);
+        const look = s.lookOnStart && g.world.area(s.lookOnStart)?.userData.area;
+        if (look && g.world.nodes[g.world.nodeId]?.areas.some((m) => m.userData.area === look)) g.world.lookAtDeg(look.yaw, look.pitch ?? 0);
+        for (const [npc, text] of Object.entries(s.sayOnStart || {})) g.npcSay(npc, text);
         if (s.wait) {
           const token = g.token;
           const t0 = performance.now();

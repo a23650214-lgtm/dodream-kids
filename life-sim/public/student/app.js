@@ -187,7 +187,8 @@ async function openScene(sc, { afterPreview = false } = {}) {
       npc.cutoutSrc = person.cutout;
       chosen[npc.id] = person;
     }
-    talkView.setPeople(chosen);
+    // 대화 화면은 사진이 있는 사람만 (거리 장면처럼 사람 그림만 있으면 사진 장면 안에서 대화해요)
+    talkView.setPeople(Object.fromEntries(Object.entries(chosen).filter(([, p]) => p.photo)));
     conditions = {
       staff: Object.values(chosen)[0]?.name || null,
       item: Object.values(cfg.steps || {}).find((x) => x.inventory)?.inventory.replace(/^\S+\s/, '') || null,

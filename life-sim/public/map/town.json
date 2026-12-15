@@ -62,9 +62,9 @@
       { "img": "/assets/pharmacy/counter.jpg", "x": 33, "y": 52, "w": 0.18, "label": "약 받기" }
     ],
     "crosswalk": [
-      { "img": "/assets/map/town.png", "x": 40, "y": 56, "w": 0.16, "label": "빨간불에 기다리기" },
-      { "img": "/assets/map/town.png", "x": 41, "y": 72, "w": 0.16, "label": "초록불에 건너기" },
-      { "img": "/assets/map/town.png", "x": 47, "y": 54, "w": 0.16, "label": "도움 요청하기" }
+      { "img": "/assets/crosswalk/curb.jpg", "x": 53, "y": 47, "w": 0.2, "label": "빨간불에 기다리기" },
+      { "img": "/assets/crosswalk/curb.jpg", "x": 50, "y": 58, "w": 0.28, "label": "초록불에 건너기" },
+      { "img": "/assets/crosswalk/police.jpg", "x": 50, "y": 45, "w": 0.26, "label": "도움 요청하기" }
     ]
   }
 }

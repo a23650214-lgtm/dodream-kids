@@ -20,3 +20,7 @@
 - 가만히 있을 때: `clerk_kind_idle.mp4` / 말할 때: `clerk_kind_talk.mp4`
 - 다른 사람도 같은 규칙: `clerk_busy_idle.mp4`, `burger_talk.mp4`, `pharmacist_idle.mp4` …
 - 영상이 없으면 지금처럼 사진을 써요.
+
+## 횡단보도 장면
+- 편의점 앞 가게 직원: `clerk_kind_cutout.webp`를 매대 뒤에 세워요 (거리 장면이라 가게 안 사진 대화 화면은 쓰지 않아요).
+- 경찰관: 아직 이미지가 없어서 3D 인물로 보여요. Google Flow로 만든 가상 경찰관(가슴 위, 안내 탁자 뒤, 정면) 이미지를 `police.webp`, 배경을 지운 그림을 `police_cutout.webp`로 넣고 `public/scenes/crosswalk.json`의 `people`에 `police`를 적으면 바뀌어요.

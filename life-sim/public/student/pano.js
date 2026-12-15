@@ -521,7 +521,7 @@ export class PanoWorld {
 
   _useFallbackNpc(node, holder, dir) {
     const f = holder.cfg.fallback || {};
-    const p = person({ shirt: f.shirt, apron: f.apron, hair: f.hair });
+    const p = person({ shirt: f.shirt, apron: f.apron, hair: f.hair, pants: f.pants, cap: f.cap });
     const flat = dir.clone().setY(0).normalize().multiplyScalar(f.distance ?? 2.6);
     const wp = node.group.localToWorld(flat);
     p.position.set(wp.x, 0, wp.z);

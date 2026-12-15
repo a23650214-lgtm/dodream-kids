@@ -2,3 +2,6 @@ node_modules/
 .env
 data/records.json
 video/
+tools/render-store/tex/
+tools/render-store/props/
+tools/render-store/__pycache__/
