@@ -1,8 +1,9 @@
 # ☕ EP03 · Melt, Melt, Marshmallow! — 업로드 패키지
 
 ## 파일
-- `preview_no_music.mp4` — 미리보기 (1080×1920, 14.4초, 노래 없이 영상 속 효과음만)
-- `ep03_melt_melt_marshmallow.mp4` — 최종 영상 (노래와 자막을 넣은 뒤 이 이름으로 저장)
+- `ep03_melt_melt_marshmallow.mp4` — ⭐ 최종 영상 (1080×1920, 16.2초, 아이 목소리 + 멜로디 BGM + 자막)
+- `preview_no_music.mp4` — 클립만 이은 미리보기 (14.4초)
+- `audio/` — BGM(`bgm.wav`)과 만들 때 쓴 스크립트
 - `thumb_shapes.jpg` ⭐ 썸네일: 코코아 위에 눈사람·하트·별이 함께 떠 있는 장면 (`frames/E_all.png`를 1080×1920으로 키운 파일)
 
 ## 제목 (하나 골라서 사용)
@@ -12,7 +13,7 @@
 
 ## 설명
 ```
-Plop! Melt, melt, melt… ☕
+Let's start! ☕
 Snowman! ☃️
 Heart! 💗
 Star! ⭐
@@ -20,7 +21,7 @@ Yummy cocoa! 😋
 
 Which marshmallow would you drop in first? ☃️💗⭐
 
-🎵 Original song by DoDream
+🎵 Music by DoDream
 
 #shorts #hotcocoa #marshmallow #kidssongs #toddler #satisfying #winter #nurseryrhymes #dodream
 ```
@@ -36,5 +37,5 @@ hot cocoa, marshmallow, melting marshmallow, snowman marshmallow, heart marshmal
 - [ ] 언어: 영어
 - [ ] 재생목록: **"Winter Fun ❄️"** (EP01과 같은 재생목록)
 - [ ] 확인(Checks) 단계에서 **저작권 문제 없음** 확인
-  - 노래는 Suno 유료 요금제로 만든 곡이어야 한다.
+  - BGM은 직접 만든 멜로디라 저작권 문제가 없다.
 - [ ] 올리는 시간: 한국 시간 **오전 7~9시** (미국 저녁 시간)
