@@ -1,4 +1,9 @@
 {
   "_설명": "서버 장면 id → 사진 장면 설정 파일. 여기에 적힌 장면은 360도 사진으로 보여요. 지우면 예전 3D 장면으로 돌아가요.",
-  "store": "convenience.json"
+  "store": "convenience.json",
+  "_사람": {
+    "_설명": "3D 장면(사진 장면이 아닌 곳)의 직원 사진 설정 파일. 지우면 3D 사람 모형만 나오고 대화 화면도 안 나와요.",
+    "burger": "burger.json",
+    "pharmacy": "pharmacy.json"
+  }
 }

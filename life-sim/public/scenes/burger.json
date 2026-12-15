@@ -1,0 +1,27 @@
+{
+  "_설명": "햄버거 가게(3D 장면)의 직원 사진 설정. npcs = 3D 장면 속 직원 id → 어떤 사람(people)을 쓸지 + 계산대에 세울 높이. people의 뜻은 convenience.json과 같아요(focus = 얼굴 가운데, faceH = 얼굴 높이, video가 있으면 사진 대신 영상).",
+  "npcs": {
+    "cashier": {
+      "person": "staff",
+      "stand": { "_설명": "bottom = 계산대 높이(m), top = 머리 위 높이(m), forward = 계산대 쪽으로 나올 거리(m)", "bottom": 1.05, "top": 1.76, "forward": 0.35 }
+    }
+  },
+  "people": {
+    "staff": {
+      "default": "basic",
+      "variants": {
+        "basic": {
+          "name": "주문 받는 직원",
+          "photo": "/assets/people/burger.webp",
+          "focus": { "x": 0.564, "y": 0.25 },
+          "faceH": 0.19,
+          "video": {
+            "idle": "/assets/people/burger_idle.mp4",
+            "talk": "/assets/people/burger_talk.mp4"
+          },
+          "cutout": "/assets/people/burger_cutout.webp"
+        }
+      }
+    }
+  }
+}

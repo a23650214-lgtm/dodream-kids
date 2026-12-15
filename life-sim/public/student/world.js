@@ -100,6 +100,43 @@ export class World {
     return obj;
   }
 
+  // 3D 사람 모형 대신 배경을 지운 직원 사진을 계산대 뒤에 세워요.
+  // stand: { bottom: 계산대 높이(사진 아래 끝), top: 머리 위 높이, forward: 모형 자리에서 앞으로 나올 거리 }
+  // 사진을 못 불러오면 3D 모형을 그대로 써요.
+  useCutout(id, src, stand = {}) {
+    const n = this.npcs[id];
+    if (!n || !src) return Promise.resolve(false);
+    const root = this.root;
+    return new Promise((resolve) => {
+      new THREE.TextureLoader().load(
+        src,
+        (tex) => {
+          if (this.root !== root || this.npcs[id] !== n) return resolve(false); // 그사이 장면이 바뀜
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.anisotropy = 4;
+          const bottom = stand.bottom ?? 1.0;
+          const top = stand.top ?? 1.74;
+          const h = top - bottom;
+          const w = h * (tex.image.width / tex.image.height);
+          const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.04, depthWrite: false });
+          const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+          pl.renderOrder = 2;
+          pl.position.set(0, bottom + h / 2, stand.forward ?? 0.3);
+          for (const c of n.obj.children) c.visible = false; // 모형은 숨기기만 (누르기·위치는 그대로)
+          pl.userData.tapId = 'npc:' + id;
+          n.obj.add(pl);
+          n.obj.userData.head = null;
+          n.obj.userData.mouth = null;
+          n.obj.userData.headY = top + 0.12;
+          n.cutout = pl;
+          resolve(true);
+        },
+        undefined,
+        () => resolve(false),
+      );
+    });
+  }
+
   // ── 입력: 끌어서 둘러보기 + 눌러서 걷기 ───────────────
   _bindInput() {
     const c = this.canvas;

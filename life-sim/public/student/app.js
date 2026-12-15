@@ -154,7 +154,6 @@ async function openScene(sc) {
     module = makePanoModule(cfg);
     if (info.placeholders.length) ui.notice(`사진이 아직 없는 곳이 ${info.placeholders.length}곳 있어요. 자리 표시로 보여 줘요.`);
   } else {
-    talkView.setPeople({});
     if (!world3d) world3d = new World($('#view'));
     panoWorld?.setActive(false);
     world3d.setActive(true);
@@ -163,6 +162,19 @@ async function openScene(sc) {
     showCanvas('view');
     module = (await import(`./scenes/${sc.id}.js`)).default;
     world.load(module, kit);
+    // 직원 사진 (index.json의 _사람) → 계산대에 사진 세우기 + 대화 화면
+    const peopleFile = panoIndex._사람?.[sc.id];
+    const pcfg = peopleFile && (await api.get(`/scenes/${peopleFile}`).catch(() => null));
+    const chosen = {};
+    for (const [npcId, nc] of Object.entries(pcfg?.npcs || {})) {
+      const role = pcfg.people?.[nc.person];
+      if (!role || !world.npcs[npcId]) continue;
+      const person = pickPerson(role, { level: student.settings.practice?.level, personality: null, override: params.get(nc.person) });
+      if (!person) continue;
+      chosen[npcId] = person;
+      if (person.cutout) world.useCutout(npcId, person.cutout, nc.stand);
+    }
+    talkView.setPeople(chosen);
   }
   $('#startEmoji').textContent = sc.emoji;
   $('#startTitle').textContent = `${sc.name} 연습`;

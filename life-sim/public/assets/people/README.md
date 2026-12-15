@@ -11,7 +11,9 @@
 
 - `*_cutout.webp`: 배경을 지운 사람 그림 (3D 화면 계산대에 세워요).
 - `originals/`: 받은 원본 (PNG). 웹에는 WebP를 써요.
-- 어떤 사진을 어디에 쓸지, 얼굴 위치(focus)는 장면 설정 파일(`public/scenes/*.json`의 `people`)에 적어요.
+- 어떤 사진을 어디에 쓸지, 얼굴 위치(focus)는 장면 설정 파일에 적어요.
+  - 편의점: `public/scenes/convenience.json`
+  - 햄버거 가게: `public/scenes/burger.json` / 약국: `public/scenes/pharmacy.json` (`npcs`에 계산대 높이도 적어요)
 
 ## 영상으로 바꾸기
 같은 폴더에 아래 이름으로 영상을 넣으면, 대화 화면에서 사진 대신 영상을 자동으로 써요.
