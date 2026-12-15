@@ -7,6 +7,7 @@
 //   lookOnStart: "영역 id"   → 단계가 시작되면 그쪽으로 돌아봐요 (예: 모르는 사람의 차)
 //   tap: "영역 id"           → 그 영역을 누르면 단계 완료 (예: 우유 누르기)
 //   inventory: "🥛 우유"     → 누른 뒤 가방에 넣을 물건
+//   byItem: { "ramen": { tap, inventory, wrong } } → 미션 물건(서버가 정해요)에 따라 바꿀 것
 //   wrong: { "영역 id": "안내 말" } → 잘못 누르면 부드럽게 안내 + 힌트
 //   npcSayOnDone: { "직원 id": "말" } → 단계가 끝나면 직원이 하는 말
 //   showOnStart / hideOnStart / showOnDone / hideOnDone: ["물건 id"] → 사진 위 물건(props) 보이기·숨기기
@@ -42,27 +43,30 @@ export function makePanoModule(cfg) {
       };
     }
     if (s.tap) {
-      b.hintTarget = (g) => g.world.area(s.tap);
+      // 미션 물건(우유 · 라면 · 물)에 따라 누를 곳이 바뀌어요
+      const S = (g) => ({ ...s, ...(s.byItem?.[g.session?.item] || {}) });
+      b.hintTarget = (g) => g.world.area(S(g).tap);
       // 시범 · 미리 보기: 그 영역을 대신 눌러요
       b.model = (g) => {
-        const a = g.world.area(s.tap);
+        const a = g.world.area(S(g).tap);
         const node = a && Object.values(g.world.nodes).find((n) => n.areas.includes(a));
         const token = g.token;
         const press = () => {
           if (a) g.world.highlight(a);
-          setTimeout(() => token === g.token && !g.st.done && b.tap(g, s.tap), 900);
+          setTimeout(() => token === g.token && !g.st.done && b.tap(g, S(g).tap), 900);
         };
         if (node && node.id !== g.world.nodeId) g.world.goTo(node.id, press);
         else press();
       };
       b.tap = (g, tapId) => {
-        if (tapId === s.tap) {
-          if (s.inventory) g.setInventory(s.inventory);
+        const x = S(g);
+        if (tapId === x.tap) {
+          if (x.inventory) g.setInventory(x.inventory);
           g.completeStep();
           return true;
         }
-        if (s.wrong?.[tapId]) {
-          g.wrongAction(s.wrong[tapId]);
+        if (x.wrong?.[tapId]) {
+          g.wrongAction(x.wrong[tapId]);
           return true;
         }
       };

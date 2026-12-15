@@ -15,6 +15,7 @@ import { pickEvent, stepsFor, publicSteps, sceneEvents, eventStepId, allSceneEve
 import { cleanProfile, newStudentId } from './settings.js';
 import { RESULTS, PROMPTS, levelOf, STRATEGIES, PHASES, cleanPrompting, promptingOf, phaseOf, setPhase, autoAdvance, planFor, presentLevel, cleanGoal, evalGoal, maintenanceDue, cleanGeneral, CHECKLIST, CHECK_ANSWERS, cleanChecklist, GOAL_COND, GOAL_ACT } from './prompting.js';
 import { ANIMALS, PLACES, townSettings, townFor, cleanRule, cleanPassword, stampsOf, earnedBy, placeName } from './town.js';
+import { ITEMS, pickItem } from './items.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT) || 3000;
@@ -188,7 +189,7 @@ app.post('/api/teacher/command', (req, res) => {
     const from = s.level ?? 2;
     const to = Math.max(1, from - 1);
     if (to === from) return res.status(409).json({ error: '이미 가장 쉬운 1단계예요' });
-    const steps = stepsFor(getScene(s.sceneId), { level: to, eventId: s.event?.id, keepAll: true }).filter((x) => s.steps.some((k) => k.stepId === x.id));
+    const steps = stepsFor(getScene(s.sceneId), { level: to, eventId: s.event?.id, keepAll: true, item: s.item }).filter((x) => s.steps.some((k) => k.stepId === x.id));
     store.updateSession(s.id, (x) => (x.level = to));
     Object.assign(payload, { from, to, stepDefs: publicSteps(steps) });
   }
@@ -520,7 +521,8 @@ app.post('/api/sessions', (req, res) => {
   const base = mission?.sceneId === sceneId ? { ...practice, level: mission.level } : practice;
   const level = cleanPractice({ level: Number(req.body?.level) || undefined }, base).level;
   const ev = pickEvent(sceneId, { level, enabled: practice.events, force: req.body?.event });
-  const steps = stepsFor(scene, { level, eventId: ev?.id });
+  const item = pickItem(sceneId, { level, force: req.body?.itemId });
+  const steps = stepsFor(scene, { level, eventId: ev?.id, item });
   // 연습 단계(기초선 · 중재 · 유지 확인)와 촉진 계획
   autoAdvance(student, sceneId);
   const plan = planFor(store.getStudent(studentId), sceneId, steps);
@@ -543,8 +545,9 @@ app.post('/api/sessions', (req, res) => {
     // 일반화 조건: 직원(성격), 물건 — 학생 화면이 정해서 알려 줘요
     conditions: {
       staff: String(req.body?.staff || '').slice(0, 30) || null,
-      item: String(req.body?.item || '').slice(0, 30) || null,
+      item: item ? ITEMS[item].name : String(req.body?.item || '').slice(0, 30) || null,
     },
+    item, // 편의점 미션 물건 id (milk · ramen · water)
     teacherActions: [],
     phase: plan.phase,
     strategy: plan.mode === 'none' ? null : plan.strategy,
@@ -574,7 +577,7 @@ app.post('/api/sessions/:id/turn', async (req, res) => {
   if (!s) return;
   const scene = getScene(s.sceneId);
   const b = req.body || {};
-  const steps = stepsFor(scene, { level: s.level ?? 2, eventId: s.event?.id, keepAll: true });
+  const steps = stepsFor(scene, { level: s.level ?? 2, eventId: s.event?.id, keepAll: true, item: s.item });
   const idx = steps.findIndex((st) => st.id === b.stepId);
   if (idx < 0) return res.status(400).json({ error: '단계를 찾을 수 없어요' });
   const step = steps[idx];

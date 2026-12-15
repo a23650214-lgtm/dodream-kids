@@ -255,6 +255,7 @@ async function openScene(sc, { afterPreview = false } = {}) {
       event: params.get('event') || undefined, // 시연용: ?event=품절 id
       staff: conditions.staff,
       item: conditions.item,
+      itemId: params.get('item') || undefined, // 시연용: ?item=ramen
     });
     ambience.start(sc.id, session.sensory?.soundLevel ?? sensory.soundLevel);
     $('#quieterBtn').disabled = ambience.level === 0;

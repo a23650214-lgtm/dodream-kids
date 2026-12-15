@@ -1,3 +1,4 @@
+import { applyItem } from './items.js';
 // 회차마다 쓸 단계 목록 만들기
 // - 연습 단계(1~4)에 맞게 직원 말을 고르고 (3~4단계는 짧고 빠른 말: npcOpeningFast, npcOnDoneFast)
 // - 3~4단계면 장면 JSON(public/scenes/*.json)의 깜짝 상황(events) 중 하나를 무작위로 넣어요.
@@ -87,7 +88,10 @@ export function pickEvent(sceneId, { level, enabled = true, force } = {}) {
   return list[Math.floor(Math.random() * list.length)];
 }
 
-export function stepsFor(scene, { level = 2, eventId = null, keepAll = false } = {}) {
+export function stepsFor(scene, { level = 2, eventId = null, keepAll = false, item = null } = {}) {
+  return applyItem(stepsForBase(scene, { level, eventId, keepAll }), item);
+}
+function stepsForBase(scene, { level, eventId, keepAll }) {
   const fast = level >= 3;
   const off = keepAll ? [] : adminOf(scene.id).offSteps;
   let steps = scene.steps.filter((s) => !(off.includes(s.id) && canToggleStep(scene, s))).map((s) => {
