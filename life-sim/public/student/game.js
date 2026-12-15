@@ -466,9 +466,9 @@ export class Game {
     this.ui.exitTalk?.();
     this.ui.setMic('off');
     this.ui.setAction(null);
-    await this.api.post(`/api/sessions/${this.session.id}/end`, { completed: true }).catch(() => {});
+    const end = await this.api.post(`/api/sessions/${this.session.id}/end`, { completed: true }).catch(() => null);
     this.pushLive({ finished: true });
-    this.ui.showDone(this.results, this.scene.safety);
+    this.ui.showDone(this.results, this.scene.safety, end?.earned);
     await this.guide('잘했어요! 장면을 끝까지 해냈어요.', 'done', { log: false });
     // 안전 문구 (예: 약국 - 약은 보호자나 선생님과 함께 먹어요)
     if (this.scene.safety && !this.brk) this.guide(this.scene.safety, 'safety', { log: false });
@@ -486,7 +486,7 @@ export class Game {
     if (!this.results.length || this.results.length < this.scene.steps.length) {
       this.api.post(`/api/sessions/${this.session.id}/end`, { completed: false }).catch(() => {});
     }
-    this.pushLive({ online: true, finished: false, sceneId: null, sceneName: '장면 고르는 중', stepName: '' });
+    this.pushLive({ online: true, finished: false, sceneId: null, sceneName: '동네 지도', stepName: '' });
   }
 
   // ── 말하기 도우미 ──────────────────────────────────

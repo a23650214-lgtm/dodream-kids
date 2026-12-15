@@ -1,4 +1,4 @@
-// 학생 화면: 학생 고르기 → 장면 고르기 → 3D 장면 연습
+// 학생 화면: 로그인 → 첫 화면(오늘의 미션) → 동네 지도 → 장면 연습 → 도장 → 지도
 import * as THREE from 'three';
 import * as kit from './kit.js';
 import { World } from './world.js';
@@ -8,6 +8,7 @@ import { Voice } from './voice.js';
 import { Game } from './game.js';
 import { Ambience, SOUND_LEVEL_INFO } from './ambience.js';
 import { TalkView, pickPerson } from './talk-view.js';
+import { Town, enableMapEdit } from './town.js';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -54,32 +55,49 @@ function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.classList.toggle('hidden', s.id !== id);
 }
 
-// ── 1) 학생 고르기 ───────────────────────────────────
+// ── 1) 로그인 · 첫 화면 · 동네 지도 · 도장 (town.js) ──
+const town = new Town({
+  api,
+  voice,
+  getSensory: () => sensory,
+  onLogin: (s) => pickStudent(s),
+  onLogout: () => {
+    teacherES?.close();
+    if (student) api.post('/api/live', { studentId: student.id, online: false }).catch(() => {});
+    student = null;
+  },
+  onEnterScene: (sc) => openScene(sc),
+  pushLive: (x) => student && api.post('/api/live', { studentId: student.id, online: true, ...x }).catch(() => {}),
+});
+window.__town = town; // 점검용
+let lastEarned = null; // 방금 받은 도장
+
 async function init() {
-  const [students, sc] = await Promise.all([api.get('/api/students'), api.get('/api/scenes')]);
-  scenes = sc;
-  const list = $('#studentList');
-  for (const s of students) {
-    const b = document.createElement('button');
-    b.className = 'pick-card';
-    b.innerHTML = `<span class="avatar">${s.avatar}</span>${s.name}${s.demo ? '<small>시연용 예시</small>' : ''}`;
-    b.onclick = () => pickStudent(s);
-    list.append(b);
-  }
-  if (params.get('student')) {
-    const s = students.find((x) => x.id === params.get('student'));
-    if (s) pickStudent(s);
-  }
+  await town.load();
+  scenes = town.scenes;
+  if (params.has('mapEdit')) enableMapEdit();
+  // 시연용: ?student=s1 이면 로그인 없이 바로 들어가요
+  const s = params.get('student') && town.students.find((x) => x.id === params.get('student'));
+  if (s) {
+    town.student = s;
+    await town._loggedIn();
+    if (params.get('scene')) {
+      const sc = scenes.find((x) => x.id === params.get('scene'));
+      if (sc) openScene(sc);
+    } else if (params.has('map')) town.showMap();
+  } else town.showLogin();
 }
 
 // 감각 설정을 화면에 적용해요 (밝기, 움직임 줄이기, 화면 단순하게, 자막 크기, 음량)
 function applySensory(x) {
   sensory = x;
-  const play = $('#play');
-  play.classList.toggle('dim', x.brightness === '어둡게');
-  play.classList.toggle('calm', x.reduceMotion);
-  play.classList.toggle('cap-big', x.caption === '크게');
-  play.classList.toggle('cap-huge', x.caption === '아주 크게');
+  // 장면 화면(#play)과 첫 화면 · 지도 · 도장 화면(body) 모두에 똑같이 적용해요
+  for (const el of [$('#play'), document.body]) {
+    el.classList.toggle('dim', x.brightness === '어둡게');
+    el.classList.toggle('calm', x.reduceMotion);
+    el.classList.toggle('cap-big', x.caption === '크게');
+    el.classList.toggle('cap-huge', x.caption === '아주 크게');
+  }
   if (world3d) world3d.reduceMotion = x.reduceMotion;
   if (panoWorld) panoWorld.reduceMotion = x.reduceMotion;
   ambience.setVolume(x.earVolume);
@@ -89,33 +107,8 @@ function applySensory(x) {
 function pickStudent(s) {
   student = s;
   applySensory(s.settings.sensory);
-  $('#whoChip').textContent = `${s.avatar} ${s.name}`;
   $('#playWho').textContent = `${s.avatar} ${s.name}`;
-  renderSceneList();
   connectTeacher(s.id);
-  show('scenes');
-  api.post('/api/live', { studentId: s.id, online: true, sceneId: null, sceneName: '장면 고르는 중', stepName: '', finished: false }).catch(() => {});
-  if (params.get('scene')) {
-    const sc = scenes.find((x) => x.id === params.get('scene'));
-    if (sc) openScene(sc);
-  }
-}
-$('#backToPick').onclick = () => show('pick');
-
-// 장면 고르기: 오늘 미션 장면을 맨 앞에 크게 보여 줘요
-function renderSceneList() {
-  const list = $('#sceneList');
-  list.innerHTML = '';
-  const m = lesson.active ? lesson.mission : null;
-  const order = m ? [...scenes].sort((a, b) => (b.id === m.sceneId) - (a.id === m.sceneId)) : scenes;
-  for (const sc of order) {
-    const b = document.createElement('button');
-    const mine = m?.sceneId === sc.id;
-    b.className = 'pick-card' + (mine ? ' mission' : '');
-    b.innerHTML = `${mine ? '<span class="mission-tag">⭐ 오늘 미션</span>' : ''}<span class="avatar">${sc.emoji}</span>${sc.name}<small>${sc.steps.length}단계</small>`;
-    b.onclick = () => openScene(sc);
-    list.append(b);
-  }
 }
 
 // 교사 화면과 연결: 수업 시작/끝, 교사가 보낸 도움
@@ -124,8 +117,10 @@ function connectTeacher(studentId) {
   teacherES = new EventSource(`/api/student-events?studentId=${encodeURIComponent(studentId)}`);
   teacherES.addEventListener('lesson', (e) => {
     lesson = JSON.parse(e.data);
-    if (!$('#scenes').classList.contains('hidden')) renderSceneList();
+    town.setLesson(lesson);
   });
+  // 지도가 바뀌었어요 (교사가 장소를 열어 줌 / 조건을 바꿈)
+  teacherES.addEventListener('town', (e) => town.setTown(JSON.parse(e.data)));
   teacherES.addEventListener('command', (e) => {
     const c = JSON.parse(e.data);
     if (!game || game.finished) return;
@@ -330,19 +325,22 @@ $('#quieterBtn').onclick = () => {
   ui.praise(to === 0 ? '배경 소리를 껐어요. 스스로 말해 줘서 고마워요! 👍' : '소리를 줄였어요. 스스로 해냈어요! 👍');
 };
 
-function leaveScene() {
+function leaveScene({ stamp = false } = {}) {
   $('#breakAsk').classList.add('hidden');
-  renderSceneList();
+  $('#doneOverlay').classList.add('hidden');
   talkView.exit({ instant: true });
   clearInterval(breathT);
   $('#breakOverlay').classList.add('hidden');
   game?.quit();
   game = null;
   ui.reset();
-  show('scenes');
+  // 끝까지 했으면 도장 찍기 → 지도, 중간에 나가면 바로 지도
+  town.showMap({ from: town.lastPlace });
+  if (stamp) town.ceremony(lastEarned);
+  lastEarned = null;
 }
-$('#exitBtn').onclick = leaveScene;
-$('#otherBtn').onclick = leaveScene;
+$('#exitBtn').onclick = () => leaveScene();
+$('#otherBtn').onclick = () => leaveScene({ stamp: true });
 $('#againBtn').onclick = () => {
   talkView.exit({ instant: true });
   game?.quit();
@@ -535,7 +533,8 @@ const ui = {
     el.textContent = t ? `가방: ${t}` : '';
     el.classList.toggle('hidden', !t);
   },
-  showDone(results, safety) {
+  showDone(results, safety, earned) {
+    lastEarned = earned || null;
     $('#doneTitle').textContent = `${currentScene.name} 연습 끝!`;
     const label = { 혼자: '⭐ 혼자 했어요', 힌트: '👍 힌트 듣고 했어요', 도움: '🤝 도움 받고 했어요' };
     $('#doneList').innerHTML = results.map((r) => `<li><span>${r.name}</span><b>${label[r.result]}</b></li>`).join('');

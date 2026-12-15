@@ -1,5 +1,6 @@
 // 🎬 장면 관리: 장면별 미션(단계) · 돌발 상황 · 직원 인물을 보고 켜고 끄기, 돌발 상황 직접 추가
 import { $, $$, api, esc, toast } from './common.js';
+import { rulesPanel } from './town-admin.js';
 
 let root = null;
 let data = [];
@@ -20,6 +21,7 @@ function paint() {
   const sc = data.find((s) => s.id === cur);
   root.innerHTML = `
     <header class="page-head"><div><h1>🎬 장면 관리</h1><div class="sub">바꾼 설정은 학생이 다음에 장면을 시작할 때부터 적용돼요.</div></div></header>
+    <div id="rulesPanel" style="margin-bottom:18px"></div>
     <div class="scene-tabs" role="tablist">${data.map((s) => `<button role="tab" aria-selected="${s.id === cur}" class="${s.id === cur ? 'on' : ''}" data-sc="${s.id}">${s.emoji} ${esc(s.name)}</button>`).join('')}</div>
     <div class="grid2">
       <div class="panel"><h2>🎯 미션 (단계) <small class="muted">${sc.steps.filter((x) => x.on).length}/${sc.steps.length} 켜짐</small></h2>
@@ -57,6 +59,7 @@ function paint() {
         <div class="field full"><button class="btn" type="submit">＋ 돌발 상황 추가</button></div>
       </form>
     </div>`;
+  rulesPanel($('#rulesPanel', root));
   $$('[data-sc]', root).forEach((b) => (b.onclick = () => ((cur = b.dataset.sc), paint())));
   $$('.switch:not(.lock)', root).forEach((b) => {
     b.onclick = async () => {

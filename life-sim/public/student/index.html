@@ -11,22 +11,105 @@
   </script>
 </head>
 <body>
-  <!-- 1) 학생 고르기 -->
-  <section id="pick" class="screen menu">
-    <h1>누가 연습하나요?</h1>
-    <div id="studentList" class="card-row"></div>
-    <p class="hint">🎧 이어폰을 끼고 시작해요</p>
+  <!-- 1) 로그인: 내 카드 누르기 -->
+  <section id="login" class="screen town">
+    <div class="t-wrap">
+      <h1 class="t-title tts">누구인가요?</h1>
+      <p class="t-sub tts">내 이름 카드를 눌러요.</p>
+      <div id="loginCards" class="login-cards"></div>
+      <p class="t-sub small tts">🎧 이어폰을 끼고 시작해요</p>
+    </div>
   </section>
 
-  <!-- 2) 장면 고르기 -->
-  <section id="scenes" class="screen menu hidden">
-    <div class="menu-top">
-      <button id="backToPick" class="btn secondary">◀ 처음으로</button>
-      <span id="whoChip" class="who-chip"></span>
+  <!-- 1-2) 그림 비밀번호 -->
+  <section id="pwScreen" class="screen town hidden">
+    <div class="t-bar">
+      <button id="pwBack" class="t-btn ghost" data-say="다른 사람">◀ 다른 사람</button>
+      <span id="pwWho" class="t-who"></span>
     </div>
-    <h1>어디에 가 볼까요?</h1>
-    <div id="sceneList" class="card-row"></div>
+    <div class="t-wrap">
+      <h1 class="t-title tts">그림 비밀번호를 순서대로 눌러요</h1>
+      <div class="pw-row">
+        <div id="pwSlots" class="pw-slots" aria-live="polite"></div>
+        <button id="pwClear" class="t-btn ghost" data-say="다시 누르기">↺ 다시</button>
+      </div>
+      <div id="pwMsg" class="pw-msg tts" aria-live="polite"></div>
+      <div id="pwGrid" class="pw-grid"></div>
+    </div>
   </section>
+
+  <!-- 2) 첫 화면: 인사 + 오늘의 미션 -->
+  <section id="home" class="screen town hidden">
+    <div class="t-bar">
+      <span id="homeWho" class="t-who"></span>
+      <button id="homeLogout" class="t-btn ghost" data-say="나가기">나가기</button>
+    </div>
+    <div class="t-wrap home-wrap">
+      <h1 id="homeHello" class="hello tts"></h1>
+      <div id="missionCard" class="mission-card"></div>
+      <div class="home-row">
+        <button id="homeMap" class="t-btn big" data-say="동네 지도"><span class="b-ico">🗺</span>동네 지도</button>
+        <button id="homeStamps" class="t-btn big" data-say="내 도장"><span class="b-ico">🏅</span>내 도장</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3) 동네 지도 -->
+  <section id="map" class="screen town hidden">
+    <div id="mapBar" class="t-bar map-bar">
+      <h1 class="map-title tts">동네 지도</h1>
+      <span class="map-help tts">가고 싶은 곳을 눌러요</span>
+    </div>
+    <div id="mapStage" class="map-stage">
+      <img id="mapImg" alt="우리 동네 지도" draggable="false" />
+      <div id="mapSpots" class="map-spots"></div>
+      <div id="mapPin" class="map-pin"></div>
+    </div>
+    <div id="mapToast" class="map-toast hidden" aria-live="polite"></div>
+    <div id="mapAsk" class="t-modal hidden" role="dialog" aria-label="들어갈까요?">
+      <div class="t-modal-card">
+        <div id="mapAskImg" class="ask-img"></div>
+        <h2 id="mapAskName" class="tts"></h2>
+        <p id="mapAskQ" class="ask-q tts"></p>
+        <div class="ask-row">
+          <button id="mapAskYes" class="go-btn" data-say="네">네</button>
+          <button id="mapAskNo" class="t-btn big" data-say="아니요">아니요</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4) 내 도장 -->
+  <section id="stamps" class="screen town hidden">
+    <div class="t-bar">
+      <button id="stampsBack" class="t-btn ghost" data-say="처음 화면">◀ 처음 화면</button>
+      <h1 class="t-title inline tts">내 도장</h1>
+    </div>
+    <div class="t-wrap stamps-wrap">
+      <div id="stampBoards" class="boards"></div>
+      <div id="effortRecent" class="effort-recent"></div>
+    </div>
+  </section>
+
+  <!-- 연습이 끝나면: 도장 찍기 -->
+  <div id="ceremony" class="t-modal ceremony hidden" role="dialog" aria-label="도장 받기">
+    <div class="t-modal-card wide">
+      <h2 id="ceremonyTitle" class="tts"></h2>
+      <div id="ceremonyBoard"></div>
+      <ul id="ceremonyEffort" class="effort-list"></ul>
+      <button id="ceremonyGo" class="go-btn hidden">🗺 지도로</button>
+    </div>
+  </div>
+  <!-- 도장 10개: 축하 -->
+  <div id="celebrate" class="t-modal celebrate hidden" role="dialog" aria-label="축하해요">
+    <div id="confetti" class="confetti" aria-hidden="true"></div>
+    <div class="t-modal-card">
+      <div class="cele-medal">🏅</div>
+      <h2 id="celebrateTitle" class="tts"></h2>
+      <p id="celebrateSub" class="tts"></p>
+      <button id="celebrateGo" class="go-btn" data-say="지도로">🗺 지도로</button>
+    </div>
+  </div>
 
   <!-- 3) 3D 장면 -->
   <section id="play" class="screen hidden">
@@ -120,8 +203,8 @@
         <ul id="doneList" class="done-list"></ul>
         <div id="doneSafety" class="done-safety hidden"></div>
         <div class="row">
-          <button id="againBtn" class="btn big">다시 하기</button>
-          <button id="otherBtn" class="btn big secondary">다른 장면</button>
+          <button id="otherBtn" class="btn big">🏅 도장 받기</button>
+          <button id="againBtn" class="btn big secondary">다시 하기</button>
         </div>
       </div>
     </div>

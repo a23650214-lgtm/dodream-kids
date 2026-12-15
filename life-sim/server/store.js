@@ -9,13 +9,14 @@ const RECORDS_FILE = path.join(DATA_DIR, 'records.json');
 const SEED_FILE = path.join(DATA_DIR, 'demo-seed.json');
 
 function emptyDb() {
-  return { classInfo: { name: '우리 반' }, lesson: null, sceneAdmin: {}, students: [], sessions: [] };
+  return { classInfo: { name: '우리 반' }, lesson: null, sceneAdmin: {}, town: { picturePassword: false, rules: {} }, students: [], sessions: [] };
 }
 // 예전 파일에도 새 칸이 있게 채워요
 function fill(d) {
   d.classInfo ||= { name: '우리 반' };
   d.lesson ??= null;
   d.sceneAdmin ||= {};
+  d.town ||= { picturePassword: false, rules: {} };
   d.students ||= [];
   d.sessions ||= [];
   return d;
@@ -107,6 +108,10 @@ export const store = {
   get sceneAdmin() {
     return db.sceneAdmin;
   },
+  // 그림 비밀번호 켜기/끄기, 동네 지도 여는 조건
+  get town() {
+    return db.town;
+  },
   update(fn) {
     fn(db);
     saveSoon();
@@ -129,6 +134,7 @@ export const store = {
     db.classInfo = fresh.classInfo;
     db.lesson = fresh.lesson;
     db.sceneAdmin = fresh.sceneAdmin;
+    db.town = fresh.town;
     saveSoon();
   },
 };

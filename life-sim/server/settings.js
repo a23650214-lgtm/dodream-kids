@@ -47,7 +47,9 @@ export function cleanPractice(x = {}, base = PRACTICE_DEFAULT) {
 
 export function withDefaults(student) {
   const settings = student.settings || {};
-  return { ...student, settings: { ...settings, sensory: cleanSensory(settings.sensory || {}), practice: cleanPractice(settings.practice || {}) } };
+  // 그림 비밀번호는 밖으로 보내지 않아요 (있는지만 알려 줘요)
+  const { password, ...rest } = student;
+  return { ...rest, hasPassword: Array.isArray(password), unlocked: student.unlocked || [], settings: { ...settings, sensory: cleanSensory(settings.sensory || {}), practice: cleanPractice(settings.practice || {}) } };
 }
 
 // 학생 프로필 (교사가 학생 페이지에서 바로 고쳐요)

@@ -1,0 +1,70 @@
+{
+  "_설명": "동네 지도 설정. 좌표는 모두 지도 그림 크기에 대한 % 예요 (왼쪽 위가 0,0). rect = [왼쪽, 위, 너비, 높이], path = 학교 문에서 가게 문까지 걸어가는 길. 학생 화면 주소에 ?mapEdit 를 붙이면 누른 곳의 좌표가 보여요.",
+  "image": "/assets/map/town.png",
+  "size": [1344, 756],
+  "start": [82.6, 76.0],
+  "places": [
+    {
+      "id": "store",
+      "scene": "store",
+      "name": "편의점",
+      "rect": [18.0, 46.5, 16.0, 21.5],
+      "door": [36.0, 64.0],
+      "path": [[82.6, 76.0], [65.5, 72.5], [47.6, 70.0], [40.5, 63.5], [36.0, 64.0]]
+    },
+    {
+      "id": "burger",
+      "scene": "burger",
+      "name": "햄버거 가게",
+      "rect": [38.7, 24.0, 14.5, 23.8],
+      "door": [51.5, 53.5],
+      "path": [[82.6, 76.0], [65.5, 72.5], [58.8, 60.0], [51.5, 53.5]]
+    },
+    {
+      "id": "pharmacy",
+      "scene": "pharmacy",
+      "name": "약국",
+      "rect": [53.4, 13.0, 11.0, 27.5],
+      "door": [64.5, 52.0],
+      "path": [[82.6, 76.0], [65.5, 72.5], [61.5, 60.0], [64.5, 52.0]]
+    },
+    {
+      "id": "crosswalk",
+      "scene": "crosswalk",
+      "name": "횡단보도",
+      "rect": [35.0, 67.0, 12.5, 11.0],
+      "door": [47.0, 70.0],
+      "path": [[82.6, 76.0], [65.5, 72.5], [47.0, 70.0]]
+    },
+    {
+      "id": "school",
+      "home": true,
+      "name": "학교",
+      "rect": [79.6, 23.0, 20.4, 35.0],
+      "door": [82.6, 76.0],
+      "path": []
+    }
+  ],
+  "cuts": {
+    "store": [
+      { "img": "/assets/store/outside.jpg", "x": 50, "y": 42, "w": 0.26, "label": "편의점 들어가기" },
+      { "img": "/assets/store/fridge.jpg", "x": 50, "y": 50, "w": 0.28, "label": "우유 찾기" },
+      { "img": "/assets/store/counter.jpg", "x": 47, "y": 55, "w": 0.26, "label": "계산하기" }
+    ],
+    "burger": [
+      { "img": "/assets/burger/outside.jpg", "x": 50, "y": 42, "w": 0.26, "label": "가게 들어가기" },
+      { "img": "/assets/burger/counter.jpg", "x": 44, "y": 50, "w": 0.3, "label": "주문하기" },
+      { "img": "/assets/burger/table.jpg", "x": 30, "y": 50, "w": 0.3, "label": "자리에서 기다리기" }
+    ],
+    "pharmacy": [
+      { "img": "/assets/pharmacy/outside.jpg", "x": 50, "y": 42, "w": 0.26, "label": "약국 들어가기" },
+      { "img": "/assets/pharmacy/counter.jpg", "x": 50, "y": 50, "w": 0.3, "label": "아픈 곳 말하기" },
+      { "img": "/assets/pharmacy/counter.jpg", "x": 33, "y": 52, "w": 0.18, "label": "약 받기" }
+    ],
+    "crosswalk": [
+      { "img": "/assets/map/town.png", "x": 40, "y": 56, "w": 0.16, "label": "빨간불에 기다리기" },
+      { "img": "/assets/map/town.png", "x": 41, "y": 72, "w": 0.16, "label": "초록불에 건너기" },
+      { "img": "/assets/map/town.png", "x": 47, "y": 54, "w": 0.16, "label": "도움 요청하기" }
+    ]
+  }
+}

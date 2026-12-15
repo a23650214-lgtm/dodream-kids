@@ -32,6 +32,10 @@
     }
   },
   "sceneAdmin": {},
+  "town": {
+    "picturePassword": true,
+    "rules": {}
+  },
   "students": [
     {
       "id": "s1",
@@ -68,6 +72,11 @@
           "at": "2026-12-02T06:00:00.000Z",
           "text": "연습 단계 2 → 3 추천"
         }
+      ],
+      "password": [
+        "bear",
+        "rabbit",
+        "whale"
       ]
     },
     {
@@ -97,7 +106,12 @@
           "level": 2,
           "events": true
         }
-      }
+      },
+      "password": [
+        "cat",
+        "dog",
+        "penguin"
+      ]
     },
     {
       "id": "s3",
@@ -126,7 +140,15 @@
           "level": 4,
           "events": true
         }
-      }
+      },
+      "password": [
+        "fox",
+        "tiger",
+        "turtle"
+      ],
+      "unlocked": [
+        "crosswalk"
+      ]
     },
     {
       "id": "s4",
@@ -154,7 +176,12 @@
           "level": 1,
           "events": false
         }
-      }
+      },
+      "password": [
+        "turtle",
+        "bear",
+        "cat"
+      ]
     },
     {
       "id": "s5",
@@ -183,7 +210,12 @@
           "level": 3,
           "events": true
         }
-      }
+      },
+      "password": [
+        "whale",
+        "penguin",
+        "fox"
+      ]
     }
   ],
   "sessions": [

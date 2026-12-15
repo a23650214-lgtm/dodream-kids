@@ -257,3 +257,17 @@ textarea { width: 100%; resize: vertical; }
   .a4 { box-shadow: none; border: 0; width: 210mm; height: 296mm; overflow: hidden; margin: 0; }
   .a4 .memo { border: 0; resize: none; }
 }
+
+/* 학생 첫 화면 관리 (지도 · 그림 비밀번호) */
+.rule-row { align-items: center; }
+.rule-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: flex-end; }
+.rule-ctl select, .rule-ctl input { font: inherit; font-size: 16px; padding: 6px 10px; border-radius: 10px; border: 2px solid var(--line); background: #fff; }
+.rule-say { flex-basis: 100%; text-align: right; }
+.unlock-ctl { display: flex; align-items: center; gap: 8px; }
+.pw-now { display: flex; flex-wrap: wrap; gap: 8px; min-height: 40px; align-items: center; }
+.pw-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: #f1eee6; font-weight: 800; font-size: 18px; }
+.pw-chip b { background: #1d4fb0; color: #fff; border-radius: 50%; width: 22px; height: 22px; display: inline-grid; place-items: center; font-size: 13px; }
+.pw-pick { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; margin: 8px 0; }
+.pw-a { border: 2px solid var(--line); background: #fff; border-radius: 12px; font-size: 26px; padding: 6px 0; display: flex; flex-direction: column; align-items: center; }
+.pw-a small { font-size: 12px; font-weight: 700; color: var(--muted); }
+.pw-a:hover { border-color: var(--primary); }

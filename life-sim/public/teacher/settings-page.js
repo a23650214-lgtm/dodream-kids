@@ -1,5 +1,6 @@
 // ⚙️ 설정: 반 이름 · 학생 추가·삭제 · 음성 안내 · 데이터 내보내기·지우기
 import { $, $$, api, app, esc, toast, reloadBase, DEMO } from './common.js';
+import { passwordSwitchPanel } from './town-admin.js';
 
 let root = null;
 const AVATARS = ['🙂', '🐻', '🐰', '🦊', '🐢', '🐬', '🐱', '🐶', '🐼', '🦁', '🐧', '🦉'];
@@ -27,6 +28,7 @@ function paint() {
           <button class="btn small" type="submit">＋ 추가</button></div>
           <p class="muted small">추가한 뒤 학생 페이지에서 학년, IEP 목표, 감각 설정을 정해 주세요.</p></form></div>
     </div>
+    <div id="pwPanel" style="margin-top:18px"></div>
     <div class="panel" style="margin-top:18px"><h2>👥 학생 목록 (${app.students.length}명)</h2>
       ${app.students
         .map((s) => `<div class="stu-row"><span style="font-size:32px">${s.avatar}</span><span class="nm">${esc(s.name)} ${s.demo ? DEMO : ''}</span>
@@ -39,6 +41,7 @@ function paint() {
         <div class="copy-row"><button class="btn danger small" id="clearRec">연습 기록만 지우기</button><button class="btn danger small" id="clearAll">학생과 기록 모두 지우기</button>
           <button class="btn secondary small" id="resetDemo">↺ 시연용 예시로 되돌리기</button></div></div>
     </div>`;
+  passwordSwitchPanel($('#pwPanel', root));
   $('#clsForm', root).onsubmit = async (e) => {
     e.preventDefault();
     await api.put('/api/class', { name: $('#clsName', root).value });

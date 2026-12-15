@@ -13,6 +13,7 @@ import { judgeTurn, estimateClarity, aiEnabled } from './ai.js';
 import { withDefaults, cleanSensory, cleanPractice } from './settings.js';
 import { pickEvent, stepsFor, publicSteps, sceneEvents, eventStepId, allSceneEvents, adminOf, canToggleStep, sceneConfig } from './events.js';
 import { cleanProfile, newStudentId } from './settings.js';
+import { ANIMALS, PLACES, townSettings, townFor, cleanRule, cleanPassword, stampsOf, earnedBy, placeName } from './town.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT) || 3000;
@@ -193,6 +194,75 @@ app.post('/api/teacher/command', (req, res) => {
   const delivered = sendToStudent(studentId, 'command', payload);
   broadcast('record', { sessionId: s.id, studentId, sceneId: s.sceneId });
   res.json({ ok: true, delivered, action });
+});
+
+// ── 학생 첫 화면: 그림 비밀번호 · 동네 지도 · 도장 ──
+app.get('/api/login-info', (req, res) => {
+  res.json({ picturePassword: townSettings().picturePassword, animals: ANIMALS });
+});
+// 그림 비밀번호 확인. 틀려도 몇 번 틀렸는지 세지 않아요 (학생이 부담 없이 다시 해요)
+app.post('/api/login', (req, res) => {
+  const st = store.getStudent(req.body?.studentId);
+  if (!st) return res.status(404).json({ error: '학생을 찾을 수 없어요' });
+  const need = townSettings().picturePassword && Array.isArray(st.password);
+  const pics = Array.isArray(req.body?.pics) ? req.body.pics : [];
+  const ok = !need || (pics.length === 3 && pics.every((p, i) => p === st.password[i]));
+  res.json({ ok });
+});
+// 교사: 비밀번호 보기 · 정하기 (pics: 동물 id 3개, null이면 지우기)
+app.get('/api/students/:id/password', (req, res) => {
+  const st = store.getStudent(req.params.id);
+  if (!st) return res.status(404).json({ error: '학생을 찾을 수 없어요' });
+  res.json({ pics: st.password || null });
+});
+app.put('/api/students/:id/password', (req, res) => {
+  const st = store.getStudent(req.params.id);
+  const pics = cleanPassword(req.body?.pics);
+  if (!st || pics === undefined) return res.status(400).json({ error: '동물 3개를 골라 주세요' });
+  store.updateStudent(st.id, (x) => {
+    if (pics) x.password = pics;
+    else delete x.password;
+  });
+  res.json({ pics });
+});
+// 교사: 그림 비밀번호 켜기/끄기, 장소 여는 조건
+app.get('/api/town', (req, res) => res.json({ ...townSettings(), places: PLACES.map((id) => ({ id, name: placeName(id) })) }));
+app.put('/api/town', (req, res) => {
+  const b = req.body || {};
+  store.update((d) => {
+    if (typeof b.picturePassword === 'boolean') d.town.picturePassword = b.picturePassword;
+    for (const [id, r] of Object.entries(b.rules || {})) {
+      const c = PLACES.includes(id) && cleanRule(r, id);
+      if (c) (d.town.rules ||= {})[id] = c;
+    }
+  });
+  for (const st of store.listStudents()) sendToStudent(st.id, 'town', townFor(st.id));
+  res.json(townSettings());
+});
+// 학생의 지도 (열린 곳 · 잠긴 곳과 그 조건)
+app.get('/api/students/:id/town', (req, res) => {
+  const t = townFor(req.params.id);
+  if (!t) return res.status(404).json({ error: '학생을 찾을 수 없어요' });
+  res.json(t);
+});
+// 교사: 학생에게 장소를 바로 열어 주기 / 다시 잠그기
+app.put('/api/students/:id/unlock', (req, res) => {
+  const st = store.getStudent(req.params.id);
+  const place = req.body?.place;
+  if (!st || !PLACES.includes(place)) return res.status(400).json({ error: '값이 올바르지 않아요' });
+  store.updateStudent(st.id, (x) => {
+    const set = new Set(x.unlocked || []);
+    if (req.body?.on) set.add(place);
+    else set.delete(place);
+    x.unlocked = [...set];
+  });
+  sendToStudent(st.id, 'town', townFor(st.id));
+  broadcast('record', { studentId: st.id, students: true });
+  res.json(townFor(st.id));
+});
+app.get('/api/students/:id/stamps', (req, res) => {
+  if (!store.getStudent(req.params.id)) return res.status(404).json({ error: '학생을 찾을 수 없어요' });
+  res.json(stampsOf(req.params.id));
 });
 
 // 학생 설정 저장: { sensory: {...} } — 보낸 항목만 바꿔요
@@ -476,7 +546,9 @@ app.post('/api/sessions/:id/end', (req, res) => {
     x.completed = Boolean(req.body?.completed);
   });
   broadcast('record', { sessionId: s.id, studentId: s.studentId, sceneId: s.sceneId });
-  res.json({ ok: true });
+  // 받은 도장 + 새로 열린 장소를 알려 줘요
+  if (s.completed) sendToStudent(s.studentId, 'town', townFor(s.studentId));
+  res.json({ ok: true, earned: earnedBy(s.id), town: townFor(s.studentId) });
 });
 
 // 시연용 예시 기록으로 되돌리기

@@ -2,6 +2,7 @@
 import { $, $$, api, app, esc, toast, metrics, indepPct, dateShort, dateKo, dayKey, sceneName, studentById, periodRange, inRange, seg, segValue, RESULT_BADGE, EST, DEMO, LEVEL_NAMES, volWord, r1 } from './common.js';
 import { barChart, stackBars, lineChart } from './charts.js';
 import { soundRecommendation } from './sensory.js';
+import { studentTownPanel } from './town-admin.js';
 
 let root = null;
 let sid = null;
@@ -87,6 +88,7 @@ function renderDetail() {
       <div class="head-actions"><a class="btn secondary" href="#report/${st.id}">📄 A4 리포트</a></div></header>
     ${recsPanel(recs)}
     ${profilePanel(st)}
+    <div id="townPanel"></div>
     ${tilesPanel(st, recent)}
     ${chartsPanel(st, recent)}
     <div class="grid2">${genPanel(st, recent)}${eventsPanel(all)}</div>
@@ -94,6 +96,7 @@ function renderDetail() {
   bindRecs(st, recs);
   bindProfile(st);
   bindLog();
+  studentTownPanel($('#townPanel', root), st);
 }
 
 function recsPanel(recs) {

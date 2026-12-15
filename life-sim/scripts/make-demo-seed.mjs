@@ -178,6 +178,12 @@ sessions.sort((a, b) => a.startedAt.localeCompare(b.startedAt));
 // 승인·넘김 기록 예시 (추천 알림)
 students[0].recs = [{ key: 'level:s1:2', decision: '승인', at: '2026-12-02T06:00:00.000Z', text: '연습 단계 2 → 3 추천' }];
 
+// 그림 비밀번호 (동물 3개 순서) · 교사가 바로 열어 준 장소
+const PW = { s1: ['bear', 'rabbit', 'whale'], s2: ['cat', 'dog', 'penguin'], s3: ['fox', 'tiger', 'turtle'], s4: ['turtle', 'bear', 'cat'], s5: ['whale', 'penguin', 'fox'] };
+for (const st of students) st.password = PW[st.id];
+students[2].unlocked = ['crosswalk'];
+const town = { picturePassword: true, rules: {} };
+
 // 오늘(12/15) 수업 미션은 미리 정해 두었어요 (수업 시작은 교사가 눌러요)
 const lesson = {
   active: false, startedAt: null, endedAt: null,
@@ -185,5 +191,5 @@ const lesson = {
 };
 
 const out = new URL('../data/demo-seed.json', import.meta.url);
-fs.writeFileSync(out, JSON.stringify({ demo: true, note: '시연용 예시: 가상의 학생과 기록이에요.', classInfo: { name: '2학년 희망반 (시연용 예시)' }, lesson, sceneAdmin: {}, students, sessions }, null, 2));
+fs.writeFileSync(out, JSON.stringify({ demo: true, note: '시연용 예시: 가상의 학생과 기록이에요.', classInfo: { name: '2학년 희망반 (시연용 예시)' }, lesson, sceneAdmin: {}, town, students, sessions }, null, 2));
 console.log(`시연용 예시 데이터를 만들었어요: 학생 ${students.length}명, 연습 ${sessions.length}회 (${DATES[0]} ~ ${DATES[DATES.length - 1]})`);
