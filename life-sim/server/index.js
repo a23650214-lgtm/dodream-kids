@@ -11,7 +11,8 @@ import { store } from './store.js';
 import { getScene, publicScenes } from './scenes.js';
 import { judgeTurn, estimateClarity, aiEnabled } from './ai.js';
 import { withDefaults, cleanSensory, cleanPractice } from './settings.js';
-import { pickEvent, stepsFor, publicSteps, sceneEvents, eventStepId } from './events.js';
+import { pickEvent, stepsFor, publicSteps, sceneEvents, eventStepId, allSceneEvents, adminOf, canToggleStep, sceneConfig } from './events.js';
+import { cleanProfile, newStudentId } from './settings.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT) || 3000;
@@ -50,6 +51,28 @@ app.get('/api/events', (req, res) => {
   });
 });
 
+// 학생 화면이 받는 길: 교사가 보낸 힌트 · 쉬기 권하기 · 난이도 낮추기, 수업 시작/끝
+const studentListeners = new Map(); // studentId → Set(res)
+function sendToStudent(studentId, type, data) {
+  const msg = `event: ${type}\ndata: ${JSON.stringify(data)}\n\n`;
+  for (const res of studentListeners.get(studentId) || []) res.write(msg);
+  return (studentListeners.get(studentId)?.size || 0) > 0;
+}
+app.get('/api/student-events', (req, res) => {
+  const id = String(req.query.studentId || '');
+  if (!store.getStudent(id)) return res.status(404).end();
+  res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
+  res.flushHeaders();
+  res.write(`event: lesson\ndata: ${JSON.stringify(lessonFor(id))}\n\n`);
+  if (!studentListeners.has(id)) studentListeners.set(id, new Set());
+  studentListeners.get(id).add(res);
+  const ping = setInterval(() => res.write(': ping\n\n'), 20000);
+  req.on('close', () => {
+    clearInterval(ping);
+    studentListeners.get(id)?.delete(res);
+  });
+});
+
 // 학생 화면이 보내는 '지금 상태'
 app.post('/api/live', (req, res) => {
   const { studentId } = req.body || {};
@@ -67,6 +90,109 @@ app.get('/api/status', (req, res) => {
 
 app.get('/api/students', (req, res) => {
   res.json(store.listStudents().map(withDefaults));
+});
+
+// 학생 추가 · 프로필 고치기 · 삭제
+app.post('/api/students', (req, res) => {
+  const name = String(req.body?.name || '').trim().slice(0, 20);
+  if (!name) return res.status(400).json({ error: '이름을 적어 주세요' });
+  const st = store.addStudent({ id: newStudentId(store.listStudents()), name, avatar: String(req.body?.avatar || '🙂').slice(0, 4), ...cleanProfile(req.body || {}), settings: {} });
+  broadcast('record', { studentId: st.id, students: true });
+  res.json(withDefaults(st));
+});
+app.put('/api/students/:id/profile', (req, res) => {
+  const st = store.getStudent(req.params.id);
+  if (!st) return res.status(404).json({ error: '학생을 찾을 수 없어요' });
+  store.updateStudent(st.id, (x) => Object.assign(x, cleanProfile(req.body || {}, x)));
+  broadcast('record', { studentId: st.id, students: true });
+  res.json(withDefaults(store.getStudent(st.id)));
+});
+app.delete('/api/students/:id', (req, res) => {
+  if (!store.getStudent(req.params.id)) return res.status(404).json({ error: '학생을 찾을 수 없어요' });
+  store.removeStudent(req.params.id);
+  live.delete(req.params.id);
+  broadcast('record', { students: true });
+  res.json({ ok: true });
+});
+// 추천 알림 승인 / 넘기기 기록 (추천 자체는 교사 화면이 기록으로 계산해요)
+app.post('/api/students/:id/recs', (req, res) => {
+  const st = store.getStudent(req.params.id);
+  const key = String(req.body?.key || '').slice(0, 80);
+  const decision = ['승인', '넘김'].includes(req.body?.decision) ? req.body.decision : null;
+  if (!st || !key || !decision) return res.status(400).json({ error: '값이 올바르지 않아요' });
+  store.updateStudent(st.id, (x) => (x.recs ||= []).push({ key, decision, at: now(), text: String(req.body?.text || '').slice(0, 200) }));
+  res.json(withDefaults(store.getStudent(st.id)));
+});
+
+// ── 반 · 오늘 수업 ──────────────────────────────────
+app.get('/api/class', (req, res) => res.json({ ...store.classInfo, lesson: store.lesson }));
+app.put('/api/class', (req, res) => {
+  const name = String(req.body?.name || '').trim().slice(0, 30);
+  if (name) store.update((d) => (d.classInfo.name = name));
+  res.json(store.classInfo);
+});
+function lessonFor(studentId) {
+  const L = store.lesson;
+  return { active: Boolean(L?.active), mission: L?.missions?.[studentId] || null };
+}
+function cleanMissions(m = {}) {
+  const out = {};
+  for (const [sid, v] of Object.entries(m)) {
+    if (!store.getStudent(sid) || !v || !getScene(v.sceneId)) continue;
+    out[sid] = { sceneId: v.sceneId, level: cleanPractice({ level: Number(v.level) }, { level: 2 }).level };
+  }
+  return out;
+}
+app.put('/api/lesson/missions', (req, res) => {
+  store.update((d) => {
+    d.lesson ||= { active: false, startedAt: null, endedAt: null, missions: {} };
+    d.lesson.missions = cleanMissions(req.body?.missions);
+  });
+  for (const st of store.listStudents()) sendToStudent(st.id, 'lesson', lessonFor(st.id));
+  broadcast('lesson', store.lesson);
+  res.json(store.lesson);
+});
+app.post('/api/lesson/:action', (req, res) => {
+  const act = req.params.action;
+  if (!['start', 'end'].includes(act)) return res.status(404).end();
+  store.update((d) => {
+    d.lesson ||= { missions: {} };
+    if (act === 'start') Object.assign(d.lesson, { active: true, startedAt: now(), endedAt: null });
+    else Object.assign(d.lesson, { active: false, endedAt: now() });
+  });
+  for (const st of store.listStudents()) sendToStudent(st.id, 'lesson', lessonFor(st.id));
+  broadcast('lesson', store.lesson);
+  res.json(store.lesson);
+});
+
+// ── 교사가 바로 돕기: 힌트 보내기 · 쉬기 권하기 · 난이도 한 단계 낮추기 ──
+// 도운 것은 그 회차 기록(teacherActions)과 대화 기록에 남겨요.
+app.post('/api/teacher/command', (req, res) => {
+  const { studentId, kind } = req.body || {};
+  const text = cleanText(req.body?.text).trim();
+  if (!store.getStudent(studentId) || !['hint', 'break', 'easier'].includes(kind)) return res.status(400).json({ error: '값이 올바르지 않아요' });
+  if (kind === 'hint' && !text) return res.status(400).json({ error: '힌트 문장을 적어 주세요' });
+  const st = live.get(studentId);
+  const s = st?.sessionId && store.getSession(st.sessionId);
+  if (!s || s.endedAt) return res.status(409).json({ error: '지금 연습 중인 장면이 없어요' });
+  const payload = { kind, text };
+  const LABEL = { hint: '교사 힌트', break: '쉬기 권하기', easier: '난이도 낮추기' };
+  if (kind === 'easier') {
+    const from = s.level ?? 2;
+    const to = Math.max(1, from - 1);
+    if (to === from) return res.status(409).json({ error: '이미 가장 쉬운 1단계예요' });
+    const steps = stepsFor(getScene(s.sceneId), { level: to, eventId: s.event?.id, keepAll: true }).filter((x) => s.steps.some((k) => k.stepId === x.id));
+    store.updateSession(s.id, (x) => (x.level = to));
+    Object.assign(payload, { from, to, stepDefs: publicSteps(steps) });
+  }
+  const action = { at: now(), kind, label: LABEL[kind], text: kind === 'easier' ? `연습 ${payload.from}단계 → ${payload.to}단계` : text, stepId: st.stepId || null };
+  store.updateSession(s.id, (x) => {
+    (x.teacherActions ||= []).push(action);
+    x.turns.push({ at: action.at, stepId: action.stepId, speaker: 'teacher', kind, text: kind === 'hint' ? text : action.text });
+  });
+  const delivered = sendToStudent(studentId, 'command', payload);
+  broadcast('record', { sessionId: s.id, studentId, sceneId: s.sceneId });
+  res.json({ ok: true, delivered, action });
 });
 
 // 학생 설정 저장: { sensory: {...} } — 보낸 항목만 바꿔요
@@ -93,6 +219,98 @@ app.get('/api/scenes/:id/events', (req, res) => {
   res.json(sceneEvents(req.params.id).map((e) => ({ id: e.id, name: e.name, goodAction: e.goodAction || '', line: e.step?.npcOpening || e.step?.task || '' })));
 });
 
+// ── 장면 관리: 미션(단계) · 깜짝 상황 · 직원 인물 켜고 끄기, 깜짝 상황 추가 ──
+function sceneAdminView(sc) {
+  const a = adminOf(sc.id);
+  const cfg = sceneConfig(sc.id);
+  const people = [];
+  for (const [role, r] of Object.entries(cfg?.people || {})) {
+    if (role.startsWith('_') || !r?.variants) continue;
+    for (const [vid, v] of Object.entries(r.variants)) {
+      people.push({ key: `${role}/${vid}`, name: v.name, photo: v.photo, on: !a.offPeople.includes(`${role}/${vid}`), when: v.when || null });
+    }
+  }
+  return {
+    id: sc.id, name: sc.name, emoji: sc.emoji,
+    steps: sc.steps.map((st) => ({ id: st.id, name: st.name, type: st.type, task: st.task, line: st.npcOpening || '', canToggle: canToggleStep(sc, st), on: !a.offSteps.includes(st.id) })),
+    events: allSceneEvents(sc.id).map((e) => ({ id: e.id, name: e.name, goodAction: e.goodAction || '', line: e.custom ? e.line : e.step?.npcOpening || e.override?.[e.mark]?.npcOpening || e.step?.task || '', where: e.before ? `${sc.steps.find((x) => x.id === e.before)?.name || e.before} 앞` : e.after ? `${sc.steps.find((x) => x.id === e.after)?.name || e.after} 뒤` : `${sc.steps.find((x) => x.id === e.mark)?.name || ''} 말 바꾸기`, custom: Boolean(e.custom), examples: e.examples || '', on: !a.offEvents.includes(e.id) })),
+    people,
+    speakSteps: sc.steps.filter((st) => st.type === 'speak').map((st) => ({ id: st.id, name: st.name })),
+  };
+}
+app.get('/api/scene-admin', (req, res) => res.json(publicScenes().map((p) => sceneAdminView(getScene(p.id)))));
+app.put('/api/scene-admin/:sceneId', (req, res) => {
+  const sc = getScene(req.params.sceneId);
+  if (!sc) return res.status(404).json({ error: '장면을 찾을 수 없어요' });
+  const { kind, id, on } = req.body || {};
+  const field = { step: 'offSteps', event: 'offEvents', person: 'offPeople' }[kind];
+  if (!field || typeof id !== 'string') return res.status(400).json({ error: '값이 올바르지 않아요' });
+  if (kind === 'step' && !canToggleStep(sc, sc.steps.find((x) => x.id === id) || {})) return res.status(400).json({ error: '이 단계는 끌 수 없어요' });
+  if (kind === 'person' && on === false) {
+    const role = id.split('/')[0];
+    const all = sceneAdminView(sc).people.filter((p) => p.key.startsWith(role + '/'));
+    if (all.filter((p) => p.on && p.key !== id).length === 0) return res.status(400).json({ error: '직원은 한 명 이상 켜 두어야 해요' });
+  }
+  store.update((d) => {
+    const a = (d.sceneAdmin[sc.id] ||= {});
+    const list = new Set(a[field] || []);
+    if (on) list.delete(id);
+    else list.add(id);
+    a[field] = [...list];
+  });
+  res.json(sceneAdminView(sc));
+});
+app.post('/api/scene-admin/:sceneId/events', (req, res) => {
+  const sc = getScene(req.params.sceneId);
+  if (!sc) return res.status(404).json({ error: '장면을 찾을 수 없어요' });
+  const b = req.body || {};
+  const clip = (v, n) => String(v || '').trim().slice(0, n);
+  const ev = { id: 'my' + Date.now().toString(36), name: clip(b.name, 30), line: clip(b.line, 120), goodAction: clip(b.goodAction, 60), after: sc.steps.find((x) => x.id === b.after && x.type === 'speak')?.id, examples: clip(b.examples, 120) };
+  if (!ev.name || !ev.line || !ev.goodAction || !ev.after) return res.status(400).json({ error: '이름, 직원 첫마디, 바람직한 행동, 넣을 곳을 모두 적어 주세요' });
+  store.update((d) => ((d.sceneAdmin[sc.id] ||= {}).custom ||= []).push(ev));
+  res.json(sceneAdminView(sc));
+});
+app.delete('/api/scene-admin/:sceneId/events/:id', (req, res) => {
+  const sc = getScene(req.params.sceneId);
+  if (!sc) return res.status(404).json({ error: '장면을 찾을 수 없어요' });
+  store.update((d) => {
+    const a = d.sceneAdmin[sc.id];
+    if (a?.custom) a.custom = a.custom.filter((e) => e.id !== req.params.id);
+  });
+  res.json(sceneAdminView(sc));
+});
+// 학생 화면: 이 장면에서 끈 직원 (그 직원은 나오지 않아요)
+app.get('/api/scenes/:id/off-people', (req, res) => res.json(adminOf(req.params.id).offPeople));
+
+// ── 데이터 내보내기 · 지우기 (이 컴퓨터의 파일) ─────────
+app.get('/api/export', (req, res) => {
+  const data = store.exportAll();
+  const day = new Date().toISOString().slice(0, 10);
+  if (req.query.format === 'csv') {
+    const names = Object.fromEntries(data.students.map((s) => [s.id, s.name]));
+    const rows = [['날짜', '학생', '장면', '회차', '연습 단계', '소리 단계', '단계 수', '혼자', '힌트', '도움', '깜짝 상황', '다시 묻기', '쉬기', '교사 도움', '시연용 예시']];
+    for (const s of data.sessions) {
+      const c = (r) => s.steps.filter((x) => x.result === r).length;
+      const ev = s.event ? `${s.event.name}: ${s.steps.find((x) => x.stepId === s.event.stepId)?.result || '기록 없음'}` : '';
+      rows.push([s.startedAt.slice(0, 10), names[s.studentId] || s.studentId, getScene(s.sceneId)?.name || s.sceneId, s.round, s.level ?? '', s.sensory?.soundLevel ?? '', s.steps.length, c('혼자'), c('힌트'), c('도움'), ev,
+        (s.turns || []).filter((t) => t.analysis?.reask).length, (s.breaks || []).length, (s.teacherActions || []).length, s.demo ? '예' : '']);
+    }
+    const csv = '\ufeff' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="practice-records-${day}.csv"` });
+    return res.send(csv);
+  }
+  res.set({ 'Content-Disposition': `attachment; filename="practice-records-${day}.json"` });
+  res.json({ note: '음성(녹음)은 저장하지 않아요. 글자로 바뀐 말과 분석 결과만 들어 있어요.', exportedAt: now(), ...data });
+});
+app.post('/api/data/clear', (req, res) => {
+  if (req.body?.confirm !== '지우기') return res.status(400).json({ error: '확인 문구가 필요해요' });
+  store.clearRecords({ withStudents: Boolean(req.body?.withStudents) });
+  live.clear();
+  broadcast('snapshot', []);
+  broadcast('record', { students: true });
+  res.json({ ok: true });
+});
+
 // ── 연습 기록 (회차) ─────────────────────────────────
 // 음성은 받지도 저장하지도 않아요. 글자와 숫자로 된 분석 결과만 저장해요.
 const now = () => new Date().toISOString();
@@ -108,6 +326,11 @@ app.get('/api/sessions', (req, res) => {
   res.json(store.listSessions({ studentId: req.query.studentId, sceneId: req.query.sceneId }));
 });
 
+app.get('/api/sessions/:id', (req, res) => {
+  const s = sessionOr404(req, res);
+  if (s) res.json(s);
+});
+
 app.post('/api/sessions', (req, res) => {
   const { studentId, sceneId } = req.body || {};
   const student = store.getStudent(studentId);
@@ -116,7 +339,10 @@ app.post('/api/sessions', (req, res) => {
   const round = store.listSessions({ studentId, sceneId }).length + 1;
   // 연습 단계: 교사가 정한 값 (시연할 때는 학생 화면 주소의 ?level= 로 바꿀 수 있어요)
   const practice = withDefaults(student).settings.practice;
-  const level = cleanPractice({ level: Number(req.body?.level) || undefined }, practice).level;
+  // 오늘 수업 미션이 이 장면이면 미션의 단계를 써요
+  const mission = store.lesson?.active ? store.lesson.missions?.[studentId] : null;
+  const base = mission?.sceneId === sceneId ? { ...practice, level: mission.level } : practice;
+  const level = cleanPractice({ level: Number(req.body?.level) || undefined }, base).level;
   const ev = pickEvent(sceneId, { level, enabled: practice.events, force: req.body?.event });
   const steps = stepsFor(scene, { level, eventId: ev?.id });
   const session = store.addSession({
@@ -133,6 +359,13 @@ app.post('/api/sessions', (req, res) => {
     breaks: [],
     volumeDowns: [],
     level,
+    lessonId: store.lesson?.active ? store.lesson.startedAt : null,
+    // 일반화 조건: 직원(성격), 물건 — 학생 화면이 정해서 알려 줘요
+    conditions: {
+      staff: String(req.body?.staff || '').slice(0, 30) || null,
+      item: String(req.body?.item || '').slice(0, 30) || null,
+    },
+    teacherActions: [],
     // 깜짝 상황 (3~4단계): 무엇이 나왔고, 바람직한 행동을 했는지는 그 단계 결과로 봐요
     event: ev ? { id: ev.id, name: ev.name, goodAction: ev.goodAction || '', stepId: eventStepId(ev) } : null,
     steps: steps.map((st) => ({ stepId: st.id, name: st.name, result: null, hintMax: 0, startedAt: null, endedAt: null })),
@@ -158,7 +391,7 @@ app.post('/api/sessions/:id/turn', async (req, res) => {
   if (!s) return;
   const scene = getScene(s.sceneId);
   const b = req.body || {};
-  const steps = stepsFor(scene, { level: s.level ?? 2, eventId: s.event?.id });
+  const steps = stepsFor(scene, { level: s.level ?? 2, eventId: s.event?.id, keepAll: true });
   const idx = steps.findIndex((st) => st.id === b.stepId);
   if (idx < 0) return res.status(400).json({ error: '단계를 찾을 수 없어요' });
   const step = steps[idx];
@@ -250,6 +483,8 @@ app.post('/api/sessions/:id/end', (req, res) => {
 app.post('/api/demo/reset', (req, res) => {
   store.resetToDemo();
   live.clear();
+  for (const st of store.listStudents()) sendToStudent(st.id, 'lesson', lessonFor(st.id));
+  broadcast('lesson', store.lesson);
   broadcast('snapshot', []);
   broadcast('record', {});
   res.json({ ok: true });

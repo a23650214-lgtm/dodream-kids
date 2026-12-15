@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { store } from './store.js';
 
 const SCENE_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public', 'scenes');
 
@@ -31,9 +32,49 @@ export function sceneConfig(sceneId) {
   return file ? readJson(file) : null;
 }
 
-export function sceneEvents(sceneId) {
+// 교사가 장면 관리에서 정한 것: 끈 미션(단계)·깜짝 상황·직원, 직접 추가한 깜짝 상황
+export function adminOf(sceneId) {
+  const a = store.sceneAdmin[sceneId] || {};
+  return { offSteps: a.offSteps || [], offEvents: a.offEvents || [], offPeople: a.offPeople || [], custom: a.custom || [] };
+}
+
+// 장면 파일의 깜짝 상황 + 교사가 추가한 것 (켜기·끄기 상관없이 전부)
+export function allSceneEvents(sceneId) {
   const list = sceneConfig(sceneId)?.events;
-  return Array.isArray(list) ? list.filter((e) => e && e.id && (e.step || e.mark) && e.enabled !== false) : [];
+  const base = Array.isArray(list) ? list.filter((e) => e && e.id && (e.step || e.mark) && e.enabled !== false) : [];
+  return [...base, ...adminOf(sceneId).custom.map((c) => ({ ...c, custom: true }))];
+}
+
+// 이번 회차에 쓸 수 있는 깜짝 상황 (교사가 끈 것은 빼요)
+export function sceneEvents(sceneId) {
+  const off = adminOf(sceneId).offEvents;
+  return allSceneEvents(sceneId).filter((e) => !off.includes(e.id));
+}
+
+// 끌 수 있는 미션: 말하기 단계만 (장소 이동·누르기 단계는 장면 진행에 필요해요). 첫 단계와 마지막 인사는 남겨요.
+export function canToggleStep(scene, step) {
+  const i = scene.steps.indexOf(step);
+  return step.type === 'speak' && i > 0 && i < scene.steps.length - 1;
+}
+
+// 교사가 쓴 깜짝 상황 문장으로 말하기 단계를 만들어요
+export function customEventStep(scene, c) {
+  const npc = scene.steps.find((s) => s.id === c.after)?.npc || scene.steps.find((s) => s.npc)?.npc;
+  const words = String(c.examples || '').split(/[,，]/).map((w) => w.trim()).filter(Boolean);
+  return {
+    npc,
+    name: c.name,
+    task: `직원이 말해요. 잘 듣고 알맞게 대답해요.`,
+    npcOpening: c.line,
+    npcSimple: c.line,
+    hint1: `${c.goodAction}. 어떻게 말하면 좋을까요?`,
+    hint2: words[0] ? `${words[0]}.` : '네, 알겠어요.',
+    criterion: `${c.goodAction}. (교사가 정한 바람직한 행동)`,
+    npcOnDone: '네, 알겠어요.',
+    npcRedirect: c.line,
+    keywords: words.length ? words : ['알겠', '네', '괜찮'],
+    partial: ['네', '예'],
+  };
 }
 
 // 이번 회차에 나올 깜짝 상황 고르기 (3~4단계에서만, 교사가 끄면 안 나와요)
@@ -46,9 +87,10 @@ export function pickEvent(sceneId, { level, enabled = true, force } = {}) {
   return list[Math.floor(Math.random() * list.length)];
 }
 
-export function stepsFor(scene, { level = 2, eventId = null } = {}) {
+export function stepsFor(scene, { level = 2, eventId = null, keepAll = false } = {}) {
   const fast = level >= 3;
-  let steps = scene.steps.map((s) => {
+  const off = keepAll ? [] : adminOf(scene.id).offSteps;
+  let steps = scene.steps.filter((s) => !(off.includes(s.id) && canToggleStep(scene, s))).map((s) => {
     const x = { ...s };
     if (fast) {
       if (x.npcOpeningFast) x.npcOpening = x.npcOpeningFast;
@@ -58,7 +100,8 @@ export function stepsFor(scene, { level = 2, eventId = null } = {}) {
     delete x.npcOnDoneFast;
     return x;
   });
-  const ev = eventId ? sceneEvents(scene.id).find((e) => e.id === eventId) : null;
+  let ev = eventId ? allSceneEvents(scene.id).find((e) => e.id === eventId) : null;
+  if (ev?.custom) ev = { ...ev, step: customEventStep(scene, ev) };
   if (ev) {
     for (const [sid, patch] of Object.entries(ev.override || {})) {
       const t = steps.find((s) => s.id === sid);

@@ -49,3 +49,28 @@ export function withDefaults(student) {
   const settings = student.settings || {};
   return { ...student, settings: { ...settings, sensory: cleanSensory(settings.sensory || {}), practice: cleanPractice(settings.practice || {}) } };
 }
+
+// 학생 프로필 (교사가 학생 페이지에서 바로 고쳐요)
+// gradeStage: 학년 단계(교육과정 단계), iepGoal: IEP 목표 문장, iepTarget: 혼자 해내기 기준(%),
+// favorites: 좋아하는 물건, commMode: 의사소통 방식
+export const COMM_MODES = ['말하기', '그림 카드', '둘 다'];
+export const GRADE_STAGES = ['중1', '중2', '중3', '고1', '고2', '고3', '전공과'];
+export function cleanProfile(x = {}, base = {}) {
+  const str = (v, n, d) => (typeof v === 'string' ? v.trim().slice(0, n) : d);
+  const out = {
+    name: str(x.name, 20, base.name) || base.name,
+    avatar: str(x.avatar, 4, base.avatar) || base.avatar || '🙂',
+    gradeStage: GRADE_STAGES.includes(x.gradeStage) ? x.gradeStage : base.gradeStage || '중1',
+    iepGoal: str(x.iepGoal, 200, base.iepGoal) ?? '장면 단계 중 80% 이상 혼자 해내기',
+    iepTarget: Number.isInteger(x.iepTarget) && x.iepTarget >= 10 && x.iepTarget <= 100 ? x.iepTarget : base.iepTarget ?? 80,
+    favorites: Array.isArray(x.favorites) ? x.favorites.map((f) => String(f).trim().slice(0, 20)).filter(Boolean).slice(0, 8) : base.favorites || [],
+    commMode: COMM_MODES.includes(x.commMode) ? x.commMode : base.commMode || '말하기',
+  };
+  if (!out.name) delete out.name;
+  return out;
+}
+export function newStudentId(list) {
+  let n = list.length + 1;
+  while (list.some((s) => s.id === 's' + n)) n++;
+  return 's' + n;
+}

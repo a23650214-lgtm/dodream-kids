@@ -9,7 +9,16 @@ const RECORDS_FILE = path.join(DATA_DIR, 'records.json');
 const SEED_FILE = path.join(DATA_DIR, 'demo-seed.json');
 
 function emptyDb() {
-  return { students: [], sessions: [] };
+  return { classInfo: { name: '우리 반' }, lesson: null, sceneAdmin: {}, students: [], sessions: [] };
+}
+// 예전 파일에도 새 칸이 있게 채워요
+function fill(d) {
+  d.classInfo ||= { name: '우리 반' };
+  d.lesson ??= null;
+  d.sceneAdmin ||= {};
+  d.students ||= [];
+  d.sessions ||= [];
+  return d;
 }
 
 function load() {
@@ -27,7 +36,7 @@ function load() {
   return emptyDb();
 }
 
-const db = load();
+const db = fill(load());
 let saveTimer = null;
 
 function saveSoon() {
@@ -77,11 +86,49 @@ export const store = {
     saveSoon();
     return s;
   },
+  addStudent(st) {
+    db.students.push(st);
+    saveSoon();
+    return st;
+  },
+  // 학생과 그 학생의 기록을 모두 지워요
+  removeStudent(id) {
+    db.students = db.students.filter((s) => s.id !== id);
+    db.sessions = db.sessions.filter((s) => s.studentId !== id);
+    saveSoon();
+  },
+  // 반 이름, 오늘 수업, 장면 관리 설정
+  get classInfo() {
+    return db.classInfo;
+  },
+  get lesson() {
+    return db.lesson;
+  },
+  get sceneAdmin() {
+    return db.sceneAdmin;
+  },
+  update(fn) {
+    fn(db);
+    saveSoon();
+  },
+  exportAll() {
+    return JSON.parse(JSON.stringify(db));
+  },
+  // 연습 기록 지우기 (학생 목록은 남겨요. withStudents면 학생도 지워요)
+  clearRecords({ withStudents = false } = {}) {
+    db.sessions = [];
+    db.lesson = null;
+    if (withStudents) db.students = [];
+    saveSoon();
+  },
   // 시연용 예시로 되돌리기 (교사 화면 버튼에서 사용)
   resetToDemo() {
-    const fresh = fs.existsSync(SEED_FILE) ? JSON.parse(fs.readFileSync(SEED_FILE, 'utf8')) : emptyDb();
+    const fresh = fill(fs.existsSync(SEED_FILE) ? JSON.parse(fs.readFileSync(SEED_FILE, 'utf8')) : emptyDb());
     db.students = fresh.students;
     db.sessions = fresh.sessions;
+    db.classInfo = fresh.classInfo;
+    db.lesson = fresh.lesson;
+    db.sceneAdmin = fresh.sceneAdmin;
     saveSoon();
   },
 };

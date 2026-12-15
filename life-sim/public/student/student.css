@@ -239,3 +239,14 @@ body { overflow: hidden; touch-action: none; -webkit-user-select: none; user-sel
 /* 깜짝 상황 표시 · 안전 문구 */
 #taskText[data-event]:not([data-event=''])::before { content: attr(data-event); display: inline-block; margin-right: 8px; padding: 2px 10px; border-radius: 999px; background: #fef3c7; color: #92400e; font-size: 0.6em; vertical-align: middle; }
 .done-safety { margin: 4px 0 14px; padding: 12px 16px; border-radius: 14px; background: #fff7ed; border: 2px solid #fdba74; color: #9a3412; font-weight: 700; font-size: 20px; }
+
+/* 오늘 미션 장면 */
+.pick-card.mission { outline: 4px solid #ffbf47; position: relative; }
+.mission-tag { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: #ffbf47; color: #1f2a37; font-size: 15px; font-weight: 800; padding: 3px 12px; border-radius: 999px; white-space: nowrap; }
+/* 선생님이 쉬기를 권해요 */
+.break-ask { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(20, 28, 40, 0.35); z-index: 40; }
+.break-ask.hidden { display: none; }
+.break-ask-card { background: #fff; border-radius: 22px; padding: 24px 28px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.2); max-width: 90%; }
+.break-ask-card p { font-size: 22px; font-weight: 700; margin: 6px 0 18px; }
+.break-ask-ico { font-size: 44px; }
+.break-ask-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }

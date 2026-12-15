@@ -53,6 +53,7 @@ export class Game {
     const token = ++this.token;
     const step = this.step;
     this.st = { startedAt: new Date().toISOString(), startedMs: Date.now(), hintLevel: 0, done: false, misses: 0 };
+    this.waitingSince = null;
     this._hintArm = null;
     this.ui.setTask(step, i, this.scene.steps.length);
     this.ui.hideHint();
@@ -112,6 +113,8 @@ export class Game {
       if (token !== this.token) return;
     }
     this.promptEndAt = performance.now();
+    this.waitingSince = Date.now();
+    this.pushLive();
     this.listenLoop(token);
   }
 
@@ -158,6 +161,7 @@ export class Game {
 
   onSpeechStart(token) {
     if (token !== this.token) return;
+    this.waitingSince = null;
     this.clearHintTimer();
     this.ui.setMic('hearing');
   }
@@ -204,12 +208,14 @@ export class Game {
     await this.npcSay(npcId, resp.npcSay, { log: false });
     if (token !== this.token) return true;
     this.promptEndAt = performance.now();
+    this.waitingSince = resp.stepDone ? null : Date.now();
     if (resp.stepDone) {
       this.completeStep({ npcSpoke: true });
       return true;
     }
     if (a.fit === '맞지 않음') {
       this.st.misses++;
+      this.pushLive();
       await this.giveHint(token);
     }
     return false;
@@ -296,6 +302,50 @@ export class Game {
     }
     // 2단계 뒤에도 말이 없으면 예시를 한 번 더 읽어 줘요 (단계는 그대로)
     if (token === this.token && step.type === 'speak' && interrupt) this.armSpeakHint(token);
+  }
+
+  // ── 교사가 바로 돕기 (교사 화면에서 보낸 것) ──────────────
+  // 힌트: 교사가 쓴 문장을 직원이 말해 줘요. 이 단계는 '힌트' 결과로 기록돼요.
+  async teacherHint(text) {
+    if (this.finished || !this.step || this.st?.done) return;
+    if (this.brk) this.endBreak();
+    const token = this.token;
+    this.clearHintTimer();
+    this.st.hintLevel = Math.max(1, this.st.hintLevel);
+    this.teacherHelps = (this.teacherHelps || 0) + 1;
+    let resolvePause;
+    this.pause = new Promise((r) => (resolvePause = r));
+    this.voice.stopListening();
+    this.ui.cancelTyped?.();
+    try {
+      const npcId = this.npcIdFor();
+      if (this.step.type === 'speak' && npcId && this.nearNpc(npcId)) await this.npcSay(npcId, text, { log: false });
+      else {
+        this.ui.showHint(1, text);
+        await this.guide(text, 'teacher', { log: false });
+      }
+    } finally {
+      this.pause = null;
+      resolvePause();
+    }
+    if (token !== this.token) return;
+    this.promptEndAt = performance.now();
+    if (this.step.type === 'speak') {
+      this.waitingSince = Date.now();
+      this.armSpeakHint(token);
+    }
+    this.pushLive();
+  }
+  // 난이도 한 단계 낮추기: 직원이 더 천천히, 끝까지 말해요 (남은 단계의 말도 바꿔요)
+  teacherEasier(to, stepDefs) {
+    this.level = to;
+    this.voice.npcRate = { 1: 0.78, 2: 0.86, 3: 1.0, 4: 1.1 }[to] || 0.88;
+    this.teacherHelps = (this.teacherHelps || 0) + 1;
+    if (Array.isArray(stepDefs)) {
+      const byId = Object.fromEntries(stepDefs.map((d) => [d.id, d]));
+      this.scene.steps = this.scene.steps.map((st, k) => (k > this.i && byId[st.id] ? byId[st.id] : k === this.i && byId[st.id] ? { ...st, npcSimple: byId[st.id].npcSimple, npcRedirect: byId[st.id].npcRedirect } : st));
+    }
+    this.pushLive();
   }
 
   // ── 다시 듣기 ──────────────────────────────────────
@@ -561,6 +611,10 @@ export class Game {
         stepCount: this.scene.steps.length,
         stepNames: this.scene.steps.map((x) => x.name),
         stepName: step?.name || '',
+        stepId: step?.id || null,
+        misses: this.st?.misses || 0,
+        waitingSince: this.waitingSince || null,
+        teacherHelps: this.teacherHelps || 0,
         stepType: step?.type,
         stepStartedAt: this.st?.startedMs,
         hintLevel: this.st?.hintLevel || 0,

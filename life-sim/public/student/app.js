@@ -47,6 +47,8 @@ let student = null;
 let scenes = [];
 let currentScene = null;
 let textMode = params.has('type') || !voice.sttSupported;
+let lesson = { active: false, mission: null }; // 오늘 수업 미션 (교사가 정해요)
+let teacherES = null; // 교사 화면이 보내는 것 (힌트 · 쉬기 권하기 · 난이도 낮추기)
 
 function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.classList.toggle('hidden', s.id !== id);
@@ -89,15 +91,8 @@ function pickStudent(s) {
   applySensory(s.settings.sensory);
   $('#whoChip').textContent = `${s.avatar} ${s.name}`;
   $('#playWho').textContent = `${s.avatar} ${s.name}`;
-  const list = $('#sceneList');
-  list.innerHTML = '';
-  for (const sc of scenes) {
-    const b = document.createElement('button');
-    b.className = 'pick-card';
-    b.innerHTML = `<span class="avatar">${sc.emoji}</span>${sc.name}<small>${sc.steps.length}단계</small>`;
-    b.onclick = () => openScene(sc);
-    list.append(b);
-  }
+  renderSceneList();
+  connectTeacher(s.id);
   show('scenes');
   api.post('/api/live', { studentId: s.id, online: true, sceneId: null, sceneName: '장면 고르는 중', stepName: '', finished: false }).catch(() => {});
   if (params.get('scene')) {
@@ -107,9 +102,60 @@ function pickStudent(s) {
 }
 $('#backToPick').onclick = () => show('pick');
 
+// 장면 고르기: 오늘 미션 장면을 맨 앞에 크게 보여 줘요
+function renderSceneList() {
+  const list = $('#sceneList');
+  list.innerHTML = '';
+  const m = lesson.active ? lesson.mission : null;
+  const order = m ? [...scenes].sort((a, b) => (b.id === m.sceneId) - (a.id === m.sceneId)) : scenes;
+  for (const sc of order) {
+    const b = document.createElement('button');
+    const mine = m?.sceneId === sc.id;
+    b.className = 'pick-card' + (mine ? ' mission' : '');
+    b.innerHTML = `${mine ? '<span class="mission-tag">⭐ 오늘 미션</span>' : ''}<span class="avatar">${sc.emoji}</span>${sc.name}<small>${sc.steps.length}단계</small>`;
+    b.onclick = () => openScene(sc);
+    list.append(b);
+  }
+}
+
+// 교사 화면과 연결: 수업 시작/끝, 교사가 보낸 도움
+function connectTeacher(studentId) {
+  teacherES?.close();
+  teacherES = new EventSource(`/api/student-events?studentId=${encodeURIComponent(studentId)}`);
+  teacherES.addEventListener('lesson', (e) => {
+    lesson = JSON.parse(e.data);
+    if (!$('#scenes').classList.contains('hidden')) renderSceneList();
+  });
+  teacherES.addEventListener('command', (e) => {
+    const c = JSON.parse(e.data);
+    if (!game || game.finished) return;
+    if (c.kind === 'hint') game.teacherHint(c.text);
+    else if (c.kind === 'easier') {
+      game.teacherEasier(c.to, c.stepDefs);
+      ui.praise?.('🐢 직원이 더 천천히 말해 줄 거예요.');
+    } else if (c.kind === 'break') $('#breakAsk').classList.remove('hidden');
+  });
+}
+// 선생님이 쉬기를 권했어요: 학생이 고를 수 있게 (억지로 멈추지 않아요)
+$('#breakAskYes').onclick = () => {
+  $('#breakAsk').classList.add('hidden');
+  $('#breakBtn').click();
+};
+$('#breakAskNo').onclick = () => $('#breakAsk').classList.add('hidden');
+
 // ── 2) 장면 열기 ─────────────────────────────────────
+// 교사가 장면 관리에서 끈 직원은 빼요 (모두 꺼져 있으면 원래대로)
+function onlyOn(role, roleId, off) {
+  if (!role?.variants) return role;
+  const v = Object.fromEntries(Object.entries(role.variants).filter(([id]) => !off.includes(`${roleId}/${id}`)));
+  if (!Object.keys(v).length) return role;
+  return { ...role, variants: v, default: v[role.default] ? role.default : Object.keys(v)[0] };
+}
+let conditions = {};
+
 async function openScene(sc) {
   currentScene = sc;
+  conditions = {};
   show('play');
   ui.reset();
   ambience.stop();
@@ -130,13 +176,16 @@ async function openScene(sc) {
     const cfg = await api.get(`/scenes/${panoFile}`);
     // 직원 사진 정하기 (장면 설정의 people) → 3D 계산대의 사람 그림 + 대화 화면
     const chosen = {};
+    const offPeople = await api.get(`/api/scenes/${sc.id}/off-people`).catch(() => []);
     for (const n of Object.values(cfg.nodes)) {
       const npc = n.npc;
-      const role = npc?.person && cfg.people?.[npc.person];
+      const role = npc?.person && onlyOn(cfg.people?.[npc.person], npc.person, offPeople);
       if (!role) continue;
+      const lv = (lesson.active && lesson.mission?.sceneId === sc.id ? lesson.mission.level : null) ?? student.settings.practice?.level;
       const person = pickPerson(role, {
-        level: student.settings.practice?.level,
-        personality: null,
+        level: Number(params.get('level')) || lv,
+        // 3~4단계에서는 가끔 바쁜 직원이 나와요 (교사가 장면 관리에서 끌 수 있어요)
+        personality: Math.random() < 0.5 ? '바쁨' : null,
         override: params.get(npc.person),
       });
       if (!person) continue;
@@ -144,6 +193,10 @@ async function openScene(sc) {
       chosen[npc.id] = person;
     }
     talkView.setPeople(chosen);
+    conditions = {
+      staff: Object.values(chosen)[0]?.name || null,
+      item: Object.values(cfg.steps || {}).find((x) => x.inventory)?.inventory.replace(/^\S+\s/, '') || null,
+    };
     if (!panoWorld) panoWorld = new PanoWorld($('#pano'));
     world3d?.setActive(false);
     panoWorld.setActive(true);
@@ -203,6 +256,8 @@ async function openScene(sc) {
       sensory,
       level: Number(params.get('level')) || undefined, // 시연용: ?level=4
       event: params.get('event') || undefined, // 시연용: ?event=품절 id
+      staff: conditions.staff,
+      item: conditions.item,
     });
     ambience.start(sc.id, session.sensory?.soundLevel ?? sensory.soundLevel);
     $('#quieterBtn').disabled = ambience.level === 0;
@@ -276,6 +331,8 @@ $('#quieterBtn').onclick = () => {
 };
 
 function leaveScene() {
+  $('#breakAsk').classList.add('hidden');
+  renderSceneList();
   talkView.exit({ instant: true });
   clearInterval(breathT);
   $('#breakOverlay').classList.add('hidden');

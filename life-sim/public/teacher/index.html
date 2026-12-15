@@ -8,62 +8,33 @@
   <link rel="stylesheet" href="./teacher.css" />
 </head>
 <body>
-  <header class="top">
-    <h1>🧑‍🏫 교사 화면</h1>
-    <nav class="tabs" role="tablist">
-      <button class="tab on" data-tab="live">수업 중 실시간</button>
-      <button class="tab" data-tab="report">수업 후 리포트</button>
-      <button class="tab" data-tab="settings">학생 설정</button>
+  <div class="shell">
+    <!-- 왼쪽 메뉴 -->
+    <nav class="side" aria-label="교사 화면 메뉴">
+      <div class="brand">🧑‍🏫 교사 화면<small id="className"></small></div>
+      <a class="nav" href="#today" data-view="today"><span class="ico">📋</span>오늘 수업<span id="navStuck" class="nav-badge hidden"></span></a>
+      <a class="nav" href="#students" data-view="students"><span class="ico">👤</span>학생</a>
+      <a class="nav" href="#report" data-view="report"><span class="ico">📊</span>리포트</a>
+      <a class="nav" href="#scenes" data-view="scenes"><span class="ico">🎬</span>장면 관리</a>
+      <a class="nav" href="#settings" data-view="settings"><span class="ico">⚙️</span>설정</a>
+      <div class="side-foot">
+        <span class="badge-privacy">🔒 음성은 저장하지 않아요</span>
+        <span id="aiMode" class="badge-ai"></span>
+        <span id="conn" class="badge-conn">연결 중…</span>
+      </div>
     </nav>
-    <div class="top-badges">
-      <span class="badge-privacy">🔒 음성은 저장하지 않아요</span>
-      <span id="aiMode" class="badge-ai"></span>
-      <span id="conn" class="badge-conn">연결 중…</span>
-    </div>
-  </header>
 
-  <main>
-    <p class="privacy-note">🔒 학생 음성(녹음)은 저장하지 않아요. 음성 인식으로 바뀐 <b>글자</b>와 <b>분석 결과</b>만 이 컴퓨터의 파일에 저장해요.
-      <span class="badge-demo">시연용 예시</span> 표시가 있는 학생과 기록은 시연을 위해 만든 가상의 자료예요.
-      <br>🧑‍💼 직원 이미지는 Google Flow로 만든 가상 인물이에요. 실제 인물이 아니에요.</p>
-
-    <!-- 수업 중 실시간 -->
-    <section id="tab-live">
-      <div class="section-head">
-        <h2>수업 중 실시간</h2>
-        <div class="legend-inline">
-          <span class="lg lg-warn">주의: 30초 이상 머묾 또는 힌트</span>
-          <span class="lg lg-alert">살펴보기: 60초 이상 머묾, 따라 말하기 예시, 힌트 3번 이상</span>
-        </div>
-      </div>
-      <div id="cards" class="cards"></div>
-    </section>
-
-    <!-- 수업 후 리포트 -->
-    <section id="tab-report" class="hidden">
-      <div class="filters">
-        <div class="filter"><span class="flabel">학생</span><div id="fStudent" class="pills"></div></div>
-        <div class="filter"><span class="flabel">장면</span><div id="fScene" class="pills"></div></div>
-      </div>
-      <div id="report"></div>
-      <div class="report-foot">
-        <button id="resetDemo" class="btn secondary">↺ 시연용 예시 기록으로 되돌리기</button>
-      </div>
-    </section>
-    <!-- 학생 설정 -->
-    <section id="tab-settings" class="hidden">
-      <div class="filters">
-        <div class="filter"><span class="flabel">학생</span><div id="sStudent" class="pills"></div></div>
-        <div class="filter"><span class="flabel">설정</span><div class="pills">
-          <button class="pill subtab" data-sub="practice">🎯 연습 단계</button>
-          <button class="pill subtab" data-sub="sensory">🎧 감각</button>
-        </div></div>
-      </div>
-      <div id="settingsBody"></div>
-    </section>
-  </main>
+    <main id="main">
+      <section id="view-today" class="view"></section>
+      <section id="view-students" class="view hidden"></section>
+      <section id="view-report" class="view hidden"></section>
+      <section id="view-scenes" class="view hidden"></section>
+      <section id="view-settings" class="view hidden"></section>
+    </main>
+  </div>
 
   <div id="tooltip" class="tooltip hidden"></div>
-  <script type="module" src="./teacher.js"></script>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
