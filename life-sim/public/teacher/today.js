@@ -308,7 +308,21 @@ function paintCards() {
   // 바뀐 것이 있을 때만 다시 그려요 (누르는 중에 카드가 바뀌지 않게)
   if (box._html !== html) {
     box._html = html;
+    // 순서가 바뀐 카드는 제자리에서 부드럽게 옮겨 가요 (막힌 학생이 맨 위로 올라오는 게 눈에 보이게)
+    const before = new Map([...box.querySelectorAll('[data-open]')].map((el) => [el.dataset.open, el.getBoundingClientRect()]));
     box.innerHTML = html;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!still && before.size) {
+      for (const el of box.querySelectorAll('[data-open]')) {
+        const a = before.get(el.dataset.open);
+        if (!a) continue;
+        const b = el.getBoundingClientRect();
+        const dx = a.left - b.left;
+        const dy = a.top - b.top;
+        if (Math.abs(dx) < 2 && Math.abs(dy) < 2) continue;
+        el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      }
+    }
   }
   root.querySelectorAll('[data-open]').forEach((b) => (b.onclick = () => openDrawer(b.dataset.open)));
 }

@@ -2127,7 +2127,7 @@
       "lessonId": "2026-11-16T09:00:00.000Z",
       "conditions": {
         "staff": "다정한 직원",
-        "item": "딸기우유"
+        "item": "라면"
       },
       "teacherActions": [],
       "event": null,
@@ -3255,7 +3255,7 @@
       "lessonId": "2026-11-18T09:00:00.000Z",
       "conditions": {
         "staff": "다정한 직원",
-        "item": "과자"
+        "item": "물"
       },
       "teacherActions": [],
       "event": null,
@@ -3515,7 +3515,7 @@
       "lessonId": "2026-11-18T09:00:00.000Z",
       "conditions": {
         "staff": "다정한 직원",
-        "item": "딸기우유"
+        "item": "라면"
       },
       "teacherActions": [],
       "event": null,
@@ -9178,7 +9178,7 @@
       "lessonId": "2026-11-27T09:00:00.000Z",
       "conditions": {
         "staff": "다정한 직원",
-        "item": "과자"
+        "item": "물"
       },
       "teacherActions": [],
       "event": null,
@@ -10678,7 +10678,7 @@
       "lessonId": "2026-11-30T09:00:00.000Z",
       "conditions": {
         "staff": "다정한 직원",
-        "item": "딸기우유"
+        "item": "라면"
       },
       "teacherActions": [],
       "event": null,
@@ -13978,7 +13978,7 @@
       "lessonId": "2026-12-04T09:00:00.000Z",
       "conditions": {
         "staff": "다정한 직원",
-        "item": "과자"
+        "item": "물"
       },
       "teacherActions": [],
       "event": null,
@@ -14855,7 +14855,7 @@
       "lessonId": "2026-12-04T09:00:00.000Z",
       "conditions": {
         "staff": "다정한 직원",
-        "item": "딸기우유"
+        "item": "라면"
       },
       "teacherActions": [],
       "event": {
@@ -16487,7 +16487,7 @@
       "lessonId": "2026-12-07T09:00:00.000Z",
       "conditions": {
         "staff": "다정한 직원",
-        "item": "과자"
+        "item": "물"
       },
       "teacherActions": [],
       "event": {
@@ -17906,7 +17906,7 @@
       "lessonId": "2026-12-09T09:00:00.000Z",
       "conditions": {
         "staff": "바쁜 직원",
-        "item": "딸기우유"
+        "item": "라면"
       },
       "teacherActions": [],
       "event": {
@@ -18616,7 +18616,7 @@
       "previewed": false,
       "lessonId": "2026-12-11T09:00:00.000Z",
       "conditions": {
-        "staff": "다정한 직원",
+        "staff": "바쁜 직원",
         "item": "우유"
       },
       "teacherActions": [],
@@ -19370,7 +19370,7 @@
       "lessonId": "2026-12-11T09:00:00.000Z",
       "conditions": {
         "staff": "다정한 직원",
-        "item": "딸기우유"
+        "item": "라면"
       },
       "teacherActions": [],
       "event": null,
@@ -19821,8 +19821,8 @@
       "previewed": false,
       "lessonId": "2026-12-14T09:00:00.000Z",
       "conditions": {
-        "staff": "다정한 직원",
-        "item": "딸기우유"
+        "staff": "바쁜 직원",
+        "item": "라면"
       },
       "teacherActions": [],
       "event": null,
@@ -20586,7 +20586,7 @@
       "lessonId": "2026-12-14T09:00:00.000Z",
       "conditions": {
         "staff": "다정한 직원",
-        "item": "딸기우유"
+        "item": "라면"
       },
       "teacherActions": [],
       "event": null,

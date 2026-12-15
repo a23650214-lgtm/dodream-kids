@@ -1,8 +1,9 @@
 node_modules/
 .env
 data/records.json
-video/
+/video/
 tools/render-store/tex/
 tools/render-store/props/
 tools/render-store/__pycache__/
 tools/video/work/
+tools/video/out/

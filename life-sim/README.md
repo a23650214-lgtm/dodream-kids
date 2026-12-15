@@ -133,3 +133,18 @@ public/teacher/  app.js(메뉴·실시간 연결) today.js(오늘 수업) studen
                  scenes-admin.js(장면 관리) settings-page.js(설정) town-admin.js(지도·비밀번호 관리) common.js(공통 계산) charts.js(그래프)
 data/     demo-seed.json(시연용 예시) records.json(실제 기록, git 제외)
 ```
+
+## 3분 시연 영상 만들기 (`tools/video/`)
+화면 녹화부터 편집까지 명령어로 해요. 결과: `tools/video/out/demo.mp4` (1920×1080, 30fps, H.264) + `demo.srt` (자막).
+
+1. 서버를 켜요: `npm start`
+2. 화면을 녹화해요 (약 10분): `npm run video:record`
+3. 저화질 미리보기 (약 7분): `npm run video:preview` → `tools/video/out/demo-preview.mp4`
+4. 최종본: `npm run video`
+
+- **서비스 이름 바꾸기**: `tools/video/config.json`의 `serviceName`만 바꾸고 4번을 다시 실행하면 로고·자막·내레이션이 모두 바뀌어요.
+- **배경음악 바꾸기**: `assets/video/bgm.mp3`를 넣고 4번을 다시 실행해요. 없으면 직접 합성한 임시 음악을 써요.
+- 장면 순서·길이·이름표·확대 위치는 `tools/video/timeline.cjs`에 있어요.
+- 녹화는 **시연 모드**(`?demo=1`)로 해요. 학생 말소리는 합성 음성이 대신 말하고, 화면에는 음성 인식과 똑같이 글자가 나와요.
+- 녹화할 때 `.env`에 API 키가 없으면 'AI 없이 연습 모드'로 녹화돼요. 키를 넣고 다시 녹화하면 실제 AI 대답이 들어가요.
+- 녹화 전에 시연용 예시 데이터로 되돌리고, 끝나면 다시 되돌려요 (`/api/demo/reset`).

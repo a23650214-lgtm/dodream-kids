@@ -93,7 +93,9 @@ function offlineJudge(step, text, history) {
 
   const lastNpc = [...(history || [])].reverse().find((x) => x.speaker === 'npc')?.text || step.npcOpening || '';
   const reask = /다시|뭐라고|못 들|모르겠|천천히|한 번 더|한번 더|네\?$|예\?$/.test(t);
-  if (has(step.keywords)) {
+  // "다시 말해 주세요"처럼 다시 말해 달라는 부탁은 "주세요"가 들어 있어도 대답이 아니에요
+  const clearReask = /다시 (한 ?번 )?말해|뭐라고|못 들었|천천히 (다시 )?말해|한 ?번 더 말해/.test(t);
+  if (has(step.keywords) && !clearReask) {
     return {
       npc_say: step.npcOnDone || '네, 좋아요.',
       step_done: true,

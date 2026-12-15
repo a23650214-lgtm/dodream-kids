@@ -5,7 +5,10 @@
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",
-    "dev": "node --watch server/index.js"
+    "dev": "node --watch server/index.js",
+    "video:record": "cd tools/video && node rec-intro.cjs && node rec-student.cjs && node rec-levels.cjs && node rec-teacher.cjs",
+    "video": "cd tools/video && node compose.cjs",
+    "video:preview": "cd tools/video && node compose.cjs --preview"
   },
   "author": "",
   "license": "ISC",

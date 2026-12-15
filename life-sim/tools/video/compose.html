@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>시연 영상 합성 화면</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+  body { font-family: 'Noto Sans CJK KR', 'Noto Sans KR', sans-serif; color: #fff; word-break: keep-all; }
+  #stage { position: absolute; inset: 0; overflow: hidden; background: #0b1220; }
+  .layer { position: absolute; inset: 0; overflow: hidden; display: none; will-change: transform, opacity, filter; }
+  .part { position: absolute; inset: 0; display: none; overflow: hidden; }
+  .cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  .cam img { width: 1920px; height: 1080px; display: block; }
+  .tag { position: absolute; left: 50%; bottom: 210px; transform: translateX(-50%); background: #ffd166; color: #1b1f2a; font-weight: 900; font-size: 64px; padding: 14px 44px; border-radius: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+
+  /* 4칸 화면 */
+  .grid { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px; background: #0b1220; padding: 8px; }
+  .cell { position: relative; overflow: hidden; border-radius: 14px; background: #000; }
+  .cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cell .nm { position: absolute; left: 18px; bottom: 16px; background: rgba(11,18,32,.86); color: #fff; font-weight: 800; font-size: 38px; padding: 6px 22px; border-radius: 14px; border-left: 8px solid #ffd166; }
+
+  /* 기능 이름표 */
+  #labels { position: absolute; left: 56px; bottom: 176px; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 14px; z-index: 20; }
+  .lab { display: inline-flex; align-items: center; gap: 16px; background: rgba(11,18,32,.9); color: #fff; font-weight: 900; font-size: 50px; padding: 12px 34px 12px 22px; border-radius: 20px; box-shadow: 0 12px 30px rgba(0,0,0,.35); transform-origin: 0 50%; }
+  .lab::before { content: ''; width: 18px; height: 18px; border-radius: 50%; background: #ffd166; box-shadow: 0 0 0 6px rgba(255,209,102,.28); }
+
+  /* 자막 */
+  #sub { position: absolute; left: 0; right: 0; bottom: 56px; display: flex; justify-content: center; z-index: 30; pointer-events: none; }
+  #sub span { max-width: 1680px; text-align: center; font-weight: 900; font-size: 58px; line-height: 1.32; color: #fff; padding: 10px 34px 14px; border-radius: 18px; background: rgba(0,0,0,.62);
+    text-shadow: 0 3px 0 #000, 0 -2px 0 #000, 3px 0 0 #000, -3px 0 0 #000, 0 0 12px rgba(0,0,0,.7); }
+
+  /* 작은 안내 */
+  #note { position: absolute; right: 24px; bottom: 10px; z-index: 25; background: rgba(255,255,255,.92); color: #3b2f63; font-weight: 800; font-size: 24px; padding: 4px 18px; border-radius: 999px; border: 3px solid #b9a7ff; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 40; pointer-events: none; }
+
+  /* 카드 화면 공통 */
+  .card { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .navy { background: radial-gradient(1200px 700px at 50% 35%, #1d2a4a 0%, #0b1220 70%); }
+
+  /* 첫 장면 */
+  .intro { background: #000; }
+  .intro .bgimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .intro .shade { position: absolute; inset: 0; background: radial-gradient(1100px 650px at 50% 50%, rgba(0,0,0,.05), rgba(0,0,0,.55)); }
+  .intro .lines { position: relative; display: flex; flex-direction: column; gap: 34px; }
+  .intro .l1 { font-size: 84px; font-weight: 800; text-shadow: 0 4px 24px rgba(0,0,0,.8); }
+  .intro .l2 { font-size: 96px; font-weight: 900; color: #ffd166; text-shadow: 0 4px 24px rgba(0,0,0,.8); }
+
+  /* 문제 카드 */
+  .problem .head { font-size: 44px; font-weight: 700; color: #9fb3d9; margin-bottom: 56px; letter-spacing: 2px; }
+  .problem .row { display: flex; gap: 60px; }
+  .pcard { width: 760px; min-height: 420px; background: #fff; color: #1b2233; border-radius: 36px; padding: 56px 54px; text-align: left; box-shadow: 0 30px 80px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 26px; }
+  .pcard .ic { font-size: 110px; line-height: 1; }
+  .pcard .t { font-size: 58px; font-weight: 900; line-height: 1.25; }
+  .pcard .d { font-size: 34px; color: #5b6478; font-weight: 600; line-height: 1.45; }
+  .pcard.b { border-top: 14px solid #ff8f6b; }
+  .pcard.a { border-top: 14px solid #5aa9ff; }
+
+  /* 로고 */
+  .logo { background: radial-gradient(1200px 700px at 50% 40%, #fffaf0 0%, #f3ead7 75%); color: #1b2233; }
+  .mark { width: 260px; height: 260px; border-radius: 64px; background: linear-gradient(150deg, #3b82f6, #1d4ed8); display: grid; place-items: center; box-shadow: 0 30px 70px rgba(29,78,216,.35); margin-bottom: 54px; }
+  .logo .nm { font-size: 136px; font-weight: 900; letter-spacing: -2px; }
+  .logo .tg { font-size: 46px; color: #5b6478; font-weight: 700; margin-top: 18px; }
+
+  /* 성장 그래프 */
+  .growth { background: #f7f5ef; color: #1b2233; justify-content: flex-start; padding-top: 60px; }
+  .growth .ttl { font-size: 62px; font-weight: 900; }
+  .growth .sub2 { font-size: 32px; color: #6b7285; font-weight: 700; margin-top: 8px; }
+  .growth svg { margin-top: 26px; }
+  .growth .lg { display: flex; gap: 34px; font-size: 30px; font-weight: 700; color: #3a4153; margin-top: 6px; }
+  .growth .lg i { display: inline-block; width: 26px; height: 26px; border-radius: 6px; vertical-align: -4px; margin-right: 10px; }
+
+  /* 끝 장면 */
+  .outro .big { font-size: 92px; font-weight: 900; line-height: 1.3; }
+  .outro .big b { color: #ffd166; }
+  .outro .brand { display: flex; align-items: center; gap: 40px; margin-top: 70px; }
+  .outro .brand .mark { width: 150px; height: 150px; border-radius: 38px; margin: 0; }
+  .outro .brand .nm { font-size: 96px; font-weight: 900; }
+  .outro .contest { margin-top: 56px; font-size: 38px; font-weight: 700; color: #c9d5ee; }
+  .outro .track { margin-top: 14px; font-size: 44px; font-weight: 900; color: #ffd166; }
+  .outro .credits { position: absolute; left: 0; right: 0; bottom: 46px; font-size: 26px; color: #9fb3d9; line-height: 1.6; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="layers"></div>
+  <div id="labels"></div>
+  <div id="note" style="display:none"></div>
+  <div id="sub" style="display:none"><span></span></div>
+  <div id="flash"></div>
+</div>
+<script>
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const easeOut = (k) => 1 - Math.pow(1 - k, 3);
+const back = (k) => { const c = 1.9; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+// t 시각에 a~b 구간의 진행 정도 (0~1)
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+
+let P; // 계획 (영상 만들기 프로그램이 넣어 줘요)
+const imgCache = new Map();
+function frameFile(rec, sec) {
+  const R = P.recs[rec];
+  const ms = sec * 1000;
+  let lo = 0, hi = R.t.length - 1;
+  if (ms <= R.t[0]) return R.dir + R.f[0];
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (R.t[mid] <= ms) lo = mid; else hi = mid - 1; }
+  return R.dir + R.f[lo];
+}
+const pending = [];
+function setImg(img, src) {
+  if (img.dataset.src === src) return;
+  img.dataset.src = src;
+  img.src = src;
+  pending.push(img.decode().catch(() => {}));
+}
+function zoomAt(z, t) {
+  if (!z || !z.length) return [0, 0, 1];
+  if (t <= z[0][0]) return z[0].slice(1);
+  for (let i = 0; i < z.length - 1; i++) {
+    const [a, ...A] = z[i];
+    const [b, ...B] = z[i + 1];
+    if (t <= b) { const k = ease(prog(t, a, b)); return A.map((v, j) => v + (B[j] - v) * k); }
+  }
+  return z[z.length - 1].slice(1);
+}
+function applyZoom(el, z) {
+  const [x, y, w] = z;
+  const s = 1 / w;
+  el.style.transform = `scale(${s}) translate(${-x * 1920}px, ${-y * 1080}px)`;
+}
+
+// ── 카드 화면 ─────────────────────────────
+const MARK = `<svg viewBox="0 0 100 100" width="62%" height="62%"><path d="M14 30 L50 12 L86 30 L86 40 L14 40 Z" fill="#ffd166"/><rect x="20" y="40" width="60" height="38" rx="5" fill="#fff"/><rect x="30" y="52" width="16" height="26" rx="3" fill="#1d4ed8"/><path d="M56 50 h20 a5 5 0 0 1 5 5 v10 a5 5 0 0 1 -5 5 h-9 l-7 7 v-7 h-4 a5 5 0 0 1 -5 -5 v-10 a5 5 0 0 1 5 -5z" fill="#ffd166"/><circle cx="61" cy="60" r="2.3" fill="#1b2233"/><circle cx="68" cy="60" r="2.3" fill="#1b2233"/><circle cx="75" cy="60" r="2.3" fill="#1b2233"/></svg>`;
+const CARDS = {
+  intro: {
+    html: () => `<div class="card intro"><img class="bgimg"><div class="shade"></div><div class="lines"><div class="l1">편의점에서 우유 하나 사기.</div><div class="l2">누군가에게는 가장 큰 도전입니다.</div></div></div>`,
+    update(el, t, part) {
+      const img = el.querySelector('.bgimg');
+      const R = P.recs.intro;
+      setImg(img, frameFile('intro', P.introStart + clamp(t / part.dur) * 9.5));
+      const lit = ease(prog(t, 6.6, 11.2));
+      img.style.opacity = lit;
+      img.style.filter = `brightness(${0.25 + 0.75 * lit}) saturate(${0.6 + 0.4 * lit})`;
+      img.style.transform = `scale(${1.12 - 0.08 * t / part.dur})`;
+      el.querySelector('.shade').style.opacity = lit;
+      const l1 = el.querySelector('.l1'), l2 = el.querySelector('.l2');
+      const a = easeOut(prog(t, 0.9, 2.1)), b = easeOut(prog(t, 5.2, 6.4));
+      l1.style.opacity = a; l1.style.transform = `translateY(${(1 - a) * 30}px)`;
+      l2.style.opacity = b; l2.style.transform = `translateY(${(1 - b) * 30}px) scale(${0.96 + 0.04 * b})`;
+    },
+  },
+  problem: {
+    html: () => `<div class="card navy problem"><div class="head">지금 교실의 어려움</div><div class="row">
+      <div class="pcard a"><div class="ic">🏪</div><div class="t">지역사회에서<br>연습할 기회가 적어요</div><div class="d">실제 가게에서 자주, 마음 편히<br>연습하기는 쉽지 않아요.</div></div>
+      <div class="pcard b"><div class="ic">📝</div><div class="t">수업하면서<br>관찰·기록까지</div><div class="d">교사 한 명이 지도와 관찰,<br>기록을 동시에 맡아요.</div></div></div></div>`,
+    update(el, t) {
+      const h = el.querySelector('.head');
+      h.style.opacity = easeOut(prog(t, 0.1, 0.8));
+      el.querySelectorAll('.pcard').forEach((c, i) => {
+        const k = back(prog(t, i ? 7.2 : 0.5, (i ? 7.2 : 0.5) + 0.7));
+        c.style.opacity = clamp(prog(t, i ? 7.2 : 0.5, (i ? 7.2 : 0.5) + 0.35));
+        c.style.transform = `translateY(${(1 - k) * 160}px) rotate(${(1 - k) * (i ? 4 : -4)}deg)`;
+      });
+    },
+  },
+  logo: {
+    html: () => `<div class="card logo"><div class="mark">${MARK}</div><div class="nm">${esc(P.name)}</div><div class="tg">${esc(P.tagline)}</div></div>`,
+    update(el, t) {
+      const k = back(prog(t, 3.3, 4.1));
+      const m = el.querySelector('.mark');
+      m.style.opacity = clamp(prog(t, 3.3, 3.6)); m.style.transform = `scale(${0.5 + 0.5 * k}) rotate(${(1 - k) * -12}deg)`;
+      const n = el.querySelector('.nm');
+      const a = easeOut(prog(t, 3.5, 4.3));
+      n.style.opacity = a; n.style.transform = `translateY(${(1 - a) * 40}px)`;
+      const g = el.querySelector('.tg');
+      g.style.opacity = easeOut(prog(t, 4.2, 5.0));
+      el.style.transform = `scale(${1 + 0.02 * prog(t, 3.3, 7.5)})`;
+    },
+  },
+  growth: {
+    html: () => growthHtml(),
+    update: (el, t) => growthUpdate(el, t),
+  },
+  outro: {
+    html: () => `<div class="card navy outro"><div class="big">가상에서 연습하고,<br><b>현실에서 해냅니다.</b></div>
+      <div class="brand"><div class="mark">${MARK}</div><div class="nm">${esc(P.name)}</div></div>
+      <div class="contest">${esc(P.contest)}</div><div class="track">${esc(P.track)}</div>
+      <div class="credits">${P.credits.map(esc).join('<br>')}</div></div>`,
+    update(el, t) {
+      const big = el.querySelector('.big');
+      const a = easeOut(prog(t, 0.6, 1.6));
+      big.style.opacity = a; big.style.transform = `translateY(${(1 - a) * 40 - 40 * ease(prog(t, 5.6, 6.6))}px) scale(${1 - 0.12 * ease(prog(t, 5.6, 6.6))})`;
+      const br = el.querySelector('.brand');
+      const k = back(prog(t, 6.0, 6.8));
+      br.style.opacity = clamp(prog(t, 6.0, 6.3)); br.style.transform = `scale(${0.6 + 0.4 * k})`;
+      el.querySelector('.contest').style.opacity = easeOut(prog(t, 7.6, 8.4));
+      const tr = el.querySelector('.track');
+      tr.style.opacity = easeOut(prog(t, 8.2, 9.0));
+      el.querySelector('.credits').style.opacity = easeOut(prog(t, 9.4, 10.4));
+      el.style.opacity = 1 - prog(t, 13.2, 14.0);
+    },
+  },
+};
+
+// 성장 그래프: 회차마다 5단계를 받은 도움으로 쌓은 막대 + 혼자 해낸 비율 선
+const COL = { 독립: '#0b5a37', '말 촉진': '#2e8b57', '그림 촉진': '#74c69d', '시범 촉진': '#cdeedb', 미수행: '#d5d9e0' };
+const ORDER = ['독립', '말 촉진', '그림 촉진', '시범 촉진', '미수행'];
+const GX = 160, GY = 150, GW = 1440, GH = 420;
+function growthHtml() {
+  const G = P.growth;
+  const n = G.sessions.length + 1; // 실제 기록 자리 포함
+  const slot = GW / n;
+  const bw = slot * 0.56;
+  const y = (v) => GY + GH - v * GH;
+  let s = `<svg width="1700" height="640" viewBox="0 0 1700 640" font-family="Noto Sans CJK KR" >`;
+  for (const v of [0, 0.5, 1]) s += `<line x1="${GX}" x2="${GX + GW}" y1="${y(v)}" y2="${y(v)}" stroke="#d9d6cc" stroke-width="2"/><text x="${GX - 18}" y="${y(v) + 10}" text-anchor="end" font-size="26" fill="#7a8194" font-weight="700">${v * 5}단계</text>`;
+  // 구간 이름 · 구분선
+  let i0 = 0;
+  G.phases.forEach((ph, pi) => {
+    const x0 = GX + ph.from * slot, x1 = GX + (ph.to + 1) * slot;
+    s += `<text class="ph" data-i="${pi}" x="${(x0 + x1) / 2}" y="${GY - 100}" text-anchor="middle" font-size="32" font-weight="900" fill="#3a4153">${ph.name}</text>`;
+    if (pi) s += `<line class="ph" data-i="${pi}" x1="${x0}" x2="${x0}" y1="${GY - 128}" y2="${GY + GH}" stroke="#8a90a0" stroke-width="3" stroke-dasharray="10 8"/>`;
+  });
+  G.sessions.forEach((ss, i) => {
+    const xi = i < G.realAt ? i : i + 1;
+    const cx = GX + (xi + 0.5) * slot;
+    let acc = 0;
+    s += `<g class="bar" data-i="${i}">`;
+    for (const k of ORDER) {
+      const c = ss.counts[k] || 0;
+      if (!c) continue;
+      const h = (c / 5) * GH;
+      s += `<rect x="${cx - bw / 2}" y="${y(acc / 5) - h + 2}" width="${bw}" height="${h - 3}" rx="6" fill="${COL[k]}"/>`;
+      acc += c;
+    }
+    s += `<text x="${cx}" y="${GY + GH + 40}" text-anchor="middle" font-size="26" fill="#6b7285" font-weight="700">${ss.label}</text></g>`;
+  });
+  // 실제 가게
+  const rx = GX + (G.realAt + 0.5) * slot;
+  s += `<g class="real"><rect x="${rx - bw * 0.62}" y="${GY - 4}" width="${bw * 1.24}" height="${GH + 8}" rx="14" fill="#fff1d6"/>`;
+  let acc = 0;
+  for (const k of ORDER) {
+    const c = G.real.counts[k] || 0;
+    if (!c) continue;
+    const h = (c / 5) * GH;
+    s += `<rect x="${rx - bw / 2}" y="${y(acc / 5) - h + 2}" width="${bw}" height="${h - 3}" rx="6" fill="${COL[k]}" stroke="#c76b00" stroke-width="4"/>`;
+    acc += c;
+  }
+  s += `<text x="${rx}" y="${GY + GH + 40}" text-anchor="middle" font-size="26" fill="#c76b00" font-weight="900">${G.real.label}</text><text x="${rx}" y="${GY + 34}" text-anchor="middle" font-size="30" fill="#c76b00" font-weight="900">◆ 실제</text></g>`;
+  // 혼자 해낸 단계 선
+  const pts = G.sessions.map((ss, i) => [GX + ((i < G.realAt ? i : i + 1) + 0.5) * slot, y((ss.counts['독립'] || 0) / 5)]);
+  s += `<polyline class="ln" points="${pts.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#2563eb" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>`;
+  pts.forEach((p, i) => (s += `<circle class="dot" data-i="${i}" cx="${p[0]}" cy="${p[1]}" r="11" fill="#2563eb" stroke="#fff" stroke-width="4"/>`));
+  // 말풍선 설명
+  const a = pts[G.callouts.first];
+  s += `<g class="co1"><rect x="${a[0] - 150}" y="${GY - 80}" width="300" height="62" rx="16" fill="#1b2233"/><path d="M${a[0] - 12} ${GY - 19} L${a[0]} ${GY - 4} L${a[0] + 12} ${GY - 19}Z" fill="#1b2233"/><text x="${a[0]}" y="${GY - 37}" text-anchor="middle" font-size="32" fill="#fff" font-weight="900">처음엔 시범 필요</text></g>`;
+  const b = pts[G.callouts.last];
+  s += `<g class="co2"><rect x="${b[0] - 150}" y="${GY - 80}" width="300" height="62" rx="16" fill="#0b5a37"/><path d="M${b[0] - 12} ${GY - 19} L${b[0]} ${GY - 4} L${b[0] + 12} ${GY - 19}Z" fill="#0b5a37"/><text x="${b[0]}" y="${GY - 37}" text-anchor="middle" font-size="32" fill="#fff" font-weight="900">혼자 5단계 ✓</text></g>`;
+  s += `</svg>`;
+  const lg = ORDER.map((k) => `<span><i style="background:${COL[k]}"></i>${k === '독립' ? '혼자 함' : k}</span>`).join('') + `<span><i style="background:#2563eb;border-radius:50%"></i>혼자 해낸 단계</span>`;
+  return `<div class="card growth"><div class="ttl">한 학생의 4주 · 편의점에서 물건 사기</div><div class="sub2">${esc(G.who)} · 회차마다 5단계 · 시연용 예시 데이터</div>${s}<div class="lg">${lg}</div></div>`;
+}
+function growthUpdate(el, t) {
+  const G = P.growth;
+  const n = G.sessions.length;
+  const T0 = 0.8, T1 = 8.2;
+  const per = (T1 - T0) / n;
+  el.querySelectorAll('.bar').forEach((g) => {
+    const i = +g.dataset.i;
+    const k = back(prog(t, T0 + i * per, T0 + i * per + 0.5));
+    g.style.opacity = clamp(prog(t, T0 + i * per, T0 + i * per + 0.2));
+    g.style.transformBox = 'fill-box'; g.style.transformOrigin = '50% 100%';
+    g.style.transform = `scaleY(${Math.max(0.001, k)})`;
+  });
+  el.querySelectorAll('.dot').forEach((d) => {
+    const i = +d.dataset.i;
+    d.style.opacity = clamp(prog(t, T0 + i * per + 0.35, T0 + i * per + 0.55));
+  });
+  const ln = el.querySelector('.ln');
+  const L = ln.getTotalLength();
+  ln.style.strokeDasharray = L;
+  ln.style.strokeDashoffset = L * (1 - clamp(prog(t, T0 + 0.35, T1 + 0.2)));
+  el.querySelectorAll('.ph').forEach((p) => {
+    const ph = G.phases[+p.dataset.i];
+    p.style.opacity = clamp(prog(t, T0 + ph.from * per - 0.1, T0 + ph.from * per + 0.4));
+  });
+  const real = el.querySelector('.real');
+  const rk = back(prog(t, G.realT, G.realT + 0.6));
+  real.style.opacity = clamp(prog(t, G.realT, G.realT + 0.25));
+  real.style.transformBox = 'fill-box'; real.style.transformOrigin = '50% 50%';
+  real.style.transform = `scale(${0.6 + 0.4 * rk})`;
+  el.querySelector('.co1').style.opacity = clamp(prog(t, 3.7, 4.1)) * (1 - prog(t, 7.6, 8.0));
+  el.querySelector('.co2').style.opacity = clamp(prog(t, 7.4, 7.8));
+}
+
+// ── 장면 준비 ─────────────────────────────
+const layers = [];
+function build(plan) {
+  P = plan;
+  const box = document.getElementById('layers');
+  for (const sc of P.scenes) {
+    const L = document.createElement('div');
+    L.className = 'layer';
+    for (const part of sc.parts) {
+      const el = document.createElement('div');
+      el.className = 'part';
+      if (part.type === 'clip') el.innerHTML = `<div class="cam"><img></div>${part.tag ? `<div class="tag">${esc(part.tag)}</div>` : ''}`;
+      else if (part.type === 'grid') el.innerHTML = `<div class="grid">${part.cells.map((c, i) => `<div class="cell"><img><div class="nm">${esc(part.names[i])}</div></div>`).join('')}</div>`;
+      else el.innerHTML = CARDS[part.card].html();
+      part.el = el;
+      L.append(el);
+    }
+    box.append(L);
+    layers.push(L);
+  }
+  const lb = document.getElementById('labels');
+  for (const l of P.labels) {
+    const e = document.createElement('div');
+    e.className = 'lab';
+    e.textContent = l.text;
+    e.style.display = 'none';
+    lb.append(e);
+    l.el = e;
+  }
+}
+
+function drawScene(sc, L, lt) {
+  // 장면 안의 몇 번째 조각인지
+  let part = sc.parts[0];
+  for (const p of sc.parts) if (lt >= p.v0) part = p;
+  for (const p of sc.parts) p.el.style.display = p === part ? 'block' : 'none';
+  const pt = lt - part.v0;
+  const ptc = clamp(pt, 0, part.vdur);
+  if (part.type === 'clip') {
+    const src = part.from + ptc * part.speed;
+    setImg(part.el.querySelector('img'), frameFile(part.rec, src));
+    applyZoom(part.el.querySelector('.cam'), zoomAt(part.zoom, ptc));
+    const tg = part.el.querySelector('.tag');
+    if (tg) { const k = back(prog(pt, 0.05, 0.4)); tg.style.transform = `translateX(-50%) scale(${0.5 + 0.5 * k})`; tg.style.opacity = clamp(prog(pt, 0.05, 0.2)); }
+  } else if (part.type === 'grid') {
+    const imgs = part.el.querySelectorAll('img');
+    part.cells.forEach((c, i) => setImg(imgs[i], frameFile(c.rec, c.from + (c.to - c.from) * clamp(ptc / part.vdur))));
+  } else CARDS[part.card].update(part.el.firstElementChild || part.el, ptc, part);
+}
+
+// t초 화면 그리기
+window.renderAt = async function (t) {
+  pending.length = 0;
+  let flash = 0;
+  P.scenes.forEach((sc, i) => {
+    const L = layers[i];
+    const tin = sc.trIn, tout = sc.trOut;
+    const a = sc.start - (tin ? tin.d / 2 : 0);
+    const b = sc.end + (tout ? tout.d / 2 : 0);
+    if (t < a || t >= b) { L.style.display = 'none'; return; }
+    L.style.display = 'block';
+    let tf = '', op = 1, fl = '', z = 1;
+    const tr = t < sc.start + (tin ? tin.d / 2 : 0) && tin ? ['in', tin] : t >= sc.end - (tout ? tout.d / 2 : 0) && tout ? ['out', tout] : null;
+    if (tr) {
+      const [dir, T] = tr;
+      const bnd = dir === 'in' ? sc.start : sc.end;
+      const p = clamp((t - (bnd - T.d / 2)) / T.d);
+      const e = ease(p);
+      if (T.type === 'whip') {
+        if (dir === 'in') { tf = `translateX(${(1 - e) * 100}%)`; fl = `blur(${Math.sin(p * Math.PI) * 26}px)`; }
+        else { tf = `translateX(${-e * 100}%)`; fl = `blur(${Math.sin(p * Math.PI) * 26}px)`; }
+      } else if (T.type === 'slide') {
+        if (dir === 'in') { tf = `translateY(${(1 - e) * 100}%)`; }
+        else { tf = `translateY(${-e * 22}%) scale(${1 - 0.06 * e})`; fl = `brightness(${1 - 0.5 * e})`; }
+      } else if (T.type === 'fade') {
+        op = dir === 'in' ? clamp(p * 2 - 1) : clamp(1 - p * 2);
+      } else if (T.type === 'flash') {
+        op = dir === 'in' ? (t >= bnd ? 1 : 0) : t < bnd ? 1 : 0;
+        flash = Math.max(flash, Math.pow(1 - Math.abs(t - bnd) / (T.d / 2), 1.6));
+        if (dir === 'in') z = 1.06 - 0.06 * easeOut(clamp((t - bnd) / (T.d / 2)));
+      }
+    }
+    L.style.transform = (tf + (z !== 1 ? ` scale(${z})` : '')) || 'none';
+    L.style.opacity = op;
+    L.style.filter = fl || 'none';
+    L.style.zIndex = tr && tr[0] === 'in' ? 2 : 1;
+    drawScene(sc, L, t - sc.start);
+  });
+  document.getElementById('flash').style.opacity = flash * 0.95;
+
+  // 기능 이름표
+  for (const l of P.labels) {
+    const on = t >= l.t0 - 0.05 && t < l.t1 + 0.3;
+    l.el.style.display = on ? 'inline-flex' : 'none';
+    if (!on) continue;
+    const k = back(prog(t, l.t0, l.t0 + 0.45));
+    const out = prog(t, l.t1 - 0.05, l.t1 + 0.25);
+    l.el.style.opacity = clamp(prog(t, l.t0, l.t0 + 0.15)) * (1 - out);
+    l.el.style.transform = `translateX(${-(1 - k) * 60 - out * 40}px) scale(${0.7 + 0.3 * k})`;
+  }
+  // 자막
+  const sub = P.subs.find((s) => t >= s.t0 && t < s.t1);
+  const sb = document.getElementById('sub');
+  sb.style.display = sub ? 'flex' : 'none';
+  if (sub) { const sp = sb.firstElementChild; if (sp.textContent !== sub.text) sp.textContent = sub.text; }
+  // 작은 안내
+  const nt = P.notes.find((n) => t >= n.t0 && t < n.t1);
+  const ne = document.getElementById('note');
+  ne.style.display = nt ? 'block' : 'none';
+  if (nt) ne.textContent = nt.text;
+  await Promise.all(pending);
+};
+window.buildPlan = build;
+</script>
+</body>
+</html>

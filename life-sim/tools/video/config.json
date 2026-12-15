@@ -1,0 +1,15 @@
+{
+  "_설명": "시연 영상 설정. serviceName만 바꾸고 'npm run video'를 다시 실행하면 로고·자막·내레이션이 모두 바뀌어요.",
+  "serviceName": "[서비스 이름]",
+  "serviceTagline": "특수학급 생활 말하기 연습",
+  "contest": "전북대학교 사범대학 AI·에듀테크 활용 수업설계 & 교육 도구 개발 경진대회",
+  "track": "트랙 2 · 바이브코딩 교육 도구",
+  "bgm": "../../assets/video/bgm.mp3",
+  "voices": {
+    "narrator": ["ko-KR-InJoonNeural", "-6%", "-2Hz"],
+    "guide": ["ko-KR-SunHiNeural", "+0%", "+4Hz"],
+    "npcF": ["ko-KR-SunHiNeural", "-6%", "-6Hz"],
+    "npcM": ["ko-KR-HyunsuMultilingualNeural", "-4%", "+0Hz"],
+    "student": ["ko-KR-HyunsuMultilingualNeural", "-18%", "+28Hz"]
+  }
+}

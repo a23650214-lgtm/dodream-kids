@@ -59,7 +59,7 @@ const okSayings = (step) => {
   return [base, base, ...kws].filter(Boolean);
 };
 const volLabel = (db) => (db < -42 ? '너무 작음' : db > -14 ? '너무 큼' : '적당함');
-const ITEMS = { store: ['우유', '딸기우유', '과자', '우유'], burger: ['햄버거 세트'], pharmacy: ['약 봉투'], crosswalk: [null] };
+const ITEMS = { store: ['우유', '라면', '물', '우유'], burger: ['햄버거 세트'], pharmacy: ['약 봉투'], crosswalk: [null] };
 const STAFF = { store: ['다정한 직원', '바쁜 직원'], burger: ['주문 받는 직원'], pharmacy: ['약사'], crosswalk: ['경찰관', '가게 직원'] };
 
 const PROMPTS = ['독립', '말 촉진', '그림 촉진', '시범 촉진', '미수행'];
@@ -219,7 +219,7 @@ function makeSession(student, sceneId, date, round, p, P, opt = {}) {
     breaks, volumeDowns, level,
     phase, strategy: mode === 'none' ? null : mode, previewed: opt.previewed ?? (phase === 'intervention' && rnd() < 0.55),
     lessonId: `${date}T09:00:00.000Z`,
-    conditions: { staff: sceneId === 'store' ? (level >= 3 && rnd() < 0.5 ? staffList[1] : staffList[0]) : pick(staffList), item: pick(items) },
+    conditions: { staff: sceneId === 'store' ? ((student.id === 's1' && p > 0.55) || (level >= 3 && rnd() < 0.5) ? staffList[1] : staffList[0]) : pick(staffList), item: pick(items) },
     teacherActions,
     event: ev ? { id: ev.id, name: ev.name, goodAction: ev.goodAction || '', stepId: eventStepId(ev) } : null,
     steps, turns,
