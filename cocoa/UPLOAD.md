@@ -4,7 +4,8 @@
 - `ep03_melt_melt_marshmallow.mp4` — ⭐ 최종 영상 (1080×1920, 16.2초, 아이 목소리 + 멜로디 BGM + 자막)
 - `preview_no_music.mp4` — 클립만 이은 미리보기 (14.4초)
 - `audio/` — BGM(`bgm.wav`)과 만들 때 쓴 스크립트
-- `thumb_shapes.jpg` ⭐ 썸네일: 코코아 위에 눈사람·하트·별이 함께 떠 있는 장면 (`frames/E_all.png`를 1080×1920으로 키운 파일)
+- `thumb_main.jpg` ⭐ 썸네일: 녹기 전의 통통한 눈사람·하트·별 마시멜로가 코코아에 함께 떠 있는 장면
+- `thumb_shapes.jpg` — 썸네일 후보 2: 영상 마지막 장면 (`frames/E_all.png`)
 
 ## 제목 (하나 골라서 사용)
 1. `Snowman, Heart, Star… Melt! ☕☃️💗⭐ #shorts`  ⭐ 추천
