@@ -21,6 +21,14 @@
 ## 목소리
 - 안내와 직원 목소리는 브라우저에 들어 있는 음성 합성(Web Speech API)을 써요. 파일로 저장하지 않아요.
 
+## 직원 이미지 (대화 화면)
+- **직원 이미지는 Google Flow로 만든 가상 인물이에요. 실제 인물이 아니에요.**
+- 파일: `public/assets/people/` (원본은 `originals/`에 보관)
+- 웹용으로 바꾼 것: WebP로 바꾸고, 사진 오른쪽 아래 끝을 잘라 냈어요. 햄버거 가게 사진의 음료 기계 라벨(상표처럼 보이는 부분)은 흐리게 했어요.
+- 3D 화면 계산대에 세운 사람 그림(`*_cutout.webp`)은 배경 지우기 도구로 만들었어요. 라이선스를 직접 확인했어요.
+  - rembg (MIT 라이선스) — https://github.com/danielgatis/rembg
+  - isnet-general-use 모델 (DIS, Apache 2.0 라이선스) — https://github.com/xuebinqin/DIS
+
 ## 그림
 - 편의점 360도 사진: Blender로 직접 만든 3D 장면을 렌더링했어요 (`tools/render-store/`). 실제 브랜드 이름·로고 없음.
 - 3D 장면과 인물: three.js 기본 도형으로 직접 만들었어요.

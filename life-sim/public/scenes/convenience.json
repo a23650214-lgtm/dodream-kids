@@ -123,8 +123,6 @@
         "yaw": 0.0,
         "pitch": -7.0,
         "size": 36,
-        "idle": "/assets/clerk/idle.webm",
-        "talk": "/assets/clerk/talk.webm",
         "keyColor": null,
         "keyStrength": 0.32,
         "fallback": {
@@ -132,6 +130,20 @@
           "shirt": "#ffffff",
           "apron": "#4a8f6b",
           "hair": "#3b2a1e"
+        },
+        "person": "clerk",
+        "stand": {
+          "_설명": "3D 화면에서 사람 그림을 세울 자리: 카메라에서 거리(m), 손이 놓인 계산대 높이(m), 머리 꼭대기 높이(m)",
+          "distance": 1.5,
+          "bottom": 0.96,
+          "top": 1.72
+        },
+        "visibleFrom": {
+          "_설명": "다른 자리에서도 직원이 멀리 보이게: 그 자리 사진 기준 각도(yaw)와 거리(m)",
+          "entrance": {
+            "yaw": -78.6,
+            "distance": 4.03
+          }
         }
       },
       "blur": []
@@ -152,5 +164,48 @@
       }
     }
   },
-  "_사진": "assets/store/*.jpg 는 Blender로 만든 가상 편의점 3D 렌더 이미지예요 (브랜드·사람 없음). 실제 사진으로 바꾸면 각도를 다시 맞춰요."
+  "_사진": "assets/store/*.jpg 는 Blender로 만든 가상 편의점 3D 렌더 이미지예요 (브랜드·사람 없음). 실제 사진으로 바꾸면 각도를 다시 맞춰요.",
+  "people": {
+    "_설명": "대화 화면에 나오는 직원 사진. 사진·영상만 바꾸면 돼요. focus = 얼굴 가운데(사진 가로·세로 비율 0~1), faceH = 얼굴 높이(사진 높이 비율). video의 파일이 있으면 사진 대신 영상을 써요(없으면 사진). cutout = 3D 화면 계산대에 세울, 배경을 지운 사람 그림. when = 이 사람이 나오는 조건(연습 단계·직원 성격).",
+    "clerk": {
+      "default": "kind",
+      "variants": {
+        "kind": {
+          "name": "다정한 직원",
+          "photo": "/assets/people/clerk_kind.webp",
+          "focus": {
+            "x": 0.587,
+            "y": 0.235
+          },
+          "faceH": 0.2,
+          "video": {
+            "idle": "/assets/people/clerk_kind_idle.mp4",
+            "talk": "/assets/people/clerk_kind_talk.mp4"
+          },
+          "cutout": "/assets/people/clerk_kind_cutout.webp"
+        },
+        "busy": {
+          "name": "바쁜 직원",
+          "photo": "/assets/people/clerk_busy.webp",
+          "focus": {
+            "x": 0.51,
+            "y": 0.225
+          },
+          "faceH": 0.21,
+          "video": {
+            "idle": "/assets/people/clerk_busy_idle.mp4",
+            "talk": "/assets/people/clerk_busy_talk.mp4"
+          },
+          "cutout": "/assets/people/clerk_busy_cutout.webp",
+          "when": {
+            "levels": [
+              3,
+              4
+            ],
+            "personality": "바쁨"
+          }
+        }
+      }
+    }
+  }
 }

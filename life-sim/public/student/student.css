@@ -177,3 +177,61 @@ body { overflow: hidden; touch-action: none; -webkit-user-select: none; user-sel
 /* 칭찬 알림 */
 .praise { position: absolute; top: 300px; left: 230px; max-width: 46vw; background: #e7f6ef; color: #17734f; border: 3px solid #2f8f6f;
   padding: 12px 22px; border-radius: 16px; font-size: 22px; font-weight: 800; z-index: 5; box-shadow: var(--shadow); }
+
+/* ── 대화 화면 (직원 사진) ─────────────────────────────── */
+.talk-view { position: absolute; inset: 0; overflow: hidden; background: #1f2a37; opacity: 0; transform: scale(1.03);
+  transition: opacity 0.6s ease, transform 0.6s ease; }
+.talk-view.on { opacity: 1; transform: none; }
+.tv-bg { position: absolute; inset: -30px; background-size: cover; background-position: center top; filter: blur(22px) brightness(0.8); }
+.tv-frame { position: absolute; }
+.tv-zoom, .tv-breath { position: absolute; inset: 0; }
+.tv-zoom { transition: transform 0.7s ease; }
+.talk-view.speaking .tv-zoom { transform: scale(1.045); }
+.tv-breath { animation: tvBreath 9s ease-in-out infinite alternate; }
+@keyframes tvBreath { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.022) translate(-3px, 2px); } }
+.tv-img, .tv-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; user-select: none; -webkit-user-drag: none; }
+.tv-vid { display: none; }
+.talk-view.has-video .tv-vid.idle { display: block; }
+.talk-view.has-video.speaking .tv-vid.idle { display: none; }
+.talk-view.has-video.speaking .tv-vid.talk { display: block; }
+#play.calm .talk-view, #play.calm .tv-zoom { transform: none !important; }
+#play.calm .tv-breath { animation: none !important; transform: none !important; }
+#play.talking .turn-btn { visibility: hidden; }
+#play.talking .simplify-mask { display: none; }
+/* 말풍선: 얼굴 옆에 붙어요 */
+.bubble.talk-spot { transform: none; }
+.bubble.talk-spot::after { display: none; }
+.bubble.talk-spot.side-right::before, .bubble.talk-spot.side-left::before { content: ''; position: absolute; top: 26px; border: 12px solid transparent; }
+.bubble.talk-spot.side-right::before { left: -24px; border-right-color: #4a8f6b; }
+.bubble.talk-spot.side-left::before { right: -24px; border-left-color: #4a8f6b; }
+.bubble.talk-spot.side-below::before { content: ''; position: absolute; left: 50%; top: -24px; transform: translateX(-50%); border: 12px solid transparent; border-bottom-color: #4a8f6b; }
+.bubble .name .talking-mark { display: none; margin-left: 6px; color: #f4a259; }
+.bubble.speaking .name .talking-mark { display: inline; }
+
+/* ── 휴대폰 (가로 520px 이하) ───────────────────────────
+   왼쪽 버튼들을 할 일 칸 아래 한 줄로 모아서, 직원 얼굴과 말풍선이 가리지 않게 해요 */
+@media (max-width: 520px) {
+  #taskBar { top: 8px; width: calc(100% - 16px); padding: 10px 10px 10px 14px; gap: 8px; border-radius: 18px; }
+  .task-text { font-size: 20px; }
+  .dots span { width: 18px; height: 8px; }
+  .replay-btn { width: 66px; height: 62px; font-size: 11px; border-radius: 14px; white-space: nowrap; letter-spacing: -0.5px; }
+  .replay-btn .ico { font-size: 24px; }
+  .corner { top: calc(var(--bar-b, 120px) + 8px); left: 8px; right: 8px; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .small-btn { padding: 6px 10px; font-size: 14px; }
+  .break-btn { min-height: 50px; font-size: 17px; padding: 6px 12px; border-width: 3px; border-radius: 16px; }
+  .quieter-btn { min-height: 50px; font-size: 15px; padding: 6px 10px; border-width: 3px; border-radius: 16px; }
+  .break-btn .ico, .quieter-btn .ico { font-size: 22px; }
+  .inventory { font-size: 17px; padding: 4px 10px; }
+  .turn-btn { width: 70px; height: 70px; font-size: 30px; }
+  .mic-btn { width: 96px; height: 96px; }
+  .mic-label { font-size: 17px; }
+  .me-bubble { bottom: 190px; font-size: 20px; max-width: 90vw; }
+  .bubble { font-size: 19px; max-width: 84vw; }
+  .hint-card { bottom: 250px; font-size: 19px; }
+  .type-toggle { bottom: 110px; left: 10px; }
+  .type-box input { width: 50vw; font-size: 18px; }
+  .type-box .btn { white-space: nowrap; padding: 0 12px; }
+  .praise { left: 12px; right: 12px; top: calc(var(--bar-b, 120px) + 130px); max-width: none; font-size: 18px; }
+  .ear-q { font-size: 21px; }
+  .overlay-card { padding: 22px 18px; }
+}

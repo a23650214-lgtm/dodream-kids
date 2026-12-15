@@ -55,6 +55,8 @@ export class Game {
     this.ui.setAction(null);
     this.ui.setMic(step.type === 'speak' ? 'wait' : 'off');
     this.world.clearHighlight();
+    // 계산대 단계(말하기·계산)가 아니면 대화 화면을 닫고 3D로 돌아가요
+    if (step.type !== 'speak' && step.type !== 'action') this.ui.exitTalk?.();
     this.behavior.start?.(this);
     this.pushLive();
 
@@ -95,6 +97,12 @@ export class Game {
     const n = this.world.npcs[npcId];
     if (n && this.world.faceNpc) this.world.faceNpc(npcId);
     else if (n) this.world.faceTo(n.obj.position.x, n.obj.position.z);
+    // 직원 앞에 도착 → 사진 대화 화면으로 (사진이 있는 장면만)
+    if (this.ui.hasTalk?.(npcId)) {
+      const r = await this.ui.enterTalk(npcId);
+      if (r === true) await sleep(this.world.reduceMotion ? 0 : 650);
+      if (token !== this.token) return;
+    }
     if (step.npcOpening) {
       await this.npcSay(npcId, step.npcOpening);
       if (token !== this.token) return;
@@ -349,6 +357,7 @@ export class Game {
       });
       return;
     }
+    if (this.ui.hasTalk?.(npcId)) await this.ui.enterTalk(npcId);
     this.ui.setAction(null);
     this.completeStep();
   }
@@ -394,6 +403,7 @@ export class Game {
   async finish() {
     this.finished = true;
     this.ambience?.stop();
+    this.ui.exitTalk?.();
     this.ui.setMic('off');
     this.ui.setAction(null);
     await this.api.post(`/api/sessions/${this.session.id}/end`, { completed: true }).catch(() => {});
@@ -421,11 +431,13 @@ export class Game {
   async npcSay(npcId, text, { log = true } = {}) {
     this.lastNpcLine = text;
     this.world.setSpeaking(npcId, true);
+    this.ui.talkSpeaking?.(true);
     this.ui.npcSay(npcId, this.scene.npcs[npcId]?.name || this.module.npcNames?.[npcId] || '직원', text);
     if (log) this.api.post(`/api/sessions/${this.session.id}/log`, { speaker: 'npc', text, stepId: this.step?.id, kind: 'npc' }).catch(() => {});
     this.pushLive({ micState: 'npc' });
     await this.say(text, 'npc');
     this.world.setSpeaking(npcId, false);
+    this.ui.talkSpeaking?.(false);
   }
 
   async guide(text, kind, { log = true } = {}) {

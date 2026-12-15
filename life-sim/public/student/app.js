@@ -7,6 +7,7 @@ import { makePanoModule } from './pano-module.js';
 import { Voice } from './voice.js';
 import { Game } from './game.js';
 import { Ambience, SOUND_LEVEL_INFO } from './ambience.js';
+import { TalkView, pickPerson } from './talk-view.js';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -35,6 +36,8 @@ const ambience = new Ambience();
 window.__ambience = ambience; // 점검용
 voice.onSpeakChange = (who, on) => ambience.setDuck(who === 'npc' ? 'npc' : 'guide', on);
 let sensory = null; // 지금 학생의 감각 설정
+const talkView = new TalkView($('#play')); // 계산대에 가면 나오는 직원 사진 대화 화면
+window.__talk = talkView; // 점검용
 let world = null; // 지금 보이는 세계 (3D 또는 360도 사진)
 let world3d = null;
 let panoWorld = null;
@@ -125,6 +128,22 @@ async function openScene(sc) {
   let module;
   if (panoFile) {
     const cfg = await api.get(`/scenes/${panoFile}`);
+    // 직원 사진 정하기 (장면 설정의 people) → 3D 계산대의 사람 그림 + 대화 화면
+    const chosen = {};
+    for (const n of Object.values(cfg.nodes)) {
+      const npc = n.npc;
+      const role = npc?.person && cfg.people?.[npc.person];
+      if (!role) continue;
+      const person = pickPerson(role, {
+        level: student.settings.practice?.level,
+        personality: null,
+        override: params.get(npc.person),
+      });
+      if (!person) continue;
+      npc.cutoutSrc = person.cutout;
+      chosen[npc.id] = person;
+    }
+    talkView.setPeople(chosen);
     if (!panoWorld) panoWorld = new PanoWorld($('#pano'));
     world3d?.setActive(false);
     panoWorld.setActive(true);
@@ -135,6 +154,7 @@ async function openScene(sc) {
     module = makePanoModule(cfg);
     if (info.placeholders.length) ui.notice(`사진이 아직 없는 곳이 ${info.placeholders.length}곳 있어요. 자리 표시로 보여 줘요.`);
   } else {
+    talkView.setPeople({});
     if (!world3d) world3d = new World($('#view'));
     panoWorld?.setActive(false);
     world3d.setActive(true);
@@ -236,6 +256,7 @@ $('#quieterBtn').onclick = () => {
 };
 
 function leaveScene() {
+  talkView.exit({ instant: true });
   clearInterval(breathT);
   $('#breakOverlay').classList.add('hidden');
   game?.quit();
@@ -246,6 +267,7 @@ function leaveScene() {
 $('#exitBtn').onclick = leaveScene;
 $('#otherBtn').onclick = leaveScene;
 $('#againBtn').onclick = () => {
+  talkView.exit({ instant: true });
   game?.quit();
   game = null;
   openScene(currentScene);
@@ -385,7 +407,7 @@ const ui = {
   npcSay(npcId, name, text) {
     this.npcId = npcId;
     const b = $('#npcBubble');
-    b.querySelector('.name').textContent = name;
+    b.querySelector('.name .nm').textContent = name;
     b.querySelector('.text').textContent = text;
     b.classList.remove('hidden');
     b.classList.add('speaking');
@@ -407,6 +429,19 @@ const ui = {
     n.classList.remove('hidden');
     clearTimeout(this._noticeT);
     this._noticeT = setTimeout(() => n.classList.add('hidden'), 5000);
+  },
+  // 대화 화면 (Game이 불러요)
+  enterTalk(npcId) {
+    return talkView.enter(npcId);
+  },
+  exitTalk() {
+    talkView.exit();
+  },
+  hasTalk(npcId) {
+    return talkView.has(npcId);
+  },
+  talkSpeaking(on) {
+    talkView.setSpeaking(on);
   },
   praise(t) {
     const n = $('#praise') || Object.assign(document.createElement('div'), { id: 'praise', className: 'praise hidden' });
@@ -472,22 +507,42 @@ const ui = {
 function frame() {
   requestAnimationFrame(frame);
   if (!world || $('#play').classList.contains('hidden')) return;
+  // 할 일 칸 아래 위치 (휴대폰에서 버튼 줄이 그 아래에 붙어요)
+  const barB = Math.round($('#taskBar').getBoundingClientRect().bottom);
+  if (barB !== frame._barB) {
+    frame._barB = barB;
+    $('#play').style.setProperty('--bar-b', `${barB}px`);
+    if (talkView.active) talkView.layout();
+  }
+  // 위쪽에 버튼이 차지한 아래 끝 (휴대폰은 버튼 줄까지)
+  const topB = innerWidth <= 520 ? Math.max(barB, $('.corner').getBoundingClientRect().bottom) : barB;
   const b = $('#npcBubble');
   if (!b.classList.contains('hidden')) {
     if (performance.now() > ui.bubbleUntil) b.classList.add('hidden');
     else {
+      const spot = talkView.active && talkView.npcId === ui.npcId && talkView.bubbleSpot(b.offsetWidth, b.offsetHeight);
+      if (spot) {
+        b.classList.remove('docked', 'side-left', 'side-right', 'side-below');
+        b.classList.add('talk-spot', 'side-' + spot.side);
+        b.style.maxWidth = spot.maxW ? `${spot.maxW}px` : '';
+        b.style.left = `${spot.x}px`;
+        b.style.setProperty('top', `${spot.y}px`, 'important');
+      } else {
+      b.classList.remove('talk-spot', 'side-left', 'side-right', 'side-below');
+      b.style.maxWidth = '';
       const head = world.npcHeadPos(ui.npcId);
       const sp = head && world.screenPos(head);
-      const tooHigh = sp && sp.y < $('#taskBar').getBoundingClientRect().bottom + b.offsetHeight + 10;
+      const tooHigh = sp && sp.y < topB + b.offsetHeight + 10;
       if (sp && sp.visible && !tooHigh) {
         b.classList.remove('docked');
         b.style.removeProperty('top');
-          b.style.left = `${Math.max(140, Math.min(innerWidth - 140, sp.x))}px`;
+        b.style.left = `${Math.max(140, Math.min(innerWidth - 140, sp.x))}px`;
         b.style.top = `${sp.y - 10}px`;
       } else {
         b.classList.add('docked');
         // 자막이 크면 할 일 칸이 높아져요 → 그 아래에 붙여요
-        b.style.setProperty('top', `${$('#taskBar').getBoundingClientRect().bottom + 14}px`, 'important');
+        b.style.setProperty('top', `${topB + 10}px`, 'important');
+      }
       }
     }
   }

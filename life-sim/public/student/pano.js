@@ -388,6 +388,8 @@ export class PanoWorld {
 
     // 영상이 준비되기 전에는 3D 캐릭터를 세워 둬요
     this._useFallbackNpc(node, holder, dir);
+    // 사진에서 배경을 지운 사람 그림이 있으면 계산대 자리에 세워요 (대화 화면의 사진과 같은 사람)
+    if (nc.cutoutSrc) this._useCutoutNpc(node, holder, nc);
 
     Promise.all([ready(idle), ready(talk)]).then(([okIdle, okTalk]) => {
       if (!okIdle && !okTalk) return; // 영상이 없으면 3D 캐릭터 그대로
@@ -419,6 +421,53 @@ export class PanoWorld {
       if (vt !== vi) vt.play().catch(() => {});
       this.npcs[nc.id].obj = plane;
     });
+  }
+
+  _useCutoutNpc(node, holder, nc) {
+    const st = nc.stand || {};
+    new THREE.TextureLoader().load(
+      nc.cutoutSrc,
+      (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 4;
+        const bottom = st.bottom ?? 0.96;
+        const top = st.top ?? 1.72;
+        const h = top - bottom;
+        const w = h * (tex.image.width / tex.image.height);
+        const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.04, depthWrite: false });
+        // 사진마다 방향이 달라서, 보이는 자리(위치)마다 그 사진 기준 각도로 따로 세워요
+        const make = (viewNode, yaw, dist) => {
+          const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+          pl.renderOrder = 2;
+          const flat = localDir(yaw, 0).setY(0).normalize().multiplyScalar(dist);
+          const wp = viewNode.group.localToWorld(flat);
+          pl.position.set(wp.x, bottom + h / 2, wp.z);
+          pl.lookAt(viewNode.center.x, bottom + h / 2, viewNode.center.z);
+          pl.userData.tapId = 'npc:' + holder.id;
+          pl.userData.tapOpts = { stand: { x: node.center.x, z: node.center.z } };
+          pl.userData.headTop = h / 2 + 0.05;
+          pl.userData.cutout = true;
+          pl.userData.viewNode = viewNode.id;
+          pl.visible = this.nodeId === viewNode.id;
+          return pl;
+        };
+        const plane = make(node, nc.yaw ?? 0, st.distance ?? 1.8);
+        holder.extra = [];
+        for (const [vid, v] of Object.entries(nc.visibleFrom || {})) {
+          const vn = this.nodes[vid];
+          if (!vn) continue;
+          const pl = make(vn, v.yaw, v.distance);
+          this.root.add(pl);
+          holder.extra.push(pl);
+        }
+        this.root.remove(holder.obj);
+        this.root.add(plane);
+        holder.obj = plane;
+        this.npcs[holder.id].obj = plane;
+      },
+      undefined,
+      () => console.warn('사람 그림을 불러오지 못했어요. 3D 캐릭터로 보여 줘요:', nc.cutoutSrc),
+    );
   }
 
   _useFallbackNpc(node, holder, dir) {
@@ -647,7 +696,11 @@ export class PanoWorld {
       n.sphere.material.opacity = 1;
       this._setHotVisible(n, n.id === id);
     }
-    for (const npc of Object.values(this.npcs)) npc.obj.visible = npc.node === id;
+    // 직원은 자기 자리에서 보이고, 설정에 적은 곳(visibleFrom)에서도 멀리 보여요
+    for (const npc of Object.values(this.npcs)) {
+      npc.obj.visible = npc.node === id;
+      for (const pl of npc.holder?.extra || []) pl.visible = pl.userData.viewNode === id;
+    }
     this.nodeId = id;
     this.onNodeChange?.(id);
   }
@@ -655,6 +708,7 @@ export class PanoWorld {
     for (const o of [...n.links, ...n.areas]) o.visible = on;
     const npc = n.npc && this.npcs[n.npc.id];
     if (npc && !on) npc.obj.visible = false;
+    if (!on) for (const nn of Object.values(this.npcs)) for (const pl of nn.holder?.extra || []) if (pl.userData.viewNode === n.id) pl.visible = false;
   }
   stop() {
     this._queue = [];
@@ -806,7 +860,7 @@ export class PanoWorld {
   }
   npcHeadPos(id) {
     const n = this.npcs[id];
-    if (!n || n.node !== this.nodeId || this._walk) return null;
+    if (!n || !n.obj.visible || this._walk) return null;
     const p = new THREE.Vector3();
     n.obj.getWorldPosition(p);
     if (n.obj.userData.headTop != null) p.y += n.obj.userData.headTop;
