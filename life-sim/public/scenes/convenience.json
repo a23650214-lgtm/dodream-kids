@@ -6,10 +6,18 @@
     "outside": {
       "name": "입구 밖",
       "photo": "/assets/store/outside.jpg",
-      "pos": [0, 6],
+      "pos": [
+        0.0,
+        -3.4
+      ],
       "startYaw": 0,
       "links": [
-        { "to": "entrance", "label": "가게 안으로", "yaw": 0, "pitch": -24 }
+        {
+          "to": "entrance",
+          "label": "가게 안으로",
+          "yaw": 0.0,
+          "pitch": -26.0
+        }
       ],
       "areas": [],
       "blur": []
@@ -17,12 +25,30 @@
     "entrance": {
       "name": "가게 안 입구",
       "photo": "/assets/store/entrance.jpg",
-      "pos": [0, 2],
+      "pos": [
+        0.0,
+        1.3
+      ],
       "startYaw": 0,
       "links": [
-        { "to": "fridge", "label": "냉장고 쪽", "yaw": -45, "pitch": -24 },
-        { "to": "counter", "label": "계산대 쪽", "yaw": 45, "pitch": -24 },
-        { "to": "outside", "label": "밖으로", "yaw": 180, "pitch": -24 }
+        {
+          "to": "fridge",
+          "label": "냉장고 쪽",
+          "yaw": 53.7,
+          "pitch": -26.7
+        },
+        {
+          "to": "counter",
+          "label": "계산대 쪽",
+          "yaw": -71.9,
+          "pitch": -36.0
+        },
+        {
+          "to": "outside",
+          "label": "밖으로",
+          "yaw": 180.0,
+          "pitch": -26.0
+        }
       ],
       "areas": [],
       "blur": []
@@ -30,48 +56,101 @@
     "fridge": {
       "name": "냉장고(우유) 앞",
       "photo": "/assets/store/fridge.jpg",
-      "pos": [-3, -2],
+      "pos": [
+        -3.0,
+        3.5
+      ],
       "startYaw": 0,
       "links": [
-        { "to": "counter", "label": "계산대 쪽", "yaw": 120, "pitch": -24 },
-        { "to": "entrance", "label": "입구 쪽", "yaw": 170, "pitch": -24 }
+        {
+          "to": "counter",
+          "label": "계산대 쪽",
+          "yaw": 165.6,
+          "pitch": -26.6
+        },
+        {
+          "to": "entrance",
+          "label": "입구 쪽",
+          "yaw": 143.7,
+          "pitch": -26.7
+        }
       ],
       "areas": [
-        { "id": "milk", "label": "우유", "yaw": -12, "pitch": -6, "w": 16, "h": 18 },
-        { "id": "drink", "label": "음료수", "yaw": 14, "pitch": -6, "w": 16, "h": 18 }
+        {
+          "id": "milk",
+          "label": "우유",
+          "yaw": 0.0,
+          "pitch": -15.5,
+          "w": 30.5,
+          "h": 53.2
+        },
+        {
+          "id": "drink",
+          "label": "음료수",
+          "yaw": -31.9,
+          "pitch": -15.3,
+          "w": 21.9,
+          "h": 52.5
+        }
       ],
       "blur": []
     },
     "counter": {
       "name": "계산대 앞",
       "photo": "/assets/store/counter.jpg",
-      "pos": [2, -1],
+      "pos": [
+        2.45,
+        2.1
+      ],
       "startYaw": 0,
       "links": [
-        { "to": "fridge", "label": "냉장고 쪽", "yaw": -120, "pitch": -24 },
-        { "to": "entrance", "label": "입구 쪽", "yaw": 170, "pitch": -24 }
+        {
+          "to": "fridge",
+          "label": "냉장고 쪽",
+          "yaw": 165.6,
+          "pitch": -26.6
+        },
+        {
+          "to": "entrance",
+          "label": "입구 쪽",
+          "yaw": -161.9,
+          "pitch": -36.0
+        }
       ],
       "areas": [],
       "npc": {
         "id": "clerk",
-        "yaw": 0,
-        "pitch": -4,
-        "size": 44,
+        "yaw": 0.0,
+        "pitch": -7.0,
+        "size": 36,
         "idle": "/assets/clerk/idle.webm",
         "talk": "/assets/clerk/talk.webm",
         "keyColor": null,
         "keyStrength": 0.32,
-        "fallback": { "distance": 2.6, "shirt": "#ffffff", "apron": "#4a8f6b", "hair": "#3b2a1e" }
+        "fallback": {
+          "distance": 1.8,
+          "shirt": "#ffffff",
+          "apron": "#4a8f6b",
+          "hair": "#3b2a1e"
+        }
       },
       "blur": []
     }
   },
   "steps": {
-    "enter": { "reach": "entrance", "npcSayOnDone": { "clerk": "어서 오세요!" } },
+    "enter": {
+      "reach": "entrance",
+      "npcSayOnDone": {
+        "clerk": "어서 오세요!"
+      }
+    },
     "milk": {
       "tap": "milk",
       "inventory": "🥛 우유",
-      "wrong": { "drink": "이건 음료수예요. 우유를 찾아봐요." }
+      "wrong": {
+        "drink": "이건 음료수예요. 우유를 찾아봐요."
+      }
     }
-  }
+  },
+  "_사진": "assets/store/*.jpg 는 Blender로 만든 가상 편의점 3D 렌더 이미지예요 (브랜드·사람 없음). 실제 사진으로 바꾸면 각도를 다시 맞춰요."
 }
