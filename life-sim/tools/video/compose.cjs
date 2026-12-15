@@ -189,7 +189,7 @@ function splitSub(text, t0, dur) {
     phases,
     realAt: realAt < 0 ? sessions.length : realAt,
     real: g ? { label: md(g.date), counts: count(Object.values(g.steps)) } : { label: '', counts: {} },
-    realT: 8.6,
+    realT: 7.4,
     callouts: { first: Math.max(0, firstPrompted), last: sessions.length - 1 - [...sessions].reverse().findIndex((s) => (s.counts['독립'] || 0) === 5) },
   };
 }

@@ -66,7 +66,7 @@
   .growth { background: #f7f5ef; color: #1b2233; justify-content: flex-start; padding-top: 60px; }
   .growth .ttl { font-size: 62px; font-weight: 900; }
   .growth .sub2 { font-size: 32px; color: #6b7285; font-weight: 700; margin-top: 8px; }
-  .growth svg { margin-top: 26px; }
+  .growth svg { margin-top: 10px; }
   .growth .lg { display: flex; gap: 34px; font-size: 30px; font-weight: 700; color: #3a4153; margin-top: 6px; }
   .growth .lg i { display: inline-block; width: 26px; height: 26px; border-radius: 6px; vertical-align: -4px; margin-right: 10px; }
 
@@ -214,7 +214,7 @@ function growthHtml() {
   const slot = GW / n;
   const bw = slot * 0.56;
   const y = (v) => GY + GH - v * GH;
-  let s = `<svg width="1700" height="640" viewBox="0 0 1700 640" font-family="Noto Sans CJK KR" >`;
+  let s = `<svg width="1700" height="672" viewBox="0 0 1700 672" font-family="Noto Sans CJK KR" >`;
   for (const v of [0, 0.5, 1]) s += `<line x1="${GX}" x2="${GX + GW}" y1="${y(v)}" y2="${y(v)}" stroke="#d9d6cc" stroke-width="2"/><text x="${GX - 18}" y="${y(v) + 10}" text-anchor="end" font-size="26" fill="#7a8194" font-weight="700">${v * 5}단계</text>`;
   // 구간 이름 · 구분선
   let i0 = 0;
@@ -248,7 +248,7 @@ function growthHtml() {
     s += `<rect x="${rx - bw / 2}" y="${y(acc / 5) - h + 2}" width="${bw}" height="${h - 3}" rx="6" fill="${COL[k]}" stroke="#c76b00" stroke-width="4"/>`;
     acc += c;
   }
-  s += `<text x="${rx}" y="${GY + GH + 40}" text-anchor="middle" font-size="26" fill="#c76b00" font-weight="900">${G.real.label}</text><text x="${rx}" y="${GY + 34}" text-anchor="middle" font-size="30" fill="#c76b00" font-weight="900">◆ 실제</text></g>`;
+  s += `<text x="${rx}" y="${GY + GH + 40}" text-anchor="middle" font-size="26" fill="#c76b00" font-weight="900">${G.real.label}</text><text x="${rx}" y="${GY + GH + 76}" text-anchor="middle" font-size="28" fill="#c76b00" font-weight="900">◆ 실제 가게</text></g>`;
   // 혼자 해낸 단계 선
   const pts = G.sessions.map((ss, i) => [GX + ((i < G.realAt ? i : i + 1) + 0.5) * slot, y((ss.counts['독립'] || 0) / 5)]);
   s += `<polyline class="ln" points="${pts.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#2563eb" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -265,7 +265,7 @@ function growthHtml() {
 function growthUpdate(el, t) {
   const G = P.growth;
   const n = G.sessions.length;
-  const T0 = 0.8, T1 = 8.2;
+  const T0 = 0.8, T1 = 6.8;
   const per = (T1 - T0) / n;
   el.querySelectorAll('.bar').forEach((g) => {
     const i = +g.dataset.i;
@@ -291,8 +291,8 @@ function growthUpdate(el, t) {
   real.style.opacity = clamp(prog(t, G.realT, G.realT + 0.25));
   real.style.transformBox = 'fill-box'; real.style.transformOrigin = '50% 50%';
   real.style.transform = `scale(${0.6 + 0.4 * rk})`;
-  el.querySelector('.co1').style.opacity = clamp(prog(t, 3.7, 4.1)) * (1 - prog(t, 7.6, 8.0));
-  el.querySelector('.co2').style.opacity = clamp(prog(t, 7.4, 7.8));
+  el.querySelector('.co1').style.opacity = clamp(prog(t, 3.7, 4.1)) * (1 - prog(t, 6.4, 6.8));
+  el.querySelector('.co2').style.opacity = clamp(prog(t, 6.6, 7.0));
 }
 
 // ── 장면 준비 ─────────────────────────────

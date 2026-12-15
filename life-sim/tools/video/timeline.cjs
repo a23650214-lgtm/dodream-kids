@@ -115,8 +115,8 @@ module.exports = function timeline({ CFG, marks }) {
         ['도장 받기', 7.6, 4.6],
       ],
       parts: [
-        { type: 'clip', rec: 'student', from: S.quieter - 1.0, to: S.quieter + 2.6, speed: 1, zoom: [[0, 0, 0, 1], [1.2, 0, 0.05, 0.55]] },
-        { type: 'clip', rec: 'student', from: S.break - 0.6, to: S.break + 3.0, speed: 1 },
+        { type: 'clip', rec: 'student', from: S.quieter + 4.8, to: S.quieter + 8.4, speed: 1, zoom: [[0, 0, 0, 1], [1.2, 0, 0.05, 0.55]] },
+        { type: 'clip', rec: 'student', from: S.resume - 11.0, to: S.resume - 7.4, speed: 1 },
         { type: 'clip', rec: 'student', from: S.done + 0.3, to: S.done + 2.5, speed: 1, zoom: [[0, 0.2, 0.18, 0.6]] },
         { type: 'clip', rec: 'student', from: S.stamp - 0.6, to: S.stamp + 2.4, speed: 1, zoom: [[0, 0.1, 0.1, 0.8]] },
       ],
@@ -199,7 +199,7 @@ module.exports = function timeline({ CFG, marks }) {
         ['IEP 목표 만들기', 4.8, 5],
       ],
       parts: [
-        { type: 'clip', rec: 'teacher-student', from: marks.tstudent.gen + 1.4, to: marks.tstudent.gen + 6.0, speed: 1, zoom: [[0, 0.1, 0.12, 0.42]] },
+        { type: 'clip', rec: 'teacher-student', from: marks.tstudent.gen + 1.4, to: marks.tstudent.gen + 6.0, speed: 1, zoom: [[0, 0.12, 0.1, 0.47]] },
         { type: 'clip', rec: 'teacher-student', from: marks.tstudent.goal + 0.6, to: marks.tstudent.goal + 6.0, speed: 1, zoom: [[0, 0.1, 0.0, 0.46], [2.6, 0.1, 0.25, 0.46]] },
       ],
     },
