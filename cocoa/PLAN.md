@@ -80,28 +80,40 @@ Cute 3D animated style, close-up of a big glossy red ceramic mug of smooth dark 
 
 ## 3. 노래 (Suno, 유료 요금제로 생성)
 
+아이가 직접 부른 것처럼 밝고 중독성 있게, "Plop! Plop! Melty melt!"를 계속 반복한다.
+
 **Style**
 ```
-cheerful toddler nursery rhyme, playful xylophone and ukulele, soft bells, cozy winter, gentle kid-friendly female vocal, 110 bpm, short
+kids song sung by a cute little girl, 5 year old child vocal, playful kids choir backing, bright happy major key, bouncy catchy nursery pop, ukulele, glockenspiel, handclaps, boing and pop sounds, 128 bpm, short and repetitive
+```
+
+**Exclude styles** (Suno의 제외 스타일 칸이 있으면)
+```
+adult vocal, male vocal, rap, slow, sad, ballad, long intro
 ```
 
 **Lyrics**
 ```
-[Verse]
-Snowman marshmallow — plop! (plop!)
-Melt, melt, melt… it's a snowman!
-
-Heart marshmallow — plop! (plop!)
-Melt, melt, melt… it's a heart!
-
-Star marshmallow — plop! (plop!)
-Melt, melt, melt… it's a star!
-
-[Outro]
-Snowman, heart and star… yummy!
+[Chorus]
+Plop! Plop! Melty melt!
+Snow-snow-snowman! (Snowman!)
+Plop! Plop! Melty melt!
+Heart-heart-heart! (Heart!)
+Plop! Plop! Melty melt!
+Star-star-star! (Star!)
+Snowman, heart and star—
+Yummy yummy cocoa! (Yay!)
 ```
-> 노래가 15초보다 길면 처음 15초만 쓰고, 끝에 살짝 페이드아웃한다.
-> "plop!" 소리에 맞춰 마시멜로가 떨어지도록 클립 위치를 맞추면 훨씬 재미있다.
+
+| 가사 | 영상 (미리보기 기준) |
+|---|---|
+| Plop! Plop! Melty melt! / Snow-snow-snowman! | 0~3.8초 눈사람 (퐁당 0.75초) |
+| Plop! Plop! Melty melt! / Heart-heart-heart! | 3.8~7.6초 하트 (퐁당 5.0초) |
+| Plop! Plop! Melty melt! / Star-star-star! | 7.6~11.4초 별 (퐁당 8.7초) |
+| Snowman, heart and star— / Yummy yummy cocoa! | 11.4~14.4초 마무리 (반짝 13초) |
+
+> 여러 번 생성해서 가장 아이 목소리 같고 귀여운 버전을 고른다.
+> 앞에 반주만 나오는 부분은 잘라 내고, 첫 "Plop!"을 0.75초에 맞춘다.
 
 ---
 
