@@ -38,7 +38,7 @@ img{max-width:100%;display:block}
 .clip{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(16px,3vw,28px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(16px,3vw,32px)}
 .clip h2{font-size:clamp(26px,3.4vw,34px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .dot{width:22px;height:22px;border-radius:50%;flex:none;border:2px solid var(--cocoa)}
-.frames{display:flex;gap:10px;align-items:center}
+.frames{display:flex;gap:10px;align-items:center;align-self:start}
 .frames figure{margin:0;flex:1}
 .frames img{border-radius:14px;aspect-ratio:9/16;object-fit:cover;width:100%}
 .frames figcaption{font-size:14px;color:var(--soft);margin-top:6px;text-align:center}
@@ -58,7 +58,12 @@ button:focus-visible,input:focus-visible{outline:3px solid #f5d76e;outline-offse
 button.ok{background:#2f8f5b}
 .done{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:16px;cursor:pointer;min-height:44px}
 .done input{width:24px;height:24px;accent-color:var(--red)}
-.clip.is-done{opacity:.6}
+.clip.is-done{border-color:#2f8f5b}
+.got{background:light-dark(#e7f5ec,#163225);border-radius:14px;padding:12px 16px;margin-bottom:16px}
+.got b{color:#2f8f5b;font:400 18px Jua,sans-serif}
+.got ul{margin:6px 0 0}
+.got.bad{background:light-dark(#fde8e8,#3a1717)}
+.got.bad b{color:var(--red)}
 .sec h2{font-size:clamp(28px,3.6vw,38px);margin-bottom:16px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 .steps{display:grid;gap:10px;margin:0;padding:0;list-style:none;counter-reset:s}
@@ -115,7 +120,7 @@ Snowman, heart and star… yummy!</pre>
   <div>
    <h2>편집 순서 (CapCut)</h2>
    <ol class="steps">
-    <li>클립 1~3은 마시멜로가 떨어지기 직전부터 모양이 다 퍼질 때까지 <b>3.2초</b>를 고르고, <b>0.8배속</b>으로 늘려 <b>4초</b>로 만들어요.</li>
+    <li>클립 1~3은 <b>4초</b>로 만들어 자르지 않고 그대로 써요. 클립 1이 이렇게 딱 맞게 나왔어요.</li>
     <li>클립 4는 마음에 드는 <b>3초</b>를 그대로 써요.</li>
     <li>클립 사이에 <b>0.2초 디졸브</b>와 "휙" 효과음을 넣어요.</li>
     <li>노래의 "plop!"에 마시멜로가 코코아에 닿는 순간을 맞춰요.</li>
@@ -131,23 +136,25 @@ Snowman, heart and star… yummy!</pre>
 {
 const P=' No people, no hands, no text.';
 const clips=[
- {n:'클립 1 · 눈사람',em:'☃️',c:'var(--c1)',t:'0–4초',a:'A_empty',al:'A · 빈 코코아',b:'B_snowman',bl:'B · 녹은 눈사람',make:'8초',pick:'3.2초',use:'4초',
-  tips:['첫 프레임부터 바로 마시멜로가 떨어지게 해요. 빈 컵이 길면 잘라요.','눈사람 얼굴(눈, 웃는 입)이 끝까지 보이는지 확인해요.'],
+ {n:'클립 1 · 눈사람',em:'☃️',c:'var(--c1)',t:'0–4초',a:'A_empty',al:'A · 빈 코코아',b:'B_snowman',bl:'B · 녹은 눈사람',make:'4초',pick:'전부',use:'4초',
+  got:['영상 받음 · 4초 · 자르지 않고 그대로 써요','0초: 화면 위에 마시멜로가 보여서 시작부터 눈길을 끌어요','0.75초: 퐁당! 코코아가 튀어요 → 노래의 "plop!"을 여기에 맞춰요','1.5~2.5초: 납작하게 녹으며 눈사람 모양과 얼굴이 그대로 남아요','2.5~4초: 다 녹은 모습이 B 이미지와 똑같아요 → 자막 "Snowman? ☃️"을 여기에'],
+  tips:[],
   p:'A plump white snowman-shaped marshmallow (two stacked round balls with a tiny smiling face) falls from above into the cocoa with a small soft splash, bobs once, then slowly and smoothly melts and flattens into a creamy white snowman-shaped foam that keeps its exact outline. Static camera, satisfying slow motion, ASMR feeling.'+P},
- {n:'클립 2 · 하트',em:'💗',c:'var(--c2)',t:'4–8초',a:'A_empty',al:'A · 빈 코코아',b:'C_heart',bl:'C · 녹은 하트',make:'8초',pick:'3.2초',use:'4초',
-  tips:['분홍색이 코코아에 번지지 않고 하트 테두리가 유지되는지 확인해요.','"plop!" 가사에 닿는 순간을 맞춰요.'],
-  p:'A plump pastel pink heart-shaped marshmallow falls from above into the center of the cocoa with a soft plop, bobs once, then slowly melts and flattens into a pink heart-shaped foam that keeps its exact outline. Static camera, satisfying slow motion.'+P},
- {n:'클립 3 · 별',em:'⭐',c:'var(--c3)',t:'8–12초',a:'A_empty',al:'A · 빈 코코아',b:'D_star',bl:'D · 녹은 별',make:'8초',pick:'3.2초',use:'4초',
+ {n:'클립 2 · 하트',em:'💗',c:'var(--c2)',t:'4–8초',a:'A_empty',al:'A · 빈 코코아',b:'C_heart',bl:'C · 녹은 하트',make:'4초',pick:'전부',use:'4초',
+  bad:true,got:['다시 만들기 · 받은 영상에 문제가 2개 있어요','1.2초에 퐁당 들어간 뒤, 1.6~2.6초에 하트가 다시 튀어 올라 화면 밖으로 나갔다가 한 번 더 떨어져요','하트가 거의 녹지 않아요. 끝까지 통통한 모양이라 "모양대로 녹기"가 잘 보이지 않아요','좋은 점: 떨어지는 모습과 하트 모양, 색은 예뻐요 → 아래 고친 프롬프트로 다시 만들어 보세요'],
+  tips:[],
+  p:'A plump pastel pink heart-shaped marshmallow falls from above and lands in the center of the cocoa with one small soft splash. It lands only once: it does not bounce back up and never leaves the cocoa. Then it slowly and smoothly melts and flattens into a flat, glossy pink heart-shaped foam that keeps its exact outline, matching the last frame. Static camera, satisfying slow motion, ASMR feeling.'+P},
+ {n:'클립 3 · 별',em:'⭐',c:'var(--c3)',t:'8–12초',a:'A_empty',al:'A · 빈 코코아',b:'D_star',bl:'D · 녹은 별',make:'4초',pick:'전부',use:'4초',
   tips:['별 끝 다섯 개가 뭉개지지 않는지 확인해요.','반짝이는 순간에 효과음을 넣어요.'],
   p:'A plump pale yellow star-shaped marshmallow falls from above into the cocoa with a soft plop, bobs once, then slowly melts and flattens into a yellow star-shaped foam that keeps all five points. A tiny twinkle sparkles on it. Static camera, satisfying slow motion.'+P},
- {n:'클립 4 · 마무리',em:'☃️💗⭐',c:'var(--c4)',t:'12–15초',a:'E_all',al:'E · 셋 다 모임',b:'',bl:'',make:'8초',pick:'3초',use:'3초',
+ {n:'클립 4 · 마무리',em:'☃️💗⭐',c:'var(--c4)',t:'12–15초',a:'E_all',al:'E · 셋 다 모임',b:'',bl:'',make:'4초',pick:'앞 3초',use:'3초',
   tips:['마지막 프레임 없이 첫 프레임(E)만 넣어요.','천천히 다가가는 움직임만 있으면 돼요. 마시멜로가 더 녹거나 움직이면 앞부분 3초만 써요.'],
   p:'A white snowman, a pink heart and a yellow star marshmallow float together on the hot cocoa. Steam swirls gently, the star twinkles once, very slow push-in. Calm and cozy.'+P}
 ];
 let saved={};try{saved=JSON.parse(localStorage.getItem('cocoa-done')||'{}')}catch(e){}
 document.getElementById('tl').innerHTML=clips.map((c,i)=>`<a href="#clip${i+1}" style="flex:${parseFloat(c.use)};background:${c.c}"><b>${c.em}</b>${c.t}</a>`).join('');
 document.getElementById('clips').innerHTML=clips.map((c,i)=>`
-<article class="clip${saved[i]?' is-done':''}" id="clip${i+1}">
+<article class="clip${saved[i]||(c.got&&!c.bad)?' is-done':''}" id="clip${i+1}">
  <div class="frames">
   <figure><img src="${c.a}.jpg" alt="${c.al}"><figcaption>첫 프레임<br>${c.al}</figcaption></figure>
   <span class="arrow">→</span>
@@ -158,12 +165,12 @@ document.getElementById('clips').innerHTML=clips.map((c,i)=>`
   <div class="secs">
    <div><b>${c.make}</b><span>생성할 길이</span></div>
    <div><b>${c.pick}</b><span>골라 쓸 부분</span></div>
-   <div><b>${c.use}</b><span>영상 속 길이${c.pick!==c.use?' (0.8배속)':''}</span></div>
+   <div><b>${c.use}</b><span>영상 속 길이</span></div>
   </div>
-  <ul>${c.tips.map(t=>`<li>${t}</li>`).join('')}</ul>
-  <div class="ph"><h3>영상 프롬프트</h3><button data-copy="p${i}">복사</button></div>
+  ${c.got?`<div class="got${c.bad?' bad':''}"><b>${c.got[0]}</b><ul>${c.got.slice(1).map(t=>`<li>${t}</li>`).join('')}</ul></div>`:''}${c.tips.length?`<ul>${c.tips.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}
+  <div class="ph"><h3>${c.bad?'고친 영상 프롬프트':'영상 프롬프트'}</h3><button data-copy="p${i}">복사</button></div>
   <pre id="p${i}">${c.p}</pre>
-  <label class="done"><input type="checkbox" id="done${i}" data-i="${i}"${saved[i]?' checked':''}> 클립 완성</label>
+  <label class="done"><input type="checkbox" id="done${i}" data-i="${i}"${saved[i]||(c.got&&!c.bad)?' checked':''}> 클립 완성</label>
  </div>
 </article>`).join('');
 document.addEventListener('click',async e=>{
