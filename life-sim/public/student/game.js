@@ -1,20 +1,29 @@
 // 장면 진행 담당
 // - 단계마다 '할 일'을 보여 주고 읽어 줘요.
 // - 말하기 단계: NPC가 말하고 → 학생이 말하면 → 서버(AI)가 대답과 분석을 돌려줘요.
-// - 힌트: 8초 동안 말이 없으면 1단계 힌트, 그래도 어려우면 2단계(따라 말할 예시)
-// - 단계 결과: 힌트 없이 = 혼자 / 1단계 힌트 = 힌트 / 2단계 힌트 = 도움
+// - 촉진(도움) 4칸: 기다리기 → 말 촉진 → 그림 촉진(목표 강조 + 할 말 그림 카드) → 시범 촉진(할 말을 먼저 들려주고 따라 하기)
+//   촉진 방식은 교사가 학생마다 정해요 (서버가 회차마다 계획을 보내 줘요: session.plan)
+//   - 최소-최대: 기다렸다가 도움을 한 칸씩 올려요
+//   - 최대-최소: 정해진 칸(처음엔 시범)부터 바로 도와주고, 어려우면 한 칸씩 올려요
+//   - 시간 지연: 정한 시간(0초 → 3초 → 5초)을 기다렸다가 바로 시범을 보여 줘요
+//   - 기초선 · 유지 확인: 도움 없이. 시간 안에 못 하면 '미수행'으로 기록하고 다음으로 가요
+// - 단계 결과 = 실제로 받은 가장 높은 도움: 독립 / 말 촉진 / 그림 촉진 / 시범 촉진 / 미수행
 // - 잠깐 쉬기: 모든 소리와 힌트 시계를 멈추고, 다시 하기를 누르면 멈춘 곳부터 이어 가요.
 //   쉬는 시간은 '말 시작까지 걸린 시간'에 넣지 않아요.
 import { volumeLabel } from './voice.js';
+import { symbolsFor } from './cards.js';
 
-const HINT_SPEAK_MS = 8000;
-const HINT_MOVE_MS = 12000;
-const RESULTS = ['혼자', '힌트', '도움'];
+export const PROMPTS = ['독립', '말 촉진', '그림 촉진', '시범 촉진'];
+const NOT_DONE = '미수행';
+const NONE_SPEAK_MS = 20000; // 기초선 · 유지 확인: 이만큼 기다려도 못 하면 미수행
+const NONE_MOVE_MS = 30000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export class Game {
-  constructor({ world, voice, ui, api, scene, module, session, student, textMode, ambience }) {
-    Object.assign(this, { world, voice, ui, api, scene, module, session, student, ambience });
+  constructor({ world, voice, ui, api, scene, module, session, student, textMode, ambience, preview = false, onPreviewEnd = null }) {
+    Object.assign(this, { world, voice, ui, api, scene, module, session, student, ambience, preview, onPreviewEnd });
+    // 이번 회차의 촉진 계획 (없으면 최소-최대)
+    this.plan = session.plan || { mode: 'L2M', waitSec: 8, steps: {} };
     this.inputMode = textMode ? 'text' : 'voice';
     this.i = -1;
     this.token = 0;
@@ -52,7 +61,8 @@ export class Game {
     this.i = i;
     const token = ++this.token;
     const step = this.step;
-    this.st = { startedAt: new Date().toISOString(), startedMs: Date.now(), hintLevel: 0, done: false, misses: 0 };
+    // level: 지금까지 준 가장 높은 도움 (0 독립 ~ 3 시범), given: 준 도움 순서
+    this.st = { startedAt: new Date().toISOString(), startedMs: Date.now(), level: 0, ladder: 0, given: [], startGiven: false, notDone: false, done: false, misses: 0 };
     this.waitingSince = null;
     this._hintArm = null;
     this.ui.setTask(step, i, this.scene.steps.length);
@@ -65,6 +75,7 @@ export class Game {
     this.behavior.start?.(this);
     this.pushLive();
 
+    if (this.preview) return this.previewStep(token);
     await this.guide(step.task, 'task');
     if (token !== this.token) return;
     this.promptEndAt = performance.now();
@@ -96,6 +107,10 @@ export class Game {
       const ok = await this.waitUntil(() => this.nearNpc(npcId) && !this.world.walking, token);
       if (!ok) return;
       this.clearHintTimer();
+      this.ui.hideHint();
+      // 말하기는 사다리를 처음부터 (최대-최소는 정해진 칸부터). 기록은 둘 중 높은 도움이에요.
+      this.st.startGiven = false;
+      this.st.ladder = 0;
       this.ui.setSubTask('');
       this.world.clearHighlight();
     }
@@ -187,7 +202,7 @@ export class Game {
         latencySec,
         volumeDb: r.volumeDb,
         volumeLabel: vLabel,
-        hintLevel: this.st.hintLevel,
+        hintLevel: this.st.level,
       });
     } catch (err) {
       console.warn(err);
@@ -216,92 +231,237 @@ export class Game {
     if (a.fit === '맞지 않음') {
       this.st.misses++;
       this.pushLive();
-      await this.giveHint(token);
+      await this.escalate(token, { speak: true });
     }
     return false;
   }
 
-  // ── 힌트 ──────────────────────────────────────────
+  // ── 촉진(도움) ─────────────────────────────────────
   clearHintTimer() {
     clearTimeout(this.hintTimer);
     this.hintTimer = null;
   }
+  get mode() {
+    return this.plan.mode || 'L2M';
+  }
+  get stepPlan() {
+    return this.plan.steps?.[this.step?.id] || { start: 0, delaySec: this.plan.waitSec ?? 8 };
+  }
   armSpeakHint(token) {
-    this.clearHintTimer();
-    if (this.brk) return;
-    this._hintArm = { kind: 'speak', token };
-    // 2단계 힌트 뒤에는 조금 더 기다렸다가 예시를 다시 읽어 줘요
-    const ms = this.st.hintLevel === 2 ? HINT_SPEAK_MS * 2 : HINT_SPEAK_MS;
-    this.hintTimer = setTimeout(() => this.giveHint(token, { interrupt: true }), ms);
+    this.armPrompt(token, { speak: true });
   }
   armMoveHint(token, opts = {}) {
+    this.armPrompt(token, opts);
+  }
+  // 다음 도움을 언제, 몇 칸으로 줄지 정해서 시계를 맞춰요
+  armPrompt(token, opts = {}) {
     this.clearHintTimer();
-    if (this.brk) return;
-    this._hintArm = { kind: 'move', token, opts };
-    this.hintTimer = setTimeout(async () => {
-      if (token !== this.token) return;
-      await this.giveHint(token, opts);
-      if (token === this.token && this.st.hintLevel < 2) this.armMoveHint(token, opts);
-    }, HINT_MOVE_MS);
+    if (this.brk || token !== this.token || this.st.done) return;
+    this._hintArm = { kind: opts.speak ? 'speak' : 'move', token, opts };
+    const wait = (this.plan.waitSec ?? 8) * 1000;
+    const st = this.st;
+    let next, ms;
+    if (this.mode === 'none') {
+      // 기초선 · 유지 확인: 도움 없이 기다리다가 시간이 지나면 미수행
+      this.hintTimer = setTimeout(() => this.notDone(token, opts), opts.speak ? NONE_SPEAK_MS : NONE_MOVE_MS);
+      return;
+    }
+    if (this.mode === 'TD') {
+      next = 3;
+      ms = st.ladder >= 3 ? wait * 2 : (this.stepPlan.delaySec ?? 0) * 1000;
+    } else if (this.mode === 'M2L' && !st.startGiven && this.stepPlan.start > 0) {
+      next = this.stepPlan.start; // 최대-최소: 정해진 칸부터 바로
+      ms = 0;
+    } else {
+      next = Math.min(3, st.ladder + 1);
+      ms = st.ladder >= 3 ? wait * 2 : wait;
+    }
+    if (!opts.speak && ms > 0 && this.mode === 'L2M') ms = Math.max(ms, 10000); // 걷고 둘러보는 시간
+    this.hintTimer = setTimeout(() => this.prompt(token, next, { ...opts, interrupt: opts.speak }), ms);
+  }
+  // 틀렸을 때: 바로 다음 도움으로 (시간 지연은 바로 시범)
+  async escalate(token, opts = {}) {
+    if (this.mode === 'none') {
+      if (this.st.misses >= 3) this.notDone(token, opts);
+      return;
+    }
+    const next = this.mode === 'TD' ? 3 : Math.min(3, this.st.ladder + 1);
+    await this.prompt(token, next, opts);
   }
 
-  // 잘못된 행동(예: 우유 대신 주스, 빨간불에 건너기) → 부드럽게 안내 + 힌트 단계 올리기
-  async wrongAction(message, { level } = {}) {
+  // 잘못된 행동(예: 우유 대신 주스, 빨간불에 건너기) → 부드럽게 안내하고 다음 도움으로
+  async wrongAction(message) {
     const token = this.token;
-    this.ui.showHint(1, message);
+    this.st.misses++;
+    this.pushLive();
+    if (this.mode === 'none') {
+      if (this.st.misses >= 3) this.notDone(token, {});
+      return;
+    }
+    const next = this.mode === 'TD' ? 3 : Math.min(3, this.st.ladder + 1);
+    if (next === 1) {
+      // 안내 말이 곧 말 촉진이에요
+      this.clearHintTimer();
+      this._give(1);
+      this.ui.showHint(1, message);
+      await this.guide(message, 'hint1');
+      if (token === this.token) this.armPrompt(token, this._hintArm?.opts || {});
+      return;
+    }
     await this.guide(message, 'hint1');
-    if (token !== this.token) return;
-    this.st.hintLevel = Math.max(this.st.hintLevel, level ?? 1);
+    if (token === this.token) await this.prompt(token, next, this._hintArm?.opts || {});
+  }
+
+  _give(level) {
+    this.st.level = Math.max(this.st.level, level);
+    this.st.ladder = Math.max(this.st.ladder, level);
+    this.st.given.push(PROMPTS[level]);
+    this.st.startGiven = true;
     this.hintsTotal++;
     this.pushLive();
   }
 
-  async giveHint(token, { interrupt, approachNpc } = {}) {
-    if (token !== this.token || this.st.done) return;
+  // 도움 주기: 1 말 촉진 / 2 그림 촉진 / 3 시범 촉진
+  async prompt(token, level, { interrupt, approachNpc, speak } = {}) {
+    if (token !== this.token || this.st.done || this.brk) return;
+    this.clearHintTimer();
     const step = this.step;
-    const level = Math.min(2, this.st.hintLevel + 1);
-    const repeat = this.st.hintLevel === 2;
-    this.st.hintLevel = level;
-    if (!repeat) this.hintsTotal++;
-    this.pushLive();
-
+    const isSpeak = step.type === 'speak' && !approachNpc;
+    this._give(level);
     let resolvePause;
-    if (interrupt || step.type === 'speak') {
+    if (interrupt || isSpeak) {
       this.pause = new Promise((r) => (resolvePause = r));
       this.voice.stopListening();
+      this.ui.cancelTyped?.();
     }
+    let modelMove = null;
     try {
       if (level === 1) {
         const text = approachNpc && step.approach ? step.approach : step.hint1;
         this.ui.showHint(1, text);
         await this.guide(text, 'hint1');
-      } else if (step.type === 'speak' && !approachNpc) {
-        this.ui.showHint(2, step.hint2, { follow: true });
-        await this.guide(`따라 말해 보세요. ${step.hint2}`, 'hint2');
+      } else if (level === 2) {
+        // 그림 촉진: 목표를 밝게 강조하고, 할 말(또는 할 일)을 그림 카드로 보여 줘요. 답은 소리로 읽지 않아요.
+        this._highlight(approachNpc);
+        const text = isSpeak ? step.hint2 : step.hint2 || step.task;
+        this.ui.showHint(2, text, { card: symbolsFor(text, isSpeak ? 'speak' : 'move') });
+        await this.guide(isSpeak ? '그림 카드를 보고 말해 보세요.' : '반짝이는 곳을 보세요.', 'hint2');
+      } else if (isSpeak) {
+        // 시범 촉진: 할 말을 먼저 들려주고 따라 하게 해요
+        this.ui.showHint(3, step.hint2, { follow: true, card: symbolsFor(step.hint2, 'speak') });
+        await this.guide(`따라 말해 보세요. ${step.hint2}`, 'model');
       } else {
-        this.ui.showHint(2, step.hint2);
-        const target = approachNpc ? this.world.npcs[approachNpc]?.obj : this.behavior.hintTarget?.(this);
-        if (step.type === 'action') this.ui.glowAction(true);
-        // 360도 사진 화면은 highlight 안에서 돌아보기까지 해요 (true를 돌려줘요)
-        if (target && !this.world.highlight(target)) {
-          // 목표 쪽으로 천천히 고개를 돌려 줘요
-          const tp = target.isObject3D ? target.getWorldPosition(target.position.clone()) : target;
-          if (target.isObject3D && target.children.length) {
-            const c = new (target.position.constructor)();
-            let k = 0;
-            target.traverse((o) => { if (o.isMesh) { const w = o.getWorldPosition(o.position.clone()); c.add(w); k++; } });
-            if (k) c.divideScalar(k);
-            this.world.faceTo(c.x, c.z);
-          } else this.world.faceTo(tp.x, tp.z);
-        }
-        await this.guide(step.hint2, 'hint2');
+        // 이동 · 누르기 시범: 길을 보여 주고 같이 가요
+        this._highlight(approachNpc);
+        this.ui.showHint(3, '이렇게 해요. 같이 가 봐요.', { card: symbolsFor(step.hint2 || step.task, 'move') });
+        await this.guide('이렇게 해요. 같이 가 봐요.', 'model');
+        modelMove = () => this._modelMove(approachNpc);
       }
     } finally {
       this.pause = null;
       resolvePause?.();
     }
-    // 2단계 뒤에도 말이 없으면 예시를 한 번 더 읽어 줘요 (단계는 그대로)
-    if (token === this.token && step.type === 'speak' && interrupt) this.armSpeakHint(token);
+    if (token !== this.token || this.st.done) return;
+    if (modelMove) modelMove();
+    this.promptEndAt = performance.now();
+    if (isSpeak) this.waitingSince = Date.now();
+    this.armPrompt(token, { approachNpc, speak: isSpeak || speak });
+  }
+
+  _highlight(approachNpc) {
+    const step = this.step;
+    const target = approachNpc ? this.world.npcs[approachNpc]?.obj : step.type === 'speak' || step.type === 'action' ? this.world.npcs[this.npcIdFor(step)]?.obj : this.behavior.hintTarget?.(this);
+    if (step.type === 'action') this.ui.glowAction(true);
+    if (!target || step.type === 'speak' && !approachNpc) return;
+    // 360도 사진 화면은 highlight 안에서 돌아보기까지 해요 (true를 돌려줘요)
+    if (!this.world.highlight(target)) {
+      const tp = target.isObject3D ? target.getWorldPosition(target.position.clone()) : target;
+      if (target.isObject3D && target.children.length) {
+        const c = new (target.position.constructor)();
+        let k = 0;
+        target.traverse((o) => { if (o.isMesh) { c.add(o.getWorldPosition(o.position.clone())); k++; } });
+        if (k) c.divideScalar(k);
+        this.world.faceTo(c.x, c.z);
+      } else if (tp.x != null) this.world.faceTo(tp.x, tp.z);
+    }
+  }
+  // 대신 해 보이기 (이동 · 누르기 · 직원에게 가기). 장면에 방법이 없으면 강조만 해요.
+  _modelMove(approachNpc) {
+    const step = this.step;
+    if (approachNpc || step.type === 'speak') {
+      const n = this.world.npcs[approachNpc || this.npcIdFor(step)];
+      if (n) this.world.walkTo(n.stand.x, n.stand.z, () => this.world.faceNpc?.(approachNpc));
+      return true;
+    }
+    if (step.type === 'action') {
+      setTimeout(() => !this.st.done && this.doAction(), 600);
+      return true;
+    }
+    if (this.behavior.model) {
+      this.behavior.model(this);
+      return true;
+    }
+    return false;
+  }
+
+  // 기초선 · 유지 확인에서 시간 안에 못 했어요 → 미수행으로 기록하고 다음으로
+  async notDone(token, opts = {}) {
+    if (token !== this.token || this.st.done) return;
+    this.clearHintTimer();
+    this.st.notDone = true;
+    this.voice.stopListening();
+    this.ui.cancelTyped?.();
+    const step = this.step;
+    await this.guide('괜찮아요. 다음으로 가요.', 'notDone');
+    if (token !== this.token || this.st.done) return;
+    if (opts.approachNpc) {
+      // 직원 앞으로 옮겨 주고, 말하기 단계는 미수행으로 끝내요
+      this._modelMove(opts.approachNpc);
+      await this.waitUntil(() => !this.world.walking, token);
+      if (token === this.token) this.completeStep();
+      return;
+    }
+    if (step.type === 'speak' || step.type === 'action' || step.type === 'wait') return this.completeStep();
+    if (!this._modelMove()) this.completeStep();
+  }
+
+  // ── 미리 보기 (보고 따라 하기): 카메라가 단계 순서대로 움직이고, 안내 목소리가 학생 역할로 할 말을 들려줘요 ──
+  async previewStep(token) {
+    const step = this.step;
+    const alive = () => token === this.token && !this.finished;
+    this.ui.previewCard?.(null);
+    await sleep(this.world.reduceMotion ? 300 : 600);
+    if (!alive()) return;
+    if (step.type === 'speak') {
+      const npcId = this.npcIdFor(step);
+      if (!this.nearNpc(npcId)) {
+        this._modelMove(npcId);
+        await this.waitUntil(() => this.nearNpc(npcId) && !this.world.walking, token);
+        if (!alive()) return;
+      }
+      if (this.world.faceNpc) this.world.faceNpc(npcId);
+      if (this.ui.hasTalk?.(npcId)) {
+        await this.ui.enterTalk(npcId);
+        if (!alive()) return;
+      }
+      if (step.npcOpening) await this.npcSay(npcId, step.npcOpening, { log: false });
+      if (!alive()) return;
+      // 학생 역할: 그림 카드 + 글자를 보여 주고 안내 목소리가 대신 말해요
+      this.ui.previewCard?.({ text: step.hint2, card: symbolsFor(step.hint2, 'speak'), who: '학생' });
+      await this.guide(step.hint2, 'preview', { log: false });
+      if (!alive()) return;
+      await sleep(400);
+      this.completeStep();
+      return;
+    }
+    this.ui.previewCard?.({ text: step.task, card: symbolsFor(step.hint2 || step.task, 'move'), who: '할 일' });
+    if (step.type === 'wait') return; // 장면이 짧게 기다렸다가 끝내요
+    await sleep(this.world.reduceMotion ? 400 : 900);
+    if (!alive()) return;
+    if (!this._modelMove()) {
+      await sleep(1200);
+      if (alive()) this.completeStep();
+    }
   }
 
   // ── 교사가 바로 돕기 (교사 화면에서 보낸 것) ──────────────
@@ -311,7 +471,7 @@ export class Game {
     if (this.brk) this.endBreak();
     const token = this.token;
     this.clearHintTimer();
-    this.st.hintLevel = Math.max(1, this.st.hintLevel);
+    this._give(1); // 교사 힌트는 말 촉진으로 기록해요
     this.teacherHelps = (this.teacherHelps || 0) + 1;
     let resolvePause;
     this.pause = new Promise((r) => (resolvePause = r));
@@ -358,7 +518,7 @@ export class Game {
     this.voice.stopSpeaking();
     try {
       await this.guide(this.step.task, 'task', { log: false });
-      if (this.st.hintLevel === 2 && this.step.type === 'speak') await this.guide(`따라 말해 보세요. ${this.step.hint2}`, 'hint2', { log: false });
+      if (this.st.level >= 3 && this.step.type === 'speak') await this.guide(`따라 말해 보세요. ${this.step.hint2}`, 'model', { log: false });
       if (this.step.type === 'speak' && this.lastNpcLine && this.nearNpc(this.npcIdFor())) {
         await this.npcSay(this.npcIdFor(), this.lastNpcLine, { log: false });
       }
@@ -439,14 +599,15 @@ export class Game {
     this.ui.glowAction(false);
     this.ui.setSubTask('');
     const step = this.step;
-    const result = RESULTS[this.st.hintLevel];
+    const result = this.st.notDone ? NOT_DONE : PROMPTS[this.st.level];
     this.results.push({ stepId: step.id, name: step.name, result });
-    this.ui.stepDone(result, this.i);
-    this.api
+    if (!this.preview) this.ui.stepDone(result, this.i, { neutral: this.mode === 'none' });
+    if (!this.preview) this.api
       .post(`/api/sessions/${this.session.id}/step`, {
         stepId: step.id,
         result,
-        hintMax: this.st.hintLevel,
+        misses: this.st.misses,
+        prompts: this.st.given,
         startedAt: this.st.startedAt,
         endedAt: new Date().toISOString(),
       })
@@ -454,13 +615,20 @@ export class Game {
     this.pushLive();
     this.behavior.done?.(this);
     if (!npcSpoke && step.npcOnDone) await this.npcSay(this.npcIdFor(step), step.npcOnDone);
-    await sleep(500);
+    await sleep(this.preview ? 300 : 500);
     if (token !== this.token) return;
     if (this.i + 1 < this.scene.steps.length) this.startStep(this.i + 1);
     else this.finish();
   }
 
   async finish() {
+    if (this.preview) {
+      this.finished = true;
+      this.ui.exitTalk?.();
+      this.ui.setMic('off');
+      this.onPreviewEnd?.(true);
+      return;
+    }
     this.finished = true;
     this.ambience?.stop();
     this.ui.exitTalk?.();
@@ -495,7 +663,7 @@ export class Game {
     this.world.setSpeaking(npcId, true);
     this.ui.talkSpeaking?.(true);
     this.ui.npcSay(npcId, this.scene.npcs[npcId]?.name || this.module.npcNames?.[npcId] || '직원', text);
-    if (log) this.api.post(`/api/sessions/${this.session.id}/log`, { speaker: 'npc', text, stepId: this.step?.id, kind: 'npc' }).catch(() => {});
+    if (log && !this.preview) this.api.post(`/api/sessions/${this.session.id}/log`, { speaker: 'npc', text, stepId: this.step?.id, kind: 'npc' }).catch(() => {});
     this.pushLive({ micState: 'npc' });
     await this.say(text, 'npc');
     this.world.setSpeaking(npcId, false);
@@ -503,7 +671,7 @@ export class Game {
   }
 
   async guide(text, kind, { log = true } = {}) {
-    if (log) this.api.post(`/api/sessions/${this.session.id}/log`, { speaker: 'guide', text, stepId: this.step?.id, kind }).catch(() => {});
+    if (log && !this.preview) this.api.post(`/api/sessions/${this.session.id}/log`, { speaker: 'guide', text, stepId: this.step?.id, kind }).catch(() => {});
     this.ui.guideSpeaking(true);
     await this.say(text, 'guide');
     this.ui.guideSpeaking(false);
@@ -600,6 +768,7 @@ export class Game {
 
   // ── 교사 화면으로 실시간 전달 ───────────────────────
   pushLive(extra = {}) {
+    if (this.preview) return;
     const step = this.step;
     this.api
       .post('/api/live', {
@@ -617,8 +786,14 @@ export class Game {
         teacherHelps: this.teacherHelps || 0,
         stepType: step?.type,
         stepStartedAt: this.st?.startedMs,
-        hintLevel: this.st?.hintLevel || 0,
+        hintLevel: this.st?.level || 0,
+        promptName: PROMPTS[this.st?.level || 0],
+        phase: this.plan.phase || null,
+        phaseName: this.plan.phaseName || null,
+        strategy: this.mode,
+        strategyName: this.mode === 'none' ? '도움 없이' : this.plan.strategyName || null,
         hintsTotal: this.hintsTotal,
+        previewed: Boolean(this.session.previewed),
         results: this.results.map((r) => r.result),
         lastUtterance: this.last.utterance || null,
         lastFit: this.last.fit || null,

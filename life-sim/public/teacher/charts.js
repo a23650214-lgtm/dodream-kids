@@ -109,7 +109,7 @@ export function barChart({ bars, yMax = 100, ticks = [0, 25, 50, 75, 100], unit 
   return s + '</svg>';
 }
 
-// 쌓은 막대 (회차별 혼자 / 힌트 / 도움 단계 수). 칸 사이는 2px 띄우고, 막대마다 마우스를 올리면 값이 보여요.
+// 쌓은 막대 (회차별 독립 / 말 촉진 / 그림 촉진 / 시범 촉진 / 미수행 단계 수). 칸 사이는 2px 띄우고, 막대마다 마우스를 올리면 값이 보여요.
 export function stackBars({ bars, series, height = 260, width = 1000 }) {
   const Hh = height;
   const iw = width - PAD.l - PAD.r;
@@ -146,5 +146,65 @@ export function stackBars({ bars, series, height = 260, width = 1000 }) {
   });
   s += '</svg>';
   s += `<div class="legend">${series.map((x) => `<span><i style="background:${x.color}"></i>${esc(x.name)}</span>`).join('')}</div>`;
+  return s;
+}
+
+// 단계 그래프 (단일대상연구 그래프): 가로 = 회차, 세로 = 독립 수행 비율
+// - 기초선 | 중재 | 유지 확인 사이에 세로 점선을 긋고, 구간이 바뀌면 선을 잇지 않아요
+// - ◆ = 실제 가게에서 해 본 결과(일반화). 가상 장면 선과 잇지 않아요
+// items: [{ kind: 'session'|'general', phase, y, x, tip }] (날짜 순)
+export function phaseChart({ items, phaseNames, target, width = 1000, height = 280, color = '#2f6fde', genColor = '#b4530a' }) {
+  if (!items.length) return '<div class="empty">아직 기록이 없어요.</div>';
+  const P = { l: 46, r: 20, t: 40, b: 40 };
+  const iw = width - P.l - P.r;
+  const ih = height - P.t - P.b;
+  const n = items.length;
+  const slot = iw / n;
+  const x = (i) => P.l + slot * i + slot / 2;
+  const y = (v) => P.t + ih - (v / 100) * ih;
+  let s = `<svg class="chart phase-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="단계 그래프: 회차별 독립 수행 비율">`;
+  for (const t of [0, 25, 50, 75, 100]) {
+    s += `<line x1="${P.l}" x2="${P.l + iw}" y1="${y(t)}" y2="${y(t)}" stroke="#ebe7dc" stroke-width="1" />`;
+    s += `<text x="${P.l - 6}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="#7b8494">${t}%</text>`;
+  }
+  if (target != null) {
+    s += `<line x1="${P.l}" x2="${P.l + iw}" y1="${y(target.value)}" y2="${y(target.value)}" stroke="#1f2a37" stroke-width="1.2" stroke-dasharray="2 4" />`;
+    s += `<text x="${P.l + 4}" y="${y(target.value) - 5}" font-size="11" font-weight="800" fill="#1f2a37">${esc(target.label)}</text>`;
+  }
+  // 구간 나누기 (일반화 점은 구간을 바꾸지 않아요)
+  const segs = [];
+  items.forEach((it, i) => {
+    if (it.kind !== 'session') return;
+    const last = segs[segs.length - 1];
+    if (last && last.phase === it.phase) last.to = i;
+    else segs.push({ phase: it.phase, from: i, to: i });
+  });
+  segs.forEach((g, k) => {
+    const left = k === 0 ? P.l : (x(g.from - 1) + x(g.from)) / 2; // 바로 앞 칸(일반화 점 포함)과의 사이
+    const right = k === segs.length - 1 ? P.l + iw : (x(segs[k + 1].from - 1) + x(segs[k + 1].from)) / 2;
+    if (k > 0) s += `<line x1="${left}" x2="${left}" y1="${P.t - 22}" y2="${P.t + ih}" stroke="#1f2a37" stroke-width="1.5" stroke-dasharray="6 4" />`;
+    s += `<text x="${(left + right) / 2}" y="${P.t - 12}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1f2a37">${esc(phaseNames[g.phase] || g.phase)}</text>`;
+    // 선: 같은 구간 안의 회차만 이어요
+    const pts = items.map((it, i) => [it, i]).filter(([it, i]) => it.kind === 'session' && i >= g.from && i <= g.to && it.y != null);
+    if (pts.length > 1) s += `<path d="${pts.map(([it, i], j) => `${j ? 'L' : 'M'}${x(i).toFixed(1)},${y(it.y).toFixed(1)}`).join(' ')}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" />`;
+  });
+  items.forEach((it, i) => {
+    if (it.y == null) return;
+    if (it.kind === 'general') {
+      const cx = x(i), cy = y(it.y), r = 7;
+      s += `<path d="M${cx},${cy - r} L${cx + r},${cy} L${cx},${cy + r} L${cx - r},${cy} Z" fill="${genColor}" stroke="#fff" stroke-width="2" />`;
+      s += `<text x="${cx}" y="${cy - 12}" text-anchor="middle" font-size="11" font-weight="800" fill="${genColor}">실제</text>`;
+    } else {
+      s += `<circle cx="${x(i)}" cy="${y(it.y)}" r="4.5" fill="${it.phase === 'intervention' ? color : '#fff'}" stroke="${color}" stroke-width="2" />`;
+    }
+    s += `<rect x="${x(i) - slot / 2}" y="${P.t}" width="${slot}" height="${ih}" fill="transparent" data-tip="${esc(it.tip || '')}" />`;
+  });
+  const every = Math.ceil(n / 16);
+  items.forEach((it, i) => {
+    if (i % every === 0 || i === n - 1) s += `<text x="${x(i)}" y="${height - 22}" text-anchor="middle" font-size="11" fill="#5b6573">${esc(it.x)}</text>`;
+  });
+  s += `<text x="${P.l + iw / 2}" y="${height - 6}" text-anchor="middle" font-size="11" fill="#7b8494">회차 (날짜)</text>`;
+  s += '</svg>';
+  s += `<div class="legend"><span><i class="lg-dot" style="border-color:${color}"></i>기초선 · 유지 확인 (도움 없이)</span><span><i class="lg-dot" style="background:${color};border-color:${color}"></i>중재 (촉진하며 연습)</span><span><i class="lg-dia" style="background:${genColor}"></i>실제 가게 (일반화)</span><span><i class="lg-line"></i>세로 점선 = 구간이 바뀐 때</span></div>`;
   return s;
 }

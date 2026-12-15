@@ -1,11 +1,14 @@
 // 📋 오늘 수업: 미션 배정 → 수업 시작 → 학생 카드(막힘은 위로) → 카드 누르면 실시간 자막 + 바로 돕기 → 수업 끝
-import { $, $$, api, app, esc, toast, dateLong, dateShort, dayKey, metrics, sceneName, studentById, LEVEL_NAMES, indepPct, RESULT_BADGE, DEMO } from './common.js';
+import { $, $$, api, app, esc, toast, dateLong, dateShort, dateKo, dayKey, metrics, sceneName, studentById, LEVEL_NAMES, indepPct, RESULT_BADGE, DEMO, RESULT_INFO, checklistRate } from './common.js';
+import { help } from './help.js';
 
 let root = null;
 let sessions = []; // 모든 회차 (미션 표의 '최근 기록', 오늘 요약용)
 let selected = null; // 자막을 보고 있는 학생
 let editMissions = false;
 let capSession = null; // 자막으로 보고 있는 회차
+let alerts = []; // 유지 확인할 때가 된 학생 · 장면
+let lessonLog = { checklist: [], current: {}, log: [] }; // 수업 진행 점검표
 
 const MIC_TEXT = {
   npc: '🗣 직원이 말하는 중',
@@ -18,7 +21,7 @@ const MIC_TEXT = {
 };
 
 // ── 상태: 진행 중 / 막힘 / 쉬는 중 / 완료 ──
-// 막힘 기준: 30초 넘게 대답 없음 · 힌트 2번 연속 · 같은 단계 3번 어려워함
+// 막힘 기준: 30초 넘게 대답 없음 · (최소-최대 촉진에서) 시범 촉진까지 받음 · 같은 단계 3번 어려워함
 export function statusOf(st) {
   if (!st?.online) return { key: 'off', icon: '⚪', text: st ? '화면 닫음' : '접속 전', reasons: [] };
   if (!st.sceneId) return { key: 'choose', icon: '🧭', text: '장면 고르는 중', reasons: [] };
@@ -31,7 +34,8 @@ export function statusOf(st) {
     const sec = Math.floor((now - waitFrom) / 1000);
     reasons.push(st.stepType === 'speak' ? `${sec}초째 대답이 없어요` : `${sec}초째 다음 행동이 없어요`);
   }
-  if ((st.hintLevel || 0) >= 2) reasons.push('힌트를 2번 연속 받았어요');
+  // 최대-최소 촉진은 처음부터 시범으로 시작하니까, 최소-최대 촉진일 때만 막힘으로 봐요
+  if (st.strategy === 'L2M' && (st.hintLevel || 0) >= 3) reasons.push('시범 촉진까지 받았어요');
   if ((st.misses || 0) >= 3) reasons.push(`같은 단계에서 ${st.misses}번 어려워했어요`);
   if (reasons.length) return { key: 'stuck', icon: '⚠️', text: '막힘', reasons };
   return { key: 'go', icon: '▶', text: '진행 중', reasons: [] };
@@ -46,7 +50,7 @@ export function tickStuck() {
 
 export async function render(el) {
   root = el;
-  sessions = await api.get('/api/sessions');
+  [sessions, alerts, lessonLog] = await Promise.all([api.get('/api/sessions'), api.get('/api/teaching/alerts'), api.get('/api/lesson/log')]);
   paint();
 }
 export function leave() {}
@@ -56,11 +60,16 @@ export function onLive(st) {
   if (selected && (!st || st.studentId === selected)) paintDrawerHead();
   if (st && st.studentId === selected && st.sessionId && st.sessionId !== capSession?.id) loadCaptions();
 }
-export function onLesson() {
-  if (root && !root.classList.contains('hidden')) paint();
+export async function onLesson() {
+  if (!root || root.classList.contains('hidden')) return;
+  lessonLog = await api.get('/api/lesson/log');
+  paint();
 }
 export async function onRecord(d) {
-  if (d.students) return paint();
+  if (d.students) {
+    alerts = await api.get('/api/teaching/alerts');
+    return paint();
+  }
   if (selected && d.studentId === selected) loadCaptions();
   if (!app.lesson?.active && d.sessionId) {
     sessions = await api.get('/api/sessions');
@@ -92,7 +101,9 @@ function paint() {
           : '<button class="btn go" id="startLesson">▶ 수업 시작</button>'}
       </div>
     </header>
+    ${alertPanel()}
     ${!active && L.endedAt ? summaryPanel() : ''}
+    ${active || (L.endedAt && dayKey(L.endedAt) === dayKey(new Date().toISOString())) ? checklistPanel(active) : ''}
     ${!active || editMissions ? missionPanel() : ''}
     ${active ? `<div id="stuckBanner"></div><div class="today-grid"><div id="cards" class="cards"></div><aside id="drawer" class="drawer ${selected ? '' : 'hidden'}"></aside></div>` : ''}`;
   $('#startLesson', root)?.addEventListener('click', async () => {
@@ -107,14 +118,16 @@ function paint() {
     if (!confirm('수업을 끝낼까요? 오늘 기록은 리포트에서 볼 수 있어요.')) return;
     app.lesson = await api.post('/api/lesson/end');
     selected = null;
-    sessions = await api.get('/api/sessions');
+    [sessions, lessonLog] = await Promise.all([api.get('/api/sessions'), api.get('/api/lesson/log')]);
     paint();
+    if (!Object.keys(lessonLog.log.at(-1)?.checklist || {}).length) toast('☑️ 아래 수업 진행 점검표도 체크해 주세요.', 'warn');
   });
   $('#toggleMissions', root)?.addEventListener('click', () => {
     editMissions = !editMissions;
     paint();
   });
   if (!active || editMissions) bindMissions();
+  bindChecklist(active);
   if (active) {
     paintCards();
     if (selected) openDrawer(selected);
@@ -136,7 +149,7 @@ function missionPanel() {
           .map((sc) => `<button type="button" class="${m.sceneId === sc.id ? 'on' : ''}" data-scene="${sc.id}" aria-pressed="${m.sceneId === sc.id}"><span>${sc.emoji}</span>${esc(sc.name)}</button>`)
           .join('')}</div></td>
         <td><select class="lv-pick" aria-label="${esc(s.name)} 연습 단계">${[1, 2, 3, 4].map((v) => `<option value="${v}" ${v === lv ? 'selected' : ''}>${LEVEL_NAMES[v]}</option>`).join('')}</select></td>
-        <td class="m-last">${last ? `${dateShort(last.startedAt)} ${sceneName(last.sceneId)}<br><b>${last.level ?? 2}단계 · 혼자 ${lastM.pct}%</b>` : '<span class="muted">기록 없음</span>'}</td>
+        <td class="m-last">${last ? `${dateShort(last.startedAt)} ${sceneName(last.sceneId)}<br><b>${last.level ?? 2}단계 · 독립 ${lastM.pct}%</b>` : '<span class="muted">기록 없음</span>'}</td>
       </tr>`;
     })
     .join('');
@@ -207,13 +220,55 @@ function summaryPanel() {
       const mine = list.filter((x) => x.studentId === s.id);
       if (!mine.length) return `<tr><td>${s.avatar} ${esc(s.name)}</td><td colspan="4" class="muted">오늘 연습 기록이 없어요</td></tr>`;
       const pct = indepPct(mine);
-      const ev = mine.filter((x) => x.event).map((x) => `${x.event.name} → ${metrics(x).evResult === '혼자' ? '✓' : metrics(x).evResult || '—'}`);
+      const ev = mine.filter((x) => x.event).map((x) => `${x.event.name} → ${metrics(x).evResult ? `${RESULT_INFO[metrics(x).evResult]?.icon || ''} ${metrics(x).evResult}` : '—'}`);
       const t = mine.reduce((a, x) => a + (x.teacherActions || []).length, 0);
       return `<tr><td>${s.avatar} ${esc(s.name)}</td><td>${mine.map((x) => `${sceneName(x.sceneId)} ${x.level ?? 2}단계`).join('<br>')}</td><td><b>${pct}%</b></td><td>${ev.join('<br>') || '—'}</td><td>${t ? `👩‍🏫 ${t}회` : '—'}</td></tr>`;
     })
     .join('');
   return `<div class="panel"><div class="panel-head"><h2>■ 오늘 수업 요약</h2><a class="btn secondary small" href="#report">📊 리포트로 가기</a></div>
-    <table class="data-table"><thead><tr><th>학생</th><th>연습한 장면</th><th>혼자 해낸 비율</th><th>돌발 상황</th><th>교사 도움</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    <table class="data-table"><thead><tr><th>학생</th><th>연습한 장면</th><th>독립 수행 비율</th><th>돌발 상황</th><th>교사 도움</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+// ── 🔔 유지 확인 알림 ──
+function alertPanel() {
+  if (!alerts.length) return '';
+  return `<div class="alert-due" role="status"><div><b>🔔 유지 확인할 때가 됐어요</b> ${help('유지 확인')}<ul>${alerts
+    .map((a) => {
+      const s = studentById(a.studentId);
+      return `<li><a href="#student/${a.studentId}">${s?.avatar || ''} ${esc(s?.name || a.studentId)}</a> · ${sceneName(a.sceneId)}: ${dateKo(a.achievedAt)}에 목표 달성, ${a.weeks}주 지났어요</li>`;
+    })
+    .join('')}</ul><span class="small">학생 페이지에서 '유지 확인 시작'을 누르면 다음 연습을 도움 없이 해요.</span></div></div>`;
+}
+
+// ── ☑️ 수업 진행 점검표 (수업을 마칠 때 기록에 저장돼요) ──
+function checklistPanel(active) {
+  const cur = active ? lessonLog.current || {} : lessonLog.log.at(-1)?.checklist || {};
+  const items = lessonLog.checklist || [];
+  const done = items.filter((c) => cur[c.id]).length;
+  const rate = checklistRate(lessonLog.log.slice(-20));
+  return `<div class="panel check-panel"><div class="panel-head"><h2>☑️ 수업 진행 점검표 ${help('수업 진행 점검표')}</h2><span class="muted small">${done}/${items.length} 체크 · ${active ? '수업을 마칠 때 기록에 저장돼요' : '방금 끝난 수업에 저장돼요'}${rate.pct != null ? ` · 최근 실행률 ${rate.pct}%` : ''}</span></div>
+    <div class="check-list">${items
+      .map(
+        (c, i) => `<div class="check-row"><span class="q">${i + 1}. ${esc(c.text)}${c.id === 'preview' ? ' ' + help('미리 보기') : c.id === 'fidelity' ? ' ' + help('촉진') : ''}</span>
+        <div class="seg" data-check="${c.id}" role="group" aria-label="${esc(c.text)}">${['예', '아니요', '해당 없음'].map((a) => `<button type="button" class="${cur[c.id] === a ? 'on' : ''}" data-v="${a}" aria-pressed="${cur[c.id] === a}">${a}</button>`).join('')}</div></div>`
+      )
+      .join('')}</div></div>`;
+}
+function bindChecklist() {
+  $$('[data-check]', root).forEach((g) => {
+    g.onclick = async (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      lessonLog = { ...lessonLog, ...(await api.put('/api/lesson/checklist', { checklist: { [g.dataset.check]: b.dataset.v } })) };
+      g.querySelectorAll('button').forEach((k) => {
+        k.classList.toggle('on', k === b);
+        k.setAttribute('aria-pressed', k === b);
+      });
+      const head = g.closest('.check-panel').querySelector('.panel-head .muted');
+      const n = $$('[data-check] .on', root).length;
+      head.textContent = head.textContent.replace(/^\d+\//, `${n}/`);
+    };
+  });
 }
 
 // ── 학생 카드 ──
@@ -237,7 +292,9 @@ function paintCards() {
         const done = (st.results || []).length;
         const total = st.stepCount || 1;
         where = `<b>${sceneName(st.sceneId)}</b> · ${st.level || 2}단계${st.eventName ? ' · ⚡ 돌발 상황' : ''}<div class="step-now">${st.finished ? '모든 단계를 마쳤어요' : `${st.stepIndex + 1}/${total} · ${esc(st.stepName)}`}</div>`;
-        bar = `<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-label="진행 ${done}/${total}단계"><div style="width:${Math.round((done / total) * 100)}%"></div></div><div class="prog-text">${done}/${total}단계 마침${st.hintsTotal ? ` · 힌트 ${st.hintsTotal}번` : ''}${st.reasks ? ` · 🙋 되묻기 ${st.reasks}회` : ''}${st.teacherHelps ? ` · 👩‍🏫 ${st.teacherHelps}회` : ''}</div>`;
+        const pr = st.phaseName ? `<div class="teach-line">${st.phase === 'intervention' ? '🤝' : st.phase === 'baseline' ? '📏' : '🔁'} ${esc(st.phaseName)}${st.phase === 'intervention' && st.strategyName ? ` · ${esc(st.strategyName)}` : ' · 도움 없이'}${st.previewed ? ' · 👀 미리 보기 봄' : ''}${st.phase === 'intervention' && !st.finished && st.promptName ? ` · 지금 ${RESULT_INFO[st.promptName]?.icon || ''} ${esc(st.promptName)}` : ''}</div>` : '';
+        const dots = (st.results || []).map((r) => `<span class="rdot" title="${esc(r)}">${RESULT_INFO[r]?.icon || '·'}</span>`).join('');
+        bar = `${pr}<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-label="진행 ${done}/${total}단계"><div style="width:${Math.round((done / total) * 100)}%"></div></div><div class="prog-text">${done}/${total}단계 마침${dots ? ` <span class="rdots">${dots}</span>` : ''}${st.reasks ? ` · 🙋 되묻기 ${st.reasks}회` : ''}${st.teacherHelps ? ` · 👩‍🏫 ${st.teacherHelps}회` : ''}</div>`;
       } else if (st?.online) where = '장면을 고르는 중이에요';
       const reasons = stat.reasons.length ? `<ul class="reasons">${stat.reasons.map((r) => `<li>⚠️ ${esc(r)}</li>`).join('')}</ul>` : '';
       const mic = st?.online && st.sceneId && !st.finished && !st.onBreak && MIC_TEXT[st.micState] ? `<div class="mic">${MIC_TEXT[st.micState]}</div>` : '';
@@ -269,15 +326,15 @@ function openDrawer(sid) {
     <div id="captions" class="captions" aria-live="polite"></div>
     <div class="help-box">
       <h3>👩‍🏫 바로 돕기</h3>
-      <label for="hintText" class="lbl">힌트 보내기 <span class="muted">— 쓴 문장을 직원이 말해 줘요</span></label>
+      <label for="hintText" class="lbl">말로 돕기 (말 촉진) ${help('말 촉진')} <span class="muted">— 쓴 문장을 안내 목소리가 말해 줘요</span></label>
       <div id="hintChips" class="hint-chips"></div>
       <textarea id="hintText" rows="2" placeholder="예: 천천히 해도 돼요. &quot;우유 주세요&quot; 하고 말해 볼까요?"></textarea>
       <div class="help-row">
-        <button class="btn" id="sendHint">💬 힌트 보내기</button>
+        <button class="btn" id="sendHint">💬 말로 돕기</button>
         <button class="btn secondary" id="sendBreak">☕ 쉬기 권하기</button>
         <button class="btn secondary" id="sendEasier">⬇ 난이도 한 단계 낮추기</button>
       </div>
-      <p class="muted small">선생님이 도운 것은 기록에 "교사 도움"으로 남아요. 힌트를 받은 단계는 '힌트' 결과가 돼요.</p>
+      <p class="muted small">선생님이 도운 것은 기록에 "교사 도움"으로 남아요. 이 단계는 적어도 '말 촉진'으로 기록돼요.</p>
       <div id="helpLog"></div>
     </div>`;
   $('#dClose', d).onclick = () => {
@@ -298,6 +355,7 @@ function openDrawer(sid) {
   $('#sendHint', d).onclick = () => {
     const t = $('#hintText', d).value.trim();
     if (!t) return toast('보낼 문장을 적어 주세요', 'warn');
+    if (app.live.get(sid)?.phase && app.live.get(sid).phase !== 'intervention' && !confirm('지금은 도움 없이 하는 회차(기초선·유지 확인)예요. 그래도 도울까요?')) return;
     send('hint', t);
   };
   $('#sendBreak', d).onclick = () => send('break');
@@ -353,7 +411,7 @@ async function loadCaptions() {
   box.innerHTML = s.turns
     .filter((t) => t.kind !== 'task')
     .map((t) => {
-      const kind = t.speaker === 'guide' && t.kind?.startsWith('hint') ? '힌트' : WHO[t.speaker] || t.speaker;
+      const kind = t.speaker === 'guide' && t.kind?.startsWith('hint') ? '촉진' : WHO[t.speaker] || t.speaker;
       const extra = t.analysis?.reask ? ' <span class="tag good">🙋 되묻기</span>' : t.analysis?.fit === '맞지 않음' ? ' <span class="tag">다시 시도</span>' : '';
       const time = new Date(t.at);
       return `<div class="cap cap-${t.speaker}"><span class="cap-who">${kind}</span><span class="cap-txt">${t.speaker === 'student' ? `“${esc(t.text)}”` : esc(t.text)}${extra}</span><span class="cap-time">${time.getHours()}:${String(time.getMinutes()).padStart(2, '0')}:${String(time.getSeconds()).padStart(2, '0')}</span></div>`;

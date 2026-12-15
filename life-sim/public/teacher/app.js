@@ -6,6 +6,7 @@ import * as students from './students.js';
 import * as report from './report.js';
 import * as scenesView from './scenes-admin.js';
 import * as settings from './settings-page.js';
+import { bindHelp } from './help.js';
 
 const VIEWS = { today, students, report, scenes: scenesView, settings };
 let current = null;
@@ -75,6 +76,7 @@ window.__paintStuck = paintStuck;
 window.__paintClass = paintClass;
 
 bindTooltips(document.body, $('#tooltip'));
+bindHelp(document);
 route();
 setInterval(() => today.tickStuck?.(), 1000);
 void esc;

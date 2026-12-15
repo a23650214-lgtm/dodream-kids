@@ -31,9 +31,11 @@ body { overflow: hidden; touch-action: none; -webkit-user-select: none; user-sel
 .dots { display: flex; gap: 6px; margin-bottom: 6px; }
 .dots span { width: 26px; height: 10px; border-radius: 6px; background: #e3e0d6; }
 .dots span.now { background: #ffd166; }
-.dots span.r-혼자 { background: var(--ok); }
-.dots span.r-힌트 { background: #f4a259; }
-.dots span.r-도움 { background: #8a9bb0; }
+.dots span.r-혼자, .dots span.r-독립 { background: var(--ok); }
+.dots span.r-힌트, .dots span.r-말촉진 { background: #3fa776; }
+.dots span.r-그림촉진 { background: #f4a259; }
+.dots span.r-도움, .dots span.r-시범촉진 { background: #8a9bb0; }
+.dots span.r-미수행 { background: #c9ced6; }
 .replay-btn { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   width: 108px; height: 92px; border-radius: 18px; border: 0; background: var(--primary); color: #fff; font-size: 17px; font-weight: 800; }
 .replay-btn .ico { font-size: 34px; line-height: 1; }
@@ -427,3 +429,21 @@ body.calm .map-pin .pin-ava { animation: none !important; }
   #doneOverlay .big-emoji { font-size: 44px; }
   #doneOverlay .done-list li { padding-top: 4px; padding-bottom: 4px; }
 }
+
+/* 그림 카드 (그림 촉진 · 시범 촉진 · 미리 보기) */
+.hint-card .sym { display: flex; justify-content: center; gap: 10px; margin: 6px 0; }
+.hint-card .sym i, .preview-card .sym i { font-style: normal; font-size: 44px; line-height: 1; width: 66px; height: 66px; display: grid; place-items: center; background: #fff; border: 2px solid #e7d9b8; border-radius: 14px; }
+.hint-card.pic { text-align: center; }
+.hint-card.pic .say { display: block; font-size: 1.25em; font-weight: 900; color: var(--ink); }
+.preview-card { position: absolute; z-index: 4; left: 50%; bottom: 150px; transform: translateX(-50%); max-width: min(760px, 92vw); display: flex; align-items: center; gap: 14px;
+  background: rgba(255,255,255,0.97); border: 3px solid #2f6fde; border-radius: 22px; padding: 12px 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+.preview-card .sym { display: flex; gap: 8px; }
+.pv-who { font-size: 16px; font-weight: 900; color: #1d4fb0; white-space: nowrap; }
+.pv-text { font-size: clamp(22px, 3vw, 32px); font-weight: 900; color: var(--ink); word-break: keep-all; }
+#play.cap-big .pv-text { font-size: clamp(28px, 3.8vw, 40px); }
+#play.cap-huge .pv-text { font-size: clamp(34px, 4.6vw, 48px); }
+.preview-bar { position: absolute; z-index: 5; top: 12px; right: 16px; display: flex; gap: 10px; align-items: center; }
+.preview-tag { background: #1d4fb0; color: #fff; font-weight: 900; font-size: 18px; padding: 10px 16px; border-radius: 999px; }
+.preview-stop { min-height: 64px; }
+.start-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+@media (max-width: 520px) { .preview-card { bottom: 120px; } .hint-card .sym i, .preview-card .sym i { width: 52px; height: 52px; font-size: 34px; } }

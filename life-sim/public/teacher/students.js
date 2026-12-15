@@ -1,5 +1,7 @@
 // 👤 학생: 목록 → 학생 페이지 (프로필 바로 고치기 · 최근 4주 요약 · 그래프 · 일반화 표 · 돌발 상황 · 대화 기록 · 추천 알림)
-import { $, $$, api, app, esc, toast, metrics, indepPct, dateShort, dateKo, dayKey, sceneName, studentById, periodRange, inRange, seg, segValue, RESULT_BADGE, EST, DEMO, LEVEL_NAMES, volWord, r1 } from './common.js';
+import { $, $$, api, app, esc, toast, metrics, indepPct, dateShort, dateKo, dayKey, sceneName, studentById, periodRange, inRange, seg, segValue, RESULT_BADGE, RESULT_SERIES, EST, DEMO, LEVEL_NAMES, volWord, r1, resultOf, PHASE_INFO, STRATEGY_NAMES } from './common.js';
+import { teachingPanels } from './teaching.js';
+import { help } from './help.js';
 import { barChart, stackBars, lineChart } from './charts.js';
 import { soundRecommendation } from './sensory.js';
 import { studentTownPanel } from './town-admin.js';
@@ -9,11 +11,7 @@ let sid = null;
 let all = []; // 이 학생의 모든 회차
 const logSel = { day: '', scene: '' };
 
-export const SERIES = [
-  { name: '✓ 혼자', color: '#11613f' },
-  { name: '💡 힌트 뒤', color: '#3fa776' },
-  { name: '🤝 도움 뒤', color: '#a8dcc2' },
-];
+export const SERIES = RESULT_SERIES;
 
 export async function render(el, { studentId }) {
   root = el;
@@ -36,17 +34,17 @@ export function recommendations(st, sessions) {
   const out = [];
   const decided = new Set((st.recs || []).map((r) => r.key));
   const lv = st.settings.practice.level;
-  const done = sessions.filter((s) => s.completed);
+  const done = sessions.filter((s) => s.completed && s.phase !== 'baseline' && s.phase !== 'maintenance');
   const atLv = done.filter((s) => (s.level ?? 2) === lv).slice(-2);
   if (lv < 4 && atLv.length === 2 && atLv.every((s) => metrics(s).pct >= 80)) {
-    out.push({ key: `level:${st.id}:${lv}`, kind: 'level', to: lv + 1, title: `⬆️ 다음 연습 단계 추천: ${lv}단계 → ${lv + 1}단계`, why: atLv.map((s) => `${dateKo(s.startedAt)} ${sceneName(s.sceneId)} ${lv}단계 · 혼자 ${metrics(s).pct}%`).join('\n') + '\n(같은 단계에서 2회 연속 혼자 80% 이상)' });
+    out.push({ key: `level:${st.id}:${lv}`, kind: 'level', to: lv + 1, title: `⬆️ 다음 연습 단계 추천: ${lv}단계 → ${lv + 1}단계`, why: atLv.map((s) => `${dateKo(s.startedAt)} ${sceneName(s.sceneId)} ${lv}단계 · 독립 ${metrics(s).pct}%`).join('\n') + '\n(같은 단계에서 2회 연속 독립 수행 80% 이상)' });
   }
   const last2 = done.slice(-2);
   if (lv > 1 && last2.length === 2 && last2.every((s) => metrics(s).pct < 30)) {
-    out.push({ key: `down:${st.id}:${lv}:${last2[1].id}`, kind: 'level', to: lv - 1, title: `⬇️ 연습 단계 낮추기 검토: ${lv}단계 → ${lv - 1}단계`, why: last2.map((s) => `${dateKo(s.startedAt)} 혼자 ${metrics(s).pct}%`).join('\n') + '\n(최근 2회 연속 혼자 30% 미만)' });
+    out.push({ key: `down:${st.id}:${lv}:${last2[1].id}`, kind: 'level', to: lv - 1, title: `⬇️ 연습 단계 낮추기 검토: ${lv}단계 → ${lv - 1}단계`, why: last2.map((s) => `${dateKo(s.startedAt)} 독립 ${metrics(s).pct}%`).join('\n') + '\n(최근 2회 연속 독립 수행 30% 미만)' });
   }
   const sr = soundRecommendation(st, sessions);
-  if (sr) out.push({ key: `sound:${st.id}:${sr.from}`, kind: 'sound', to: sr.to, title: `🎧 소리 단계 올리기 추천: ${sr.from}단계 → ${sr.to}단계${sr.beyondGoal ? ' (목표보다 높음)' : ''}`, why: sr.reason + '\n(같은 소리 단계에서 2회 연속 혼자 80% 이상 · 쉬기 없음)' });
+  if (sr) out.push({ key: `sound:${st.id}:${sr.from}`, kind: 'sound', to: sr.to, title: `🎧 소리 단계 올리기 추천: ${sr.from}단계 → ${sr.to}단계${sr.beyondGoal ? ' (목표보다 높음)' : ''}`, why: sr.reason + '\n(같은 소리 단계에서 2회 연속 독립 수행 80% 이상 · 쉬기 없음)' });
   return out.map((r) => ({ ...r, decided: decided.has(r.key) }));
 }
 
@@ -68,7 +66,7 @@ async function renderList() {
           <div class="top"><span class="avatar">${s.avatar}</span>${esc(s.name)}</div>
           ${s.demo ? DEMO : ''}
           <div class="meta">${esc(s.gradeStage || '')} · 💬 ${esc(s.commMode || '말하기')} · 🎯 연습 ${s.settings.practice.level}단계 · 🎧 소리 ${s.settings.sensory.soundLevel}단계</div>
-          <div class="meta">최근 4주 <b>${recent.length}회</b> 연습 · 혼자 해낸 비율 <b>${pct ?? '—'}${pct != null ? '%' : ''}</b></div>
+          <div class="meta">최근 4주 <b>${recent.length}회</b> 연습 · 독립 수행 비율 <b>${pct ?? '—'}${pct != null ? '%' : ''}</b></div>
           <div class="meta">마지막 연습: ${last ? `${dateShort(last.startedAt)} ${sceneName(last.sceneId)}` : '없음'}</div>
           ${recs.length ? `<div class="rec-dot">💡 확인할 추천 ${recs.length}개</div>` : ''}
         </a>`;
@@ -88,6 +86,7 @@ function renderDetail() {
       <div class="head-actions"><a class="btn secondary" href="#report/${st.id}">📄 A4 리포트</a></div></header>
     ${recsPanel(recs)}
     ${profilePanel(st)}
+    <div id="teachPanels"><div class="panel muted">교수 방법 정보를 불러오는 중…</div></div>
     <div id="townPanel"></div>
     ${tilesPanel(st, recent)}
     ${chartsPanel(st, recent)}
@@ -97,6 +96,7 @@ function renderDetail() {
   bindProfile(st);
   bindLog();
   studentTownPanel($('#townPanel', root), st);
+  teachingPanels($('#teachPanels', root), st, all);
 }
 
 function recsPanel(recs) {
@@ -132,9 +132,9 @@ function profilePanel(st) {
       <div class="field"><label>의사소통 방식</label>${seg('commMode', ['말하기', '그림 카드', '둘 다'], st.commMode, ['🗣 말하기', '🖼 그림 카드', '🗣🖼 둘 다'])}</div>
       <div class="field"><label>좋아하는 물건</label><div class="fav-row" id="favs">${(st.favorites || []).map((f, i) => `<span class="fav">${esc(f)} <button data-del="${i}" aria-label="${esc(f)} 지우기">✕</button></span>`).join('')}
         <input type="text" id="favIn" placeholder="+ 추가 (Enter)" size="10"></div></div>
-      <div class="field wide"><label for="iepGoal">IEP 목표</label><textarea id="iepGoal" rows="2">${esc(st.iepGoal || '')}</textarea></div>
-      <div class="field"><label for="iepTarget">혼자 해내기 기준 (%)</label><input type="number" id="iepTarget" min="10" max="100" step="5" value="${st.iepTarget ?? 80}"></div>
-      <div class="field wide"><label>난이도 (연습 단계)</label>${seg('level', [1, 2, 3, 4], p.level, [1, 2, 3, 4].map((v) => LEVEL_NAMES[v]))}</div>
+      <div class="field wide"><label for="iepGoal">IEP 목표 ${help('IEP 목표')} <span class="muted small">— 아래 '🎯 IEP 목표 만들기'로 만들 수도 있어요</span></label><textarea id="iepGoal" rows="2">${esc(st.iepGoal || '')}</textarea></div>
+      <div class="field"><label for="iepTarget">독립 수행 기준 (%) ${help('독립 수행 비율')}</label><input type="number" id="iepTarget" min="10" max="100" step="5" value="${st.iepTarget ?? 80}"></div>
+      <div class="field wide"><label>난이도 (연습 단계) ${help('연습 단계')}</label>${seg('level', [1, 2, 3, 4], p.level, [1, 2, 3, 4].map((v) => LEVEL_NAMES[v]))}</div>
       <div class="field"><label>돌발 상황 (3~4단계)</label>${seg('events', [true, false], p.events, ['나오게', '안 나오게'])}</div>
       <div class="field"><label>배경 소리 단계</label>${seg('soundLevel', [0, 1, 2, 3], x.soundLevel, ['0 없음', '1 조용', '2 보통', '3 시끄러움'])}</div>
       <div class="field"><label>목표 소리 단계</label>${seg('goalSound', [0, 1, 2, 3], x.goalSound)}</div>
@@ -210,8 +210,8 @@ function tilesPanel(st, recent) {
   const vd = recent.reduce((x, s) => x + (s.volumeDowns || []).length, 0);
   const arrow = (d, goodUp = true) => (d == null || d === 0 ? '→ 비슷해요' : (d > 0) === goodUp ? `▲ ${Math.abs(d)}` : `▼ ${Math.abs(d)}`);
   return `<div class="tiles">
-    <div class="tile"><div class="k">✓ 혼자 해낸 비율</div><div class="v">${pct}%</div><div class="s">IEP 기준 ${st.iepTarget ?? 80}% · ${recent.length}회 연습</div><div class="trend">앞 2주 ${pa}% → 뒤 2주 ${pb}% (${arrow(pb - pa)}%p)</div></div>
-    <div class="tile"><div class="k">⏱ 평균 반응 시간</div><div class="v">${avgLat ?? '—'}${avgLat != null ? '초' : ''}</div><div class="s">직원 말이 끝나고 말을 시작하기까지</div><div class="trend">짧을수록 빨리 대답했어요</div></div>
+    <div class="tile"><div class="k">✓ 독립 수행 비율 ${help('독립 수행 비율')}</div><div class="v">${pct}%</div><div class="s">IEP 기준 ${st.iepTarget ?? 80}% · ${recent.length}회 연습</div><div class="trend">앞 2주 ${pa}% → 뒤 2주 ${pb}% (${arrow(pb - pa)}%p)</div></div>
+    <div class="tile"><div class="k">⏱ 평균 반응 시간 ${help('반응 시간')}</div><div class="v">${avgLat ?? '—'}${avgLat != null ? '초' : ''}</div><div class="s">직원 말이 끝나고 말을 시작하기까지</div><div class="trend">짧을수록 빨리 대답했어요</div></div>
     <div class="tile"><div class="k">🔊 목소리 크기 추이 ${EST}</div><div class="v" style="font-size:26px">${volWord(dbb)}</div><div class="s">앞 2주 ${da ?? '—'} dB → 뒤 2주 ${dbb ?? '—'} dB</div><div class="trend">알맞은 구간: −42 ~ −14 dB</div></div>
     <div class="tile"><div class="k">☕ 쉬기 사용</div><div class="v">${breaks}회</div><div class="s">스스로 소리 줄이기 ${vd}회</div><div class="trend">스스로 쉬기·소리 줄이기는 좋은 행동이에요</div></div>
   </div>`;
@@ -222,23 +222,24 @@ function chartsPanel(st, recent) {
   if (!recent.length) return '';
   const bars = recent.map((s) => {
     const m = metrics(s);
-    return { x: dateShort(s.startedAt), values: [m.indep, m.hint, m.help], tip: `${dateKo(s.startedAt)} ${app.sceneById[s.sceneId]?.name} ${s.level ?? 2}단계\n혼자 ${m.indep} · 힌트 ${m.hint} · 도움 ${m.help} (${m.total}단계 중)` };
+    const ph = s.phase ? `${PHASE_INFO[s.phase]?.name}${s.phase === 'intervention' && s.strategy ? ' · ' + STRATEGY_NAMES[s.strategy] : ''}` : '';
+    return { x: dateShort(s.startedAt), values: m.counts, tip: `${dateKo(s.startedAt)} ${app.sceneById[s.sceneId]?.name} ${s.level ?? 2}단계${ph ? ` (${ph})` : ''}\n✓ 독립 ${m.indep} · 💬 말 ${m.verbal} · 🖼 그림 ${m.picture} · 👤 시범 ${m.model}${m.none ? ` · — 미수행 ${m.none}` : ''} (${m.total}단계 중)` };
   });
   const byScene = app.scenes.map((sc) => {
     const l = recent.filter((s) => s.sceneId === sc.id);
     const p = indepPct(l);
-    return { x: `${sc.emoji} ${sc.name.split(/[ ·]/)[0]}`, y: p, label: p != null ? `${p}%` : '', tip: `${sc.name}: ${l.length}회 · 혼자 ${p ?? '—'}%` };
+    return { x: `${sc.emoji} ${sc.name.split(/[ ·]/)[0]}`, y: p, label: p != null ? `${p}%` : '', tip: `${sc.name}: ${l.length}회 · 독립 ${p ?? '—'}%` };
   });
   const bySound = [0, 1, 2, 3].map((lv) => {
     const l = recent.filter((s) => s.sensory?.soundLevel === lv);
     const p = indepPct(l);
-    return { x: `소리 ${lv}단계`, y: p, label: p != null ? `${p}%` : '', tip: `소리 ${lv}단계: ${l.length}회 · 혼자 ${p ?? '—'}%` };
+    return { x: `소리 ${lv}단계`, y: p, label: p != null ? `${p}%` : '', tip: `소리 ${lv}단계: ${l.length}회 · 독립 ${p ?? '—'}%` };
   });
   const target = { value: st.iepTarget ?? 80, label: `IEP 기준 ${st.iepTarget ?? 80}%` };
-  return `<div class="panel"><h2>📈 회차별 혼자 / 힌트 / 도움</h2><p class="muted small">막대 하나가 연습 한 번이에요. 막대에 마우스를 올리면 자세히 보여요.</p>${stackBars({ bars, series: SERIES })}</div>
+  return `<div class="panel"><h2>📊 회차별 받은 도움 ${help('촉진')}</h2><p class="muted small">막대 하나가 연습 한 번이고, 칸 하나가 단계 하나예요. 단계마다 실제로 받은 가장 큰 도움으로 나눴어요. 막대에 마우스를 올리면 자세히 보여요.</p>${stackBars({ bars, series: SERIES })}</div>
     <div class="grid2">
-      <div class="panel"><h2>🏪 장면별 성취</h2><p class="muted small">장면별로 혼자 해낸 단계 비율이에요.</p>${barChart({ bars: byScene, target, color: '#2f6fde' })}</div>
-      <div class="panel"><h2>🎧 소리 단계별 혼자 해낸 비율</h2><p class="muted small">회차를 시작할 때의 배경 소리 단계로 나눴어요.</p>${barChart({ bars: bySound, target, color: '#2f6fde' })}</div>
+      <div class="panel"><h2>🏪 장면별 성취</h2><p class="muted small">장면별로 독립 수행한 단계 비율이에요.</p>${barChart({ bars: byScene, target, color: '#2f6fde' })}</div>
+      <div class="panel"><h2>🎧 소리 단계별 독립 수행 비율</h2><p class="muted small">회차를 시작할 때의 배경 소리 단계로 나눴어요.</p>${barChart({ bars: bySound, target, color: '#2f6fde' })}</div>
     </div>`;
 }
 
@@ -262,22 +263,22 @@ function genPanel(st, recent) {
       rows += `<tr>${i === 0 ? `<th rowspan="${vals.length}">${g}</th>` : ''}<td>${esc(v)}</td><td class="c">${l.length}회</td><td class="c">${p}%</td><td>${mark(p)}</td></tr>`;
     });
   }
-  // 돌발 상황: 그 단계를 혼자 해냈는지
+  // 돌발 상황: 그 단계를 독립 수행했는지
   const evs = recent.filter((s) => s.event);
   const evNames = [...new Set(evs.map((s) => s.event.name))];
   evNames.forEach((v, i) => {
     const l = evs.filter((s) => s.event.name === v);
-    const ok = l.filter((s) => metrics(s).evResult === '혼자').length;
-    rows += `<tr>${i === 0 ? `<th rowspan="${evNames.length}">돌발 상황</th>` : ''}<td>${esc(v)}</td><td class="c">${l.length}회</td><td class="c">혼자 ${ok}회</td><td>${ok === l.length ? '<span class="mark-ok">✓ 성공</span>' : ok ? '<span class="mark-mid">△ 조금 더</span>' : '<span class="mark-no">✗ 연습 필요</span>'}</td></tr>`;
+    const ok = l.filter((s) => metrics(s).evResult === '독립').length;
+    rows += `<tr>${i === 0 ? `<th rowspan="${evNames.length}">돌발 상황</th>` : ''}<td>${esc(v)}</td><td class="c">${l.length}회</td><td class="c">독립 ${ok}회</td><td>${ok === l.length ? '<span class="mark-ok">✓ 성공</span>' : ok ? '<span class="mark-mid">△ 조금 더</span>' : '<span class="mark-no">✗ 연습 필요</span>'}</td></tr>`;
   });
-  return `<div class="panel"><h2>🔁 일반화 표 (최근 4주)</h2><p class="muted small">조건이 바뀌어도 해내는지 봐요. 판정 기준: 혼자 ${target}% 이상 ✓ · ${target - 30}% 이상 △ · 그 밑 ✗</p>
-    <table class="data-table gen-table"><thead><tr><th>조건</th><th>값</th><th class="c">연습</th><th class="c">혼자</th><th>판정</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="muted">기록이 없어요</td></tr>'}</tbody></table></div>`;
+  return `<div class="panel"><h2>🔁 조건별 성취 (최근 4주)</h2><p class="muted small">조건이 바뀌어도 해내는지 봐요. 판정 기준: 독립 ${target}% 이상 ✓ · ${target - 30}% 이상 △ · 그 밑 ✗</p>
+    <table class="data-table gen-table"><thead><tr><th>조건</th><th>값</th><th class="c">연습</th><th class="c">독립</th><th>판정</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="muted">기록이 없어요</td></tr>'}</tbody></table></div>`;
 }
 
 // ── 돌발 상황 대처 기록 ──
 function eventsPanel(list) {
   const evs = list.filter((s) => s.event).reverse();
-  return `<div class="panel"><h2>⚡ 돌발 상황 대처 기록</h2><p class="muted small">"상황 → 바람직한 행동" 과 그 단계의 결과예요.</p>
+  return `<div class="panel"><h2>⚡ 돌발 상황 대처 기록 ${help('돌발 상황')}</h2><p class="muted small">"상황 → 바람직한 행동" 과 그 단계의 결과예요.</p>
     ${evs.length
       ? `<ul class="ev-list">${evs
           .map((s) => {
@@ -305,7 +306,7 @@ function bindLog() {
           .slice(0, 30)
           .map((s, i) => {
             const m = metrics(s);
-            return `<details class="log-sess" ${i === 0 && (logSel.day || logSel.scene) ? 'open' : ''} data-id="${s.id}"><summary>${dateKo(s.startedAt)} ${sceneName(s.sceneId)} · ${s.level ?? 2}단계 · 혼자 ${m.indep}/${m.total}${s.event ? ` · ⚡ ${esc(s.event.name)}` : ''}${m.reasks.length ? ` · 🙋 되묻기 ${m.reasks.length}` : ''}${m.teacher ? ` · 👩‍🏫 ${m.teacher}` : ''}</summary><div class="log-body"></div></details>`;
+            return `<details class="log-sess" ${i === 0 && (logSel.day || logSel.scene) ? 'open' : ''} data-id="${s.id}"><summary>${dateKo(s.startedAt)} ${sceneName(s.sceneId)} · ${s.level ?? 2}단계${s.phase ? ` · ${PHASE_INFO[s.phase]?.icon} ${PHASE_INFO[s.phase]?.name}` : ''} · 독립 ${m.indep}/${m.total}${s.previewed ? ' · 👀 미리 보기' : ''}${s.event ? ` · ⚡ ${esc(s.event.name)}` : ''}${m.reasks.length ? ` · 🙋 되묻기 ${m.reasks.length}` : ''}${m.teacher ? ` · 👩‍🏫 ${m.teacher}` : ''}</summary><div class="log-body"></div></details>`;
           })
           .join('')
       : '<p class="muted">조건에 맞는 기록이 없어요.</p>';
@@ -338,9 +339,9 @@ export function turnsHtml(s) {
       if (t.stepId !== cur) {
         cur = t.stepId;
         const ss = s.steps.find((x) => x.stepId === t.stepId);
-        head = `<div class="steplabel">▸ ${s.event?.stepId === t.stepId ? '⚡ 돌발 상황: ' : ''}${esc(ss?.name || t.stepId)} ${ss?.result ? RESULT_BADGE[ss.result] : ''}</div>`;
+        head = `<div class="steplabel">▸ ${s.event?.stepId === t.stepId ? '⚡ 돌발 상황: ' : ''}${esc(ss?.name || t.stepId)} ${ss?.result ? RESULT_BADGE[resultOf(ss)] : ''}</div>`;
       }
-      const who = t.speaker === 'guide' && t.kind?.startsWith('hint') ? '힌트' : WHO[t.speaker] || t.speaker;
+      const who = t.speaker === 'guide' && t.kind?.startsWith('hint') ? '촉진' : WHO[t.speaker] || t.speaker;
       const a = t.analysis;
       const chips = a ? ` <span class="tag ${a.reask ? 'good' : ''}">${a.reask ? '🙋 되묻기' : `상황 적합: ${esc(a.fit)}`}</span>${a.latencySec != null ? ` <span class="tag">${a.latencySec}초</span>` : ''}${a.volumeLabel ? ` <span class="tag">목소리 ${esc(a.volumeLabel)} 추정</span>` : ''}` : '';
       return `${head}<div class="cap cap-${t.speaker}"><span class="cap-who">${who}</span><span class="cap-txt">${t.speaker === 'student' ? `“${esc(t.text)}”` : esc(t.text)}${chips}</span><span></span></div>`;

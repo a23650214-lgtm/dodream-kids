@@ -1,6 +1,7 @@
 // 기록 저장소: 내 컴퓨터의 JSON 파일에 저장해요.
 // 음성(녹음)은 절대 저장하지 않고, 글자로 바뀐 말과 분석 결과만 저장해요.
 import fs from 'node:fs';
+import { migrateSessions } from './prompting.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -9,7 +10,7 @@ const RECORDS_FILE = path.join(DATA_DIR, 'records.json');
 const SEED_FILE = path.join(DATA_DIR, 'demo-seed.json');
 
 function emptyDb() {
-  return { classInfo: { name: '우리 반' }, lesson: null, sceneAdmin: {}, town: { picturePassword: false, rules: {} }, students: [], sessions: [] };
+  return { classInfo: { name: '우리 반' }, lesson: null, sceneAdmin: {}, town: { picturePassword: false, rules: {} }, lessonLog: [], previews: [], students: [], sessions: [] };
 }
 // 예전 파일에도 새 칸이 있게 채워요
 function fill(d) {
@@ -17,6 +18,8 @@ function fill(d) {
   d.lesson ??= null;
   d.sceneAdmin ||= {};
   d.town ||= { picturePassword: false, rules: {} };
+  d.lessonLog ||= []; // 수업마다 점검표
+  d.previews ||= []; // 미리 보기를 본 기록
   d.students ||= [];
   d.sessions ||= [];
   return d;
@@ -38,6 +41,8 @@ function load() {
 }
 
 const db = fill(load());
+// 예전 기록(혼자/힌트/도움)을 촉진 기록(독립/말 촉진/시범 촉진)으로 옮겨요
+if (migrateSessions(db)) setTimeout(() => saveSoon(), 0);
 let saveTimer = null;
 
 function saveSoon() {
@@ -112,6 +117,12 @@ export const store = {
   get town() {
     return db.town;
   },
+  get lessonLog() {
+    return db.lessonLog;
+  },
+  get previews() {
+    return db.previews;
+  },
   update(fn) {
     fn(db);
     saveSoon();
@@ -123,6 +134,8 @@ export const store = {
   clearRecords({ withStudents = false } = {}) {
     db.sessions = [];
     db.lesson = null;
+    db.lessonLog = [];
+    db.previews = [];
     if (withStudents) db.students = [];
     saveSoon();
   },
@@ -135,6 +148,9 @@ export const store = {
     db.lesson = fresh.lesson;
     db.sceneAdmin = fresh.sceneAdmin;
     db.town = fresh.town;
+    db.lessonLog = fresh.lessonLog;
+    db.previews = fresh.previews;
+    migrateSessions(db);
     saveSoon();
   },
 };

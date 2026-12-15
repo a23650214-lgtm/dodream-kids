@@ -15,12 +15,26 @@ export function makePanoModule(cfg) {
     const b = {};
     if (s.reach) {
       b.hintTarget = () => ({ node: s.reach });
+      // 시범 · 미리 보기: 그 위치로 대신 걸어가요
+      b.model = (g) => g.world.goTo(s.reach);
       b.tick = (g) => {
         if (g.world.nodeId === s.reach && !g.world.walking) g.completeStep();
       };
     }
     if (s.tap) {
       b.hintTarget = (g) => g.world.area(s.tap);
+      // 시범 · 미리 보기: 그 영역을 대신 눌러요
+      b.model = (g) => {
+        const a = g.world.area(s.tap);
+        const node = a && Object.values(g.world.nodes).find((n) => n.areas.includes(a));
+        const token = g.token;
+        const press = () => {
+          if (a) g.world.highlight(a);
+          setTimeout(() => token === g.token && !g.st.done && b.tap(g, s.tap), 900);
+        };
+        if (node && node.id !== g.world.nodeId) g.world.goTo(node.id, press);
+        else press();
+      };
       b.tap = (g, tapId) => {
         if (tapId === s.tap) {
           if (s.inventory) g.setInventory(s.inventory);
@@ -43,7 +57,7 @@ export function makePanoModule(cfg) {
           const t0 = performance.now();
           // 쉬는 동안은 시간이 흐르지 않게: 쉬기가 끝날 때까지 기다렸다가 남은 시간만큼
           const run = async () => {
-            let left = (s.wait.sec ?? 5) * 1000;
+            let left = (g.preview ? 2 : s.wait.sec ?? 5) * 1000; // 미리 보기는 짧게
             while (left > 0) {
               const a = performance.now();
               await new Promise((r) => setTimeout(r, Math.min(left, 250)));

@@ -68,15 +68,18 @@ const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 export const r1 = (v) => (v == null ? null : Math.round(v * 10) / 10);
 export function metrics(s) {
   const total = s.steps.length;
-  const cnt = (r) => s.steps.filter((x) => x.result === r).length;
+  const cnt = (r) => s.steps.filter((x) => resultOf(x) === r).length;
   const said = (s.turns || []).filter((t) => t.speaker === 'student' && t.analysis);
   const lats = said.map((t) => t.analysis.latencySec).filter((v) => typeof v === 'number');
   const dbs = said.map((t) => t.analysis.volumeDb).filter((v) => typeof v === 'number');
   const cls = said.map((t) => t.analysis.clarity).filter((v) => typeof v === 'number');
-  const indep = cnt('혼자');
-  const evResult = s.event ? s.steps.find((x) => x.stepId === s.event.stepId)?.result || null : null;
+  const indep = cnt('독립');
+  const evStep = s.event ? s.steps.find((x) => x.stepId === s.event.stepId) : null;
+  const evResult = evStep ? resultOf(evStep) : null;
+  const counts = RESULTS.map(cnt);
   return {
-    total, indep, hint: cnt('힌트'), help: cnt('도움'), done: s.steps.filter((x) => x.result).length,
+    total, indep, verbal: cnt('말 촉진'), picture: cnt('그림 촉진'), model: cnt('시범 촉진'), none: cnt('미수행'), counts,
+    done: s.steps.filter((x) => x.result).length,
     pct: total ? Math.round((indep / total) * 100) : 0,
     latency: r1(avg(lats)), latN: lats.length,
     db: dbs.length ? Math.round(avg(dbs)) : null,
@@ -89,36 +92,86 @@ export function metrics(s) {
 }
 export const volWord = (db) => (db == null ? '—' : db < -42 ? '작은 편' : db > -14 ? '큰 편' : '알맞은 편');
 
-// 여러 회차를 합친 혼자 해낸 비율
+// 여러 회차를 합친 독립 수행 비율
 export function indepPct(list) {
   const total = list.reduce((a, s) => a + s.steps.length, 0);
-  const indep = list.reduce((a, s) => a + s.steps.filter((x) => x.result === '혼자').length, 0);
+  const indep = list.reduce((a, s) => a + s.steps.filter((x) => resultOf(x) === '독립').length, 0);
   return total ? Math.round((indep / total) * 100) : null;
 }
 
-// 결과 표시: 색 + 아이콘 + 글자
-export const RESULT_BADGE = {
-  혼자: '<span class="res-badge r-혼자">✓ 혼자</span>',
-  힌트: '<span class="res-badge r-힌트">💡 힌트</span>',
-  도움: '<span class="res-badge r-도움">🤝 도움</span>',
+// ── 단계 결과: 실제로 받은 가장 높은 도움 (독립 → 말 → 그림 → 시범), 기초선·유지에서 못 하면 미수행 ──
+// 색만으로 구분하지 않게 아이콘과 글자를 늘 함께 써요.
+export const RESULTS = ['독립', '말 촉진', '그림 촉진', '시범 촉진', '미수행'];
+const LEGACY = { 혼자: '독립', 힌트: '말 촉진', 도움: '시범 촉진' };
+export const resultOf = (step) => (step?.result ? LEGACY[step.result] || step.result : null);
+export const RESULT_INFO = {
+  독립: { icon: '✓', short: '독립', color: '#0d5537', fg: '#fff', cls: 'r-indep' },
+  '말 촉진': { icon: '💬', short: '말', color: '#2b8657', fg: '#fff', cls: 'r-verbal' },
+  '그림 촉진': { icon: '🖼', short: '그림', color: '#71bf96', fg: '#0d2a1c', cls: 'r-picture' },
+  '시범 촉진': { icon: '👤', short: '시범', color: '#bfe6d0', fg: '#0d2a1c', cls: 'r-model' },
+  미수행: { icon: '—', short: '미수행', color: '#d9dde3', fg: '#39414d', cls: 'r-none' },
 };
+export const badge = (r) => {
+  const k = LEGACY[r] || r;
+  const i = RESULT_INFO[k];
+  return i ? `<span class="res-badge ${i.cls}">${i.icon} ${k}</span>` : '';
+};
+export const RESULT_BADGE = new Proxy({}, { get: (_, k) => badge(k) });
+// 그래프 범례·쌓은 막대 계열 (독립이 가장 진하고, 도움이 클수록 옅어요)
+export const RESULT_SERIES = RESULTS.map((r) => ({ name: `${RESULT_INFO[r].icon} ${r}`, color: RESULT_INFO[r].color }));
+export const PHASE_INFO = {
+  baseline: { name: '기초선', icon: '📏', short: 'A' },
+  intervention: { name: '중재', icon: '🤝', short: 'B' },
+  maintenance: { name: '유지 확인', icon: '🔁', short: 'M' },
+};
+export const STRATEGY_NAMES = { L2M: '최소-최대 촉진', M2L: '최대-최소 촉진', TD: '시간 지연' };
+// 단계 하나의 결과를 문장으로: "그림 촉진 후 수행"
+export const resultPhrase = (r) => (r === '독립' ? '독립 수행' : r === '미수행' ? '수행하지 않음' : r ? `${r} 후 수행` : '기록 없음');
+
 export const EST = '<span class="est" title="AI·마이크로 잰 값이라 실제와 다를 수 있어요">추정</span>';
 export const DEMO = '<span class="badge-demo">시연용 예시</span>';
 
-// 관찰 메모 한 줄 (사실만): "12월 15일 편의점 3단계, 소리 2단계, 6단계 중 5단계 혼자 수행, 되묻기 1회"
-export function factLine(s) {
+// 관찰 메모 (사실만)
+// 첫 줄: "12월 15일 편의점 (2단계 연습 · 중재 · 최소-최대 촉진), 소리 2단계, 6단계 중 4단계 독립 수행, 되묻기 1회"
+// 단계 줄: "12월 15일 편의점 2단계 '물건 찾기': 그림 촉진 후 수행"
+export function stepLines(s, { helpedOnly = false } = {}) {
+  const sc = app.sceneById[s.sceneId]?.name || s.sceneId;
+  return s.steps.filter((k) => !helpedOnly || resultOf(k) !== '독립').map((k, i) => `${dateKo(s.startedAt)} ${sc} ${i + 1}단계 '${k.name || k.stepId}'${s.event?.stepId === k.stepId ? '(돌발 상황)' : ''}: ${resultPhrase(resultOf(k))}`);
+}
+// steps: true = 모든 단계 줄, 'helped' = 도움을 받았거나 못 한 단계만
+export function factLine(s, { steps = false } = {}) {
   const m = metrics(s);
   const sc = app.sceneById[s.sceneId]?.name || s.sceneId;
-  const parts = [`${dateKo(s.startedAt)} ${sc} ${s.level ?? 2}단계`];
+  const tag = [`${s.level ?? 2}단계 연습`];
+  if (s.phase) tag.push(PHASE_INFO[s.phase]?.name || s.phase);
+  if (s.phase === 'intervention' && s.strategy) tag.push(STRATEGY_NAMES[s.strategy] || s.strategy);
+  const parts = [`${dateKo(s.startedAt)} ${sc} (${tag.join(' · ')})`];
   if (s.sensory) parts.push(`소리 ${s.sensory.soundLevel}단계`);
-  parts.push(`${m.total}단계 중 ${m.indep}단계 혼자 수행`);
-  if (m.hint) parts.push(`힌트 뒤 ${m.hint}단계`);
-  if (m.help) parts.push(`도움 뒤 ${m.help}단계`);
-  if (s.event) parts.push(`돌발 상황 '${s.event.name}' ${m.evResult ? `${m.evResult === '혼자' ? '혼자' : m.evResult + ' 뒤'} 대처` : '기록 없음'}`);
+  if (s.previewed) parts.push('미리 보기 시청');
+  parts.push(`${m.total}단계 중 ${m.indep}단계 독립 수행`);
+  for (const r of ['말 촉진', '그림 촉진', '시범 촉진']) {
+    const n = s.steps.filter((k) => resultOf(k) === r).length;
+    if (n) parts.push(`${r} 후 ${n}단계`);
+  }
+  if (m.none) parts.push(`미수행 ${m.none}단계`);
+  if (s.event) parts.push(`돌발 상황 '${s.event.name}' ${m.evResult ? resultPhrase(m.evResult) : '기록 없음'}`);
   parts.push(`되묻기 ${m.reasks.length}회`);
   if (m.breaks) parts.push(`쉬기 ${m.breaks}회`);
   if (m.teacher) parts.push(`교사 도움 ${m.teacher}회`);
-  return parts.join(', ');
+  const head = parts.join(', ');
+  if (!steps) return head;
+  return [head, ...stepLines(s, { helpedOnly: steps === 'helped' }).map((t) => '   · ' + t)].join('\n');
+}
+
+// 수업 진행 점검표 실행률: '해당 없음'을 뺀 항목 중 '예' 비율
+export function checklistRate(log) {
+  let yes = 0, n = 0;
+  for (const l of log) for (const v of Object.values(l.checklist || {})) {
+    if (v === '해당 없음') continue;
+    n++;
+    if (v === '예') yes++;
+  }
+  return { pct: n ? Math.round((yes / n) * 100) : null, yes, n, lessons: log.filter((l) => Object.keys(l.checklist || {}).length).length };
 }
 
 // 기간

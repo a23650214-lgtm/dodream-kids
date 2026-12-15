@@ -148,7 +148,7 @@ function onlyOn(role, roleId, off) {
 }
 let conditions = {};
 
-async function openScene(sc) {
+async function openScene(sc, { afterPreview = false } = {}) {
   currentScene = sc;
   conditions = {};
   show('play');
@@ -225,7 +225,8 @@ async function openScene(sc) {
     talkView.setPeople(chosen);
   }
   $('#startEmoji').textContent = sc.emoji;
-  $('#startTitle').textContent = `${sc.name} 연습`;
+  $('#startTitle').textContent = afterPreview ? '이제 직접 해 볼까요?' : `${sc.name} 연습`;
+  $('#previewBtn').textContent = afterPreview ? '👀 한 번 더 볼래요' : '👀 먼저 볼래요';
   $('#startOverlay').classList.remove('hidden');
   $('#doneOverlay').classList.add('hidden');
   ui.setTask({ task: `${sc.name}에 왔어요.` }, -1, sc.steps.length);
@@ -262,7 +263,32 @@ async function openScene(sc) {
     window.__game = game; // 점검용
     game.start();
   };
+  // 👀 먼저 볼래요: 같은 장면을 자동으로 보여 주는 짧은 시연 (기록에 남지 않는 연습, 본 것만 기록)
+  $('#previewBtn').onclick = async () => {
+    $('#startOverlay').classList.add('hidden');
+    if (voice.ttsSupported) speechSynthesis.cancel();
+    voice.resumeAudio?.();
+    saveEarVolume();
+    ambience.start(sc.id, sensory.soundLevel);
+    $('#previewBar').classList.remove('hidden');
+    api.post('/api/live', { studentId: student.id, online: true, sceneId: sc.id, sceneName: `${sc.name} 미리 보기`, stepName: '', preview: true, finished: false }).catch(() => {});
+    const quiet = { post: async () => ({}), get: api.get };
+    const endPreview = async (completed) => {
+      $('#previewBar').classList.add('hidden');
+      ui.previewCard(null);
+      api.post('/api/previews', { studentId: student.id, sceneId: sc.id, completed }).catch(() => {});
+      talkView.exit({ instant: true });
+      game?.quit();
+      game = null;
+      openScene(sc, { afterPreview: true });
+    };
+    $('#previewStop').onclick = () => endPreview(false);
+    game = new Game({ world, voice, ui, api: quiet, scene: { ...sc }, module, session: { id: 'preview', plan: { mode: 'L2M', steps: {} } }, student, textMode, ambience, preview: true, onPreviewEnd: endPreview });
+    window.__game = game;
+    game.start();
+  };
   if (params.has('autostart')) $('#startBtn').click();
+  if (params.has('autopreview') && !afterPreview) $('#previewBtn').click();
 }
 
 function showCanvas(id) {
@@ -379,6 +405,8 @@ const ui = {
 
   reset() {
     this.hideHint();
+    this.previewCard(null);
+    $('#previewBar').classList.add('hidden');
     this.setAction(null);
     this.setMic('off');
     this.setInventory(null);
@@ -400,13 +428,16 @@ const ui = {
   setSubTask(t) {
     $('#subTask').textContent = t || '';
   },
-  stepDone(result, i) {
+  stepDone(result, i, { neutral = false } = {}) {
     const d = $('#dots').children[i];
     if (d) {
       d.classList.remove('now');
-      d.classList.add('r-' + result);
+      d.classList.add('r-' + result.replace(' ', ''));
     }
-    const msg = { 혼자: ['⭐', '혼자 해냈어요!'], 힌트: ['👍', '힌트 듣고 해냈어요!'], 도움: ['🤝', '도움 받고 해냈어요!'] }[result];
+    // 기초선 · 유지 확인은 도움 없이 해 보는 회차라 결과를 말하지 않고 다음으로 가요
+    const msg = neutral
+      ? ['✔', '다음으로 가요']
+      : { 독립: ['⭐', '혼자 해냈어요!'], '말 촉진': ['👍', '말 도움 듣고 해냈어요!'], '그림 촉진': ['👍', '그림 보고 해냈어요!'], '시범 촉진': ['🤝', '따라 해서 해냈어요!'], 미수행: ['✔', '다음으로 가요'] }[result];
     const pop = $('#starPop');
     pop.innerHTML = `<span class="big">${msg[0]}</span>${msg[1]}`;
     pop.classList.remove('hidden');
@@ -418,14 +449,26 @@ const ui = {
     chime();
   },
 
-  showHint(level, text, { follow } = {}) {
+  // 촉진: 1 말(힌트 글자) / 2 그림 카드 / 3 시범(따라 말하기)
+  showHint(level, text, { follow, card } = {}) {
     const c = $('#hintCard');
-    if (follow) $('#meBubble').classList.add('hidden');
+    if (follow || card) $('#meBubble').classList.add('hidden');
     c.classList.remove('hidden');
     c.classList.toggle('follow', Boolean(follow));
+    c.classList.toggle('pic', Boolean(card) && !follow);
+    const sym = card ? `<span class="sym">${card.symbols.map((x) => `<i>${x}</i>`).join('')}</span>` : '';
     c.innerHTML = follow
-      ? `<span class="lead">💬 따라 말해 보세요</span><span class="say">“${text}”</span>`
-      : `<span class="lead">💡 ${level === 1 ? '힌트' : '도움'}</span>${text}`;
+      ? `<span class="lead">👤 따라 말해 보세요</span>${sym}<span class="say">“${text}”</span>`
+      : card
+        ? `<span class="lead">🖼 그림 카드</span>${sym}<span class="say">${text}</span>`
+        : `<span class="lead">💬 이렇게 해 봐요</span>${text}`;
+  },
+  // 미리 보기: 화면 아래에 할 말 · 할 일을 그림 카드와 글자로
+  previewCard(x) {
+    const el = $('#previewCard');
+    if (!x) return el.classList.add('hidden');
+    el.innerHTML = `<span class="pv-who">${x.who === '학생' ? '🙋 내가 할 말' : '👣 할 일'}</span><span class="sym">${x.card.symbols.map((k) => `<i>${k}</i>`).join('')}</span><span class="pv-text">${x.who === '학생' ? `“${x.text}”` : x.text}</span>`;
+    el.classList.remove('hidden');
   },
   hideHint() {
     $('#hintCard').classList.add('hidden');
@@ -536,7 +579,7 @@ const ui = {
   showDone(results, safety, earned) {
     lastEarned = earned || null;
     $('#doneTitle').textContent = `${currentScene.name} 연습 끝!`;
-    const label = { 혼자: '⭐ 혼자 했어요', 힌트: '👍 힌트 듣고 했어요', 도움: '🤝 도움 받고 했어요' };
+    const label = { 독립: '⭐ 혼자 했어요', '말 촉진': '👍 말 도움 듣고 했어요', '그림 촉진': '👍 그림 보고 했어요', '시범 촉진': '🤝 따라 해서 했어요', 미수행: '➡️ 다음에 해 봐요' };
     $('#doneList').innerHTML = results.map((r) => `<li><span>${r.name}</span><b>${label[r.result]}</b></li>`).join('');
     const sf = $('#doneSafety');
     sf.textContent = safety ? `⚠️ ${safety}` : '';

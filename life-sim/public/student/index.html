@@ -159,6 +159,11 @@
     <button id="typeToggle" class="type-toggle" title="글자로 입력 (선생님용)">⌨️</button>
 
     <div id="starPop" class="star-pop hidden"></div>
+    <div id="previewCard" class="preview-card hidden" aria-live="polite"></div>
+    <div id="previewBar" class="preview-bar hidden">
+      <span class="preview-tag">👀 미리 보기</span>
+      <button id="previewStop" class="btn secondary preview-stop">■ 그만 보기</button>
+    </div>
 
     <!-- 시작 안내 -->
     <div id="startOverlay" class="overlay">
@@ -172,7 +177,10 @@
           <div id="soundInfo" class="sound-info"></div>
         </div>
         <p>화면을 <b>밀면</b> 둘러보고, <b>누르면</b> 걸어가요.</p>
-        <button id="startBtn" class="btn big">네, 시작하기</button>
+        <div class="start-row">
+          <button id="previewBtn" class="btn big secondary">👀 먼저 볼래요</button>
+          <button id="startBtn" class="btn big">네, 시작하기</button>
+        </div>
       </div>
     </div>
 

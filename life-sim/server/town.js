@@ -124,7 +124,7 @@ export function stampsOf(studentId) {
     const at = s.endedAt || s.startedAt;
     (boards[s.sceneId] ||= []).push({ at, sessionId: s.id });
     const add = (kind) => effort.push({ kind, ...EFFORT[kind], at, sessionId: s.id, sceneId: s.sceneId });
-    if (!soloSeen.has(s.sceneId) && s.steps.length && s.steps.every((k) => k.result === '혼자')) {
+    if (!soloSeen.has(s.sceneId) && s.steps.length && s.steps.every((k) => k.result === '독립')) {
       soloSeen.add(s.sceneId);
       add('firstSolo');
     }
