@@ -17,7 +17,6 @@ Let's start! ☕
 Snowman! ☃️
 Heart! 💗
 Star! ⭐
-Yummy cocoa! 😋
 
 Which marshmallow would you drop in first? ☃️💗⭐
 
