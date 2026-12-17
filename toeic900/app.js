@@ -342,7 +342,7 @@ function sessionList(id) {
 function addForm(dateVal) {
   return `<details class="add"><summary>+ 수동으로 시간 추가</summary>
     <div class="addform" data-form="add">
-      <label class="wide">날짜 (달력 밖 날짜도 OK)<input type="date" name="date" value="${dateVal}"></label>
+      <label class="wide">날짜<input type="date" name="date" value="${dateVal}"></label>
       <label class="wide">과목<select name="subject">${SUBJ.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></label>
       <label>시간<span class="hm"><input type="number" name="h" min="0" max="12" value="0" inputmode="numeric">시간</span></label>
       <label>분<span class="hm"><input type="number" name="m" min="0" max="59" value="30" inputmode="numeric">분</span></label>
@@ -485,7 +485,7 @@ document.addEventListener('click', e => {
     if (BY[date]) sel = date;
     all();
     if (!$('viewStats').hidden) return;
-    flash(`${md(date)} ${SNAME[v('subject')] || ''} ${fmtLong(min * 60)} 추가했어요.${BY[date] ? '' : ' (달력 밖 날짜라 기록 보기 화면에서 볼 수 있어요)'}`);
+    flash(`${md(date)} ${SNAME[v('subject')] || ''} ${fmtLong(min * 60)} 추가했어요.`);
   }
 });
 
@@ -890,12 +890,6 @@ function partTable() {
     <details class="table"><summary>회차별 보기</summary><div class="chartbox"><table class="parts">${head}${rows}${avgRow}</table></div></details>`;
 }
 
-function extraBlock() {
-  const list = state.sessions.filter(s => !BY[s.date]).sort((a, b) => a.date.localeCompare(b.date));
-  const rows = list.map(x => `<li><span class="sbj">${md(x.date)} ${SNAME[x.subject]}</span><span class="when">${x.manual ? '수동 추가' : `${fmtClock(x.start)}~${fmtClock(x.end)}`}</span><b>${fmtHM(x.sec)}</b><button type="button" data-del="${x.id}" aria-label="기록 삭제">삭제</button></li>`).join('');
-  return `${rows ? `<ul class="sess" style="max-width:640px">${rows}</ul>` : '<p class="empty">달력 밖 날짜 기록이 없어요.</p>'}<div style="max-width:420px">${addForm(TODAY < key(START) ? TODAY : '2026-12-17')}</div>`;
-}
-
 function renderStats() {
   const total = state.sessions.reduce((a, s) => a + s.sec, 0) + Math.floor(elapsedMs() / 1000);
   const [ws, we] = weekRange();
@@ -930,8 +924,7 @@ function renderStats() {
         <span><i class="lg-done"></i>다 끝낸 날</span><span><i class="lg-fail"></i>실패</span><span><i class="lg-today"></i>오늘</span>
         <span><i class="lg-off"></i>휴무</span><span><i class="lg-flag"></i>모의고사·접수</span><span><b class="lg-miss">미달</b>순공 목표 미달</span>
       </div>
-    </section>
-    <section class="block" data-sub="set"><h2>달력 밖 날짜 기록</h2><p class="sub">정식 시작 전(12/21 이전)이나 주말에 남긴 기록</p>${extraBlock()}</section>`;
+    </section>`;
   $('stats').dataset.sub = statsSub;
   // 휴대폰: 막대그래프를 오늘 근처로 밀어 두기
   const cb = $('stats').querySelector('.chartbox'), sv = cb && cb.querySelector('svg[data-tx]');
