@@ -291,6 +291,9 @@ function tick() {
   if (!t) $('tmState').textContent = '대기 중 · 과목을 고르고 시작을 누르세요';
   else if (t.pausedAt) $('tmState').textContent = `일시정지 ${Math.floor((Date.now() - t.pausedAt) / 60000)}분째 · 이 시간은 빠져요`;
   else $('tmState').textContent = `${SNAME[t.subject]} 공부 중 · ${fmtClock(t.startedAt)} 시작`;
+  const bn = $('bnTimer');
+  bn.textContent = t ? fmtHM(Math.floor(elapsedMs() / 1000)).replace(/^(\d+):(\d+)$/, '$1:$2') + (t.pausedAt ? ' ⏸' : '') : '타이머';
+  bn.parentElement.classList.toggle('run', !!t && !t.pausedAt);
   document.title = t ? `${t.pausedAt ? '⏸' : '●'} ${fmtHMS(elapsedMs())} · 토익 900` : '토익 900 스파르타 달력';
 
   // 달력 칸 / 패널의 공부시간 숫자
@@ -353,28 +356,31 @@ function renderPanel() {
   const x = BY[sel], s = get(sel), [p, c] = phaseOf(x.w), m = x.date.getMonth() + 1, dd = x.date.getDate();
   const sec = daySec(sel), goal = goalMin(sel) * 60, ratio = Math.min(1, sec / goal);
   $('panel').innerHTML = `
-    <div class="phead">
-      <span class="ph" style="background:${c}">${x.w}주차 · ${p}</span>
-      <span class="pdate">${m}월 ${dd}일 ${WD[x.d]}요일</span>
+    <div class="pbox" data-sec="head">
+      <div class="phead">
+        <span class="ph" style="background:${c}">${x.w}주차 · ${p}</span>
+        <span class="pdate">${m}월 ${dd}일 ${WD[x.d]}요일</span>
+        ${BY[TODAY] && sel !== TODAY ? '<button type="button" class="gotoday" data-today>오늘로 ›</button>' : ''}
+      </div>
+      <h2>${esc(x.title)}</h2>
+      <p class="ptime">${x.time.split(' · ').map(t => `<span>${t}</span>`).join('')}</p>
     </div>
-    <h2>${esc(x.title)}</h2>
-    <p class="ptime">${x.time.split(' · ').map(t => `<span>${t}</span>`).join('')}</p>
-    ${x.off ? '<p class="offnote">휴무일이에요. 미션도 없고 실패로 세지 않아요.</p>' : `
-    <div class="mission">
+    ${x.off ? '<p class="offnote" data-sec="mission">휴무일이에요. 미션도 없고 실패로 세지 않아요.</p>' : `
+    <div class="mission" data-sec="mission">
       <div class="mhead"><h3>오늘 미션</h3><b id="mCount"></b></div>
       <div class="mbar"><i id="mBar"></i></div>
       <ul class="tasks">${x.tasks.map((t, i) => `<li><label class="${i === 0 && x.alert ? 'alert' : ''}"><input type="checkbox" data-i="${i}" ${s.checks[i] ? 'checked' : ''}><span class="tx">${taskHTML(t)}</span></label></li>`).join('')}</ul>
     </div>`}
     ${x.mock ? scoreSection(s) : ''}
-    ${x.off ? '' : vocabSection(x)}
+    ${x.off ? '<p class="offnote" data-sec="vocab">휴무일이라 단어 미션이 없어요.</p>' : vocabSection(x)}
     <p class="saved" id="saved"></p>
-    <div class="study">
+    <div class="study" data-sec="study">
       <div class="study-hd"><h3>순수 공부시간</h3><b id="dayTotal">${fmtHM(sec)}</b><span>${x.off ? '휴무 (목표 없음)' : `/ 목표 ${fmtHM(goal)}`}</span></div>
       ${x.off ? '' : `<div class="gbar"><i class="${ratio >= 1 ? 'ok' : ''}" style="width:${ratio * 100}%"></i></div>`}
       ${sessionList(sel)}
       ${addForm(sel)}
     </div>
-    <div class="nav"><button id="prev" type="button">이전 날</button><button id="next" type="button">다음 날</button></div>`;
+    <div class="nav" data-sec="nav"><button id="prev" type="button">‹ 이전 날</button><button id="next" type="button">다음 날 ›</button></div>`;
   if (x.mock) updateScoreView();
   updateMission();
 }
@@ -424,21 +430,21 @@ function renderTop() {
   $('yell').textContent = y;
 
   // 백업 안내
-  const b = $('backupInfo');
-  if (!state.lastExport) { b.textContent = '아직 백업 안 함'; b.classList.add('warn'); }
-  else {
-    const days = Math.floor((Date.now() - state.lastExport) / 864e5);
-    b.textContent = days === 0 ? '오늘 백업함' : `마지막 백업 ${days}일 전`;
-    b.classList.toggle('warn', days >= 7);
-  }
+  const b = $('backupInfo'), [bt, bw] = backupText();
+  b.textContent = bt; b.classList.toggle('warn', bw);
 }
 
+function backupText() {
+  if (!state.lastExport) return ['아직 백업 안 함', true];
+  const days = Math.floor((Date.now() - state.lastExport) / 864e5);
+  return [days === 0 ? '오늘 백업함' : `마지막 백업 ${days}일 전`, days >= 7];
+}
 const all = () => { renderCal(); renderPanel(); renderTop(); if (!$('viewStats').hidden) renderStats(); };
 
 $('cal').addEventListener('click', e => {
   const b = e.target.closest('.day'); if (!b) return;
   sel = b.dataset.id; renderCal(); renderPanel();
-  if (innerWidth <= 860) $('panel').scrollIntoView({ behavior: 'smooth' });
+  if (isPhone()) setM('today'); else if (innerWidth <= 860) $('panel').scrollIntoView({ behavior: 'smooth' });
 });
 const panel = $('panel');
 panel.addEventListener('change', e => {
@@ -452,6 +458,7 @@ panel.addEventListener('input', e => {
 });
 panel.addEventListener('click', e => {
   const i = DAYS.findIndex(x => x.id === sel);
+  if (e.target.closest('[data-today]')) { sel = TODAY; renderCal(); renderPanel(); return; }
   if (e.target.id === 'prev' && i > 0) { sel = DAYS[i - 1].id; renderCal(); renderPanel(); }
   if (e.target.id === 'next' && i < DAYS.length - 1) { sel = DAYS[i + 1].id; renderCal(); renderPanel(); }
 });
@@ -482,7 +489,7 @@ document.addEventListener('click', e => {
 /* ===== 6-2. 모의고사 파트별 점수 입력 ===== */
 function scoreSection(s) {
   const cell = ([pk, n, m]) => `<label class="pcell"><span class="pn">${n}</span><span class="pin"><input data-part="${pk}" inputmode="numeric" maxlength="2" value="${esc((s.parts || {})[pk] || '')}" aria-label="${n} 맞은 개수"><em>/${m}</em></span><span class="pp" data-pp="${pk}"></span></label>`;
-  return `<div class="score">
+  return `<div class="score" data-sec="score">
     <h3>모의고사 맞은 개수</h3>
     <p class="sgl">LC</p><div class="score-grp">${PARTS.slice(0, 4).map(cell).join('')}</div>
     <p class="sgl">RC</p><div class="score-grp">${PARTS.slice(4).map(cell).join('')}</div>
@@ -574,7 +581,7 @@ function vocabSection(x) {
     return `<button type="button" class="qbtn${last && last.passed ? ' passed' : ''}" data-quiz="${i}"><span class="qtxt"><span class="ql">${esc(q.label)}</span>${sub}</span><span class="qgo">${last ? '다시' : '시작'} ›</span></button>`;
   }).join('');
   const v = VINFO[x.id];
-  return `<div class="vocab">
+  return `<div class="vocab" data-sec="vocab">
     <h3>단어</h3>
     ${qbtns ? `<div class="qbtns">${qbtns}</div>` : ''}
     <details class="wbox"${v && v.first ? ' open' : ''}><summary>오늘 외운 단어 입력 <small>(${mine.length}개)</small></summary>
@@ -887,7 +894,10 @@ function renderStats() {
   const studied = [...ids].filter(id => daySec(id) > 0).length;
   const metDays = DAYS.filter(x => !x.off && x.date < today0 && daySec(x.id) >= goalMin(x.id) * 60).length;
   const pastDays = DAYS.filter(x => !x.off && x.date < today0).length;
+  const [bt, bw] = backupText();
   $('stats').innerHTML = `
+    <div class="seg" role="tablist">${[['time', '공부시간'], ['score', '모의고사'], ['vocab', '단어'], ['set', '백업·설정']].map(([k, n]) => `<button type="button" data-sb="${k}" aria-selected="${statsSub === k}">${n}</button>`).join('')}</div>
+    <div data-sub="time">
     <div class="cards">
       <div class="card"><b>${fmtLong(total)}</b><span>총 순수 공부시간</span></div>
       <div class="card"><b>${fmtLong(week)}</b><span>이번 주 (${md(ws)}~${md(we)})</span></div>
@@ -896,13 +906,32 @@ function renderStats() {
     </div>
     <section class="block"><h2>날짜별 공부시간</h2><p class="sub">막대에 손가락(마우스)을 대면 자세히 나와요. 공부한 날: ${studied}일 · 휴대폰에서는 옆으로 밀어 보세요.</p>${dailyChart()}</section>
     <section class="block"><h2>과목별 시간 비율</h2><p class="sub">전체 기록 기준</p>${subjectBlock()}</section>
-    <section class="block"><h2>모의고사 점수 추이</h2><p class="sub">LC·RC 각각 100문항 중 맞은 개수</p>${scoreChart()}</section>
-    <section class="block"><h2>단어 시험</h2><p class="sub">1차 시험 기준 정답률 · 틀린 단어는 별표(★)가 붙어서 2회독 날과 마지막 날 시험에 다시 나와요.</p>${vocabStats()}</section>
-    <section class="block"><h2>달력 밖 날짜 기록</h2><p class="sub">정식 시작 전(12/21 이전)이나 주말에 남긴 기록</p>${extraBlock()}</section>`;
+    <section class="block"><h2>달력 밖 날짜 기록</h2><p class="sub">정식 시작 전(12/21 이전)이나 주말에 남긴 기록</p>${extraBlock()}</section>
+    </div>
+    <section class="block" data-sub="score"><h2>모의고사 점수 추이</h2><p class="sub">LC·RC 각각 100문항 중 맞은 개수</p>${scoreChart()}</section>
+    <section class="block" data-sub="vocab"><h2>단어 시험</h2><p class="sub">1차 시험 기준 정답률 · 틀린 단어는 별표(★)가 붙어서 2회독 날과 마지막 날 시험에 다시 나와요.</p>${vocabStats()}</section>
+    <section class="block" data-sub="set"><h2>백업 · 설정</h2>
+      <p class="sub ${bw ? 'bad' : ''}">${bt}. 기록은 이 휴대폰 브라우저에만 저장돼요. 일주일에 한 번은 백업 파일을 받아 두세요.</p>
+      <div class="setbtns">
+        <button type="button" data-act="export">JSON 내보내기 (백업)</button>
+        <button type="button" data-act="import">백업 불러오기</button>
+        <button type="button" data-act="theme">화면: ${TNAME[theme]}</button>
+      </div>
+      <div class="legend m-legend">
+        <span><i class="lg-done"></i>다 끝낸 날</span><span><i class="lg-fail"></i>실패</span><span><i class="lg-today"></i>오늘</span>
+        <span><i class="lg-off"></i>휴무</span><span><i class="lg-flag"></i>모의고사·접수</span><span><b class="lg-miss">미달</b>순공 목표 미달</span>
+      </div>
+    </section>`;
+  $('stats').dataset.sub = statsSub;
 }
+let statsSub = localStorage.getItem('toeic900_sub') || 'time';
 $('stats').addEventListener('click', e => {
+  const sb = e.target.closest('[data-sb]');
+  if (sb) { statsSub = sb.dataset.sb; try { localStorage.setItem('toeic900_sub', statsSub); } catch (err) { /* 무시 */ } $('stats').dataset.sub = statsSub; $('stats').querySelectorAll('[data-sb]').forEach(b => b.setAttribute('aria-selected', b === sb)); scrollTo(0, 0); return; }
+  const act = e.target.closest('[data-act]');
+  if (act) { ({ export: doExport, import: () => $('fileImport').click(), theme: cycleTheme })[act.dataset.act](); return; }
   const g = e.target.closest('[data-goto]'); if (!g) return;
-  sel = g.dataset.goto; showTab('cal'); all(); $('panel').scrollIntoView({ behavior: 'smooth' });
+  sel = g.dataset.goto; if (isPhone()) { setM('today'); all(); return; } showTab('cal'); all(); $('panel').scrollIntoView({ behavior: 'smooth' });
 });
 
 let resizeT;
@@ -936,7 +965,8 @@ function showTab(name) {
 $('tabCal').addEventListener('click', () => showTab('cal'));
 $('tabStats').addEventListener('click', () => showTab('stats'));
 
-$('btnExport').addEventListener('click', () => {
+$('btnExport').addEventListener('click', () => doExport());
+function doExport() {
   state.lastExport = Date.now(); save();
   // plan: 분석용 요약 (날짜별 미션 수·완료 수·공부시간). 불러오기 할 때는 쓰지 않아요.
   const plan = DAYS.map(x => ({ id: x.id, week: x.w, title: x.title, off: !!x.off, mock: x.mock, tasks: x.tasks, done: doneCount(x), status: status(x), studySec: daySec(x.id), goalSec: x.off ? 0 : goalMin(x.id) * 60, voca: VINFO[x.id] || null }));
@@ -947,7 +977,7 @@ $('btnExport').addEventListener('click', () => {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   renderTop();
-});
+}
 $('btnImport').addEventListener('click', () => $('fileImport').click());
 $('fileImport').addEventListener('change', e => {
   const file = e.target.files[0]; e.target.value = '';
@@ -976,12 +1006,14 @@ try { theme = localStorage.getItem('toeic900_theme') || 'auto'; } catch (e) { /*
 function applyTheme() {
   if (theme === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme;
   $('btnTheme').textContent = '화면: ' + TNAME[theme];
+  document.querySelectorAll('[data-act="theme"]').forEach(b => { b.textContent = '화면: ' + TNAME[theme]; });
 }
-$('btnTheme').addEventListener('click', () => {
+function cycleTheme() {
   theme = THEMES[(THEMES.indexOf(theme) + 1) % 3];
   try { localStorage.setItem('toeic900_theme', theme); } catch (e) { /* 무시 */ }
   applyTheme();
-});
+}
+$('btnTheme').addEventListener('click', cycleTheme);
 applyTheme();
 
 /* 다른 탭에서 기록이 바뀌면 이 탭도 맞추기 */
@@ -994,8 +1026,22 @@ addEventListener('storage', e => {
   if (!$('viewStats').hidden) renderStats();
 });
 
+/* ===== 9. 휴대폰 아래쪽 탭 ===== */
+const PHONE = matchMedia('(max-width:860px)');
+const isPhone = () => PHONE.matches;
+function setM(m) {
+  document.body.dataset.m = m;
+  try { localStorage.setItem('toeic900_m', m); } catch (e) { /* 무시 */ }
+  document.querySelectorAll('#bnav [data-m]').forEach(b => { if (b.dataset.m === m) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  if (isPhone()) showTab(m === 'stats' ? 'stats' : 'cal');
+  scrollTo(0, 0);
+}
+$('bnav').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) setM(b.dataset.m); });
+PHONE.addEventListener('change', () => { if (!isPhone()) showTab('cal'); else setM(document.body.dataset.m || 'today'); });
+
 /* 시작! */
 renderCal(); renderPanel(); tick();
+setM(localStorage.getItem('toeic900_m') || 'today');
 /* 화면이 켜져 있을 때만 숫자를 움직여요. 꺼지면 멈췄다가, 켜지는 순간 시각으로 다시 계산 */
 let tickTimer = null;
 function startTicking() { if (!tickTimer) tickTimer = setInterval(tick, 1000); }

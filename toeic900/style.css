@@ -445,3 +445,77 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .fixin input::-webkit-outer-spin-button,.fixin input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .fixin input{-moz-appearance:textfield;appearance:textfield}
 .fixp b{white-space:nowrap}
+
+/* =========================================================
+   휴대폰: 아래쪽 탭으로 화면 나누기 (컴퓨터 화면은 그대로)
+   ========================================================= */
+.bnav,.seg,#stats>[data-sub="set"]{display:none}
+.gotoday{margin-left:auto;background:none;border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--teal);padding:4px 10px;min-height:30px}
+
+@media (max-width:860px){
+  body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+  .foot,.toolbar,.site .badge{display:none}
+  .site{padding:12px 0 0;border-top-width:4px}
+  .site h1{font-size:17px;letter-spacing:-.02em;color:var(--mut);font-weight:700}
+  .top{gap:6px;align-items:start;flex-direction:column}
+  #yell{margin-top:10px;font-size:14px;padding:9px 12px}
+
+  /* 아래쪽 탭 바 */
+  .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+  .bnav button{all:unset;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;font-size:11px;font-weight:600;color:var(--mut);cursor:pointer;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+  .bnav button:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+  .bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .bnav button[aria-current=page]{color:var(--red)}
+  .bnav button[aria-current=page] svg{stroke-width:2.3}
+  .bnav button.run{color:var(--red)}
+  .bnav button.run svg{animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.35}}
+
+  /* 탭마다 보이는 것 */
+  body:not([data-m=today]) #yell{display:none}
+  body:not([data-m=timer]) #timerSec{display:none}
+  body:not([data-m=cal]) .cal-side{display:none}
+  body[data-m=cal] #panel,body[data-m=stats] #viewCal{display:none}
+  #viewCal{padding-top:12px;padding-bottom:16px;gap:0}
+  #panel{padding:14px;background:transparent}
+  #panel{padding-left:0;padding-right:0}
+  body[data-m=today] #panel>[data-sec]:not([data-sec=head]):not([data-sec=mission]):not([data-sec=score]):not([data-sec=nav]){display:none}
+  body[data-m=timer] #panel>[data-sec]:not([data-sec=head]):not([data-sec=study]):not([data-sec=nav]){display:none}
+  body[data-m=vocab] #panel>[data-sec]:not([data-sec=head]):not([data-sec=vocab]):not([data-sec=nav]){display:none}
+  body[data-m=timer] #panel>[data-sec=head] .ptime,body[data-m=vocab] #panel>[data-sec=head] .ptime{display:none}
+  body[data-m=timer] #panel h2,body[data-m=vocab] #panel h2{font-size:20px}
+  #panel>[data-sec]+[data-sec]{margin-top:12px}
+  .mission,.score,.vocab,.study{border:1px solid var(--line)}
+  .study{margin-top:0}
+  .vocab{margin-top:0}
+  .wbox[open]{margin-top:4px}
+  .timer{margin-top:12px}
+  .saved:empty{display:none}
+
+  /* 달력 탭: 한 화면에 */
+  .cal-side{padding-top:2px}
+  .legend{font-size:11px;gap:4px 10px;margin-bottom:8px}
+  .legend span:nth-child(n+6){display:none}
+
+  /* 기록 탭: 위쪽 작은 탭 */
+  .seg{display:flex;gap:4px;background:var(--pane);padding:4px;margin-bottom:14px;position:sticky;top:0;z-index:5}
+  .seg button{flex:1;border:0;background:none;min-height:40px;font-size:13px;font-weight:700;color:var(--mut);white-space:nowrap}
+  .seg button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  #stats:not([data-sub=time]) [data-sub=time],
+  #stats:not([data-sub=score]) [data-sub=score],
+  #stats:not([data-sub=vocab]) [data-sub=vocab],
+  #stats:not([data-sub=set]) [data-sub=set]{display:none}
+  #stats[data-sub=set] [data-sub=set]{display:block}
+  #stats [data-sub]>.block:first-child,#stats .block[data-sub]{margin-top:0}
+  #stats .block h2{border-top:0;padding-top:0}
+  #stats [data-sub=time] .block{margin-top:22px}
+  .setbtns{display:grid;gap:8px;margin:12px 0 18px}
+  .setbtns button{min-height:50px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:15px}
+  .setbtns button:first-child{background:var(--teal);border-color:var(--teal);color:#fff}
+  .m-legend span:nth-child(n+6){display:inline}
+  #viewStats{padding-top:12px}
+}
+@media (max-width:520px){
+  body[data-m=cal] .day{min-height:56px}
+  body[data-m=cal] .exam{padding:9px}
+}
