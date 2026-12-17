@@ -9,19 +9,19 @@ rng=np.random.default_rng(7)
 # =================== timeline ===================
 events=[]   # (time, year) 한 칸씩 넘어가는 순간
 t_in=0.15; events.append((t_in,2026))
-t=0.75
-for y,d in [(2025,0.55),(2024,0.55)]:
+t=0.85
+for y,d in [(2025,0.70),(2024,0.70)]:
     events.append((t,y)); t+=d
-tB0=t; tB1=tB0+2.0; yB0,yB1=2023,10
+tB0=t; tB1=tB0+3.2; yB0,yB1=2023,10
 def ease(u): return 4*u**3 if u<.5 else 1-(-2*u+2)**3/2
 def yearB(tt):
     u=min(max((tt-tB0)/(tB1-tB0),0),1); return yB0+(yB1-yB0)*ease(u)
 t=tB1
-for y,d in zip(range(9,1,-1),[0.05,0.055,0.06,0.065,0.075,0.09,0.11,0.14]):
+for y,d in zip(range(9,1,-1),[0.08,0.09,0.10,0.11,0.12,0.14,0.16,0.20]):
     events.append((t,y)); t+=d
 t_one=t; events.append((t_one,1))
 t_hit=t_one+0.5    # 땅
-T_END=t_hit+2.8
+T_END=10.0
 N=int(T_END*FPS)
 STEP_T=[et for et,_ in events]
 
@@ -104,10 +104,10 @@ def clock(tock=False,amp=1.0):
        +np.sin(2*np.pi*(f1*0.48)*x)*np.exp(-x*70)*0.35
        +filt(noise(n),'bandpass',[1500,7000])*np.exp(-x*600)*0.5)
     return reverb(s*amp,0.8,5.0,0.25,7000)
-def film_click(n_ms=28):
+def film_click(n_ms=30):
     n=int(n_ms/1000*SR); x=np.arange(n)/SR
-    c=np.sin(2*np.pi*620*x)*np.exp(-x*220)*0.7 + np.sin(2*np.pi*1450*x)*np.exp(-x*320)*0.35
-    c+=filt(noise(n),'bandpass',[400,2200])*np.exp(-x*450)*0.6
+    c=filt(noise(n),'bandpass',[800,5000])*np.exp(-x*300)
+    c+=filt(noise(n),'bandpass',[150,600])*np.exp(-x*150)*0.6
     return c
 def suck(dur):
     # 역재생 리버브 (빨려 들어가는 소리)
@@ -137,7 +137,7 @@ def thump(amp=1.0,click=1.0):
     knock=filt(noise(n),'lowpass',900)*np.exp(-x*40)*0.5
     return (body+clk+knock)*amp
 def heartbeat(at,amp=1.0,gap=0.2):
-    add(reverb(thump(amp),1.0,4.0,0.25),at); add(reverb(thump(amp*0.75,0.5),1.0,4.0,0.25),at+gap)
+    add(reverb(thump(amp),2.8,1.6,0.45,2500),at); add(reverb(thump(amp*0.75,0.5),2.8,1.6,0.45,2500),at+gap)
 
 # 1) 70Hz 베이스 펄스: 처음부터 깔리고 점점 커짐, 0001 직후 뚝 끊김
 n=int(t_hit*SR); x=np.arange(n)/SR
@@ -146,7 +146,7 @@ dr=filt(dr,'lowpass',220,4)
 build=np.clip(x/0.4,0,1)*(0.45+0.55*np.clip((x-tB0)/(tB1-tB0),0,1))
 duck=np.clip((t_one+0.12-x)/0.1,0,1)          # 0001 뒤엔 정적 → 땅
 dr[:int(tB0*SR)]*=np.clip((np.arange(int(tB0*SR))/SR-(tB0-0.3))/0.3,0,1)   # 처음엔 둥둥만
-# (베이스 드론 제거: 오토바이처럼 들림)
+add(dr*build*duck*0.18,0)
 
 # 2) 2026 / 2025 / 2024: 둥-둥 + 시계 틱
 for et,ey in events[:3]:
@@ -157,14 +157,19 @@ for et,ey in events[:3]:
 fs=tB0; tc=fs   # 숫자가 빨리 넘어가기 시작할 때부터
 while tc<t_one+0.05:
     if tc<tB0: r=18+4*(tc-fs)/(tB0-fs)
-    elif tc<tB1: r=22+20*min(speed_at(tc)/VMAX,1)**0.7
-    else: r=max(22-(tc-tB1)*20,10)
+    elif tc<tB1: r=20+42*min(speed_at(tc)/VMAX,1)**0.7
+    else: r=max(20-(tc-tB1)*20,9)
     lvl=min((tc-fs)/0.15,1)*(0.55+0.35*min(speed_at(tc)/VMAX,1))
     add(film_click()*lvl*(0.8+0.4*rng.random()),tc+rng.normal(0,0.002))
     tc+=1/r
 n=int((t_one+0.1-fs)*SR); x=np.arange(n)/SR
 spf=np.interp(x+fs,tt_a[:len(spd_a)],spd_a)
-# (모터·릴·펄럭임 소리 제거)
+motor=filt(signal.sawtooth(2*np.pi*np.cumsum(55+70*spf)/SR),'lowpass',400)*(0.10+0.10*spf)*np.minimum(1,x/0.15)
+reel=filt(noise(n),'bandpass',[2000,7000])*(0.05+0.08*spf)*(0.7+0.3*np.sin(2*np.pi*7*x))
+# 필름이 릴에서 펄럭이는 소리
+flap=filt(noise(n),'bandpass',[300,2500])*(0.5+0.5*np.sign(np.sin(2*np.pi*np.cumsum(3+5*spf)/SR)))*(0.03+0.05*spf)
+reel=reel+flap
+add(motor+reel,fs)
 n=int((t_one+0.25-t_in)*SR); x=np.arange(n)/SR; T=x[-1]
 pr=np.clip((x+t_in-t_in)/(t_one-t_in),0,1)
 bend=2**(pr**2*7/12)          # 끝으로 갈수록 반음 7개만큼 상승
@@ -189,7 +194,7 @@ while hb<tB1:
 wn=noise(L)
 wl=filt(wn,'lowpass',300); wh=filt(wn,'bandpass',[700,5000])
 whoosh=(wl*(1-spd_a)+wh*spd_a)*spd_a**1.3
-# (바람 소리 제거)
+add(np.stack([whoosh*0.5,np.roll(whoosh,300)*0.5]),0)
 # 휘몰아치는 바람 소리에 스테레오 흔들림
 # 4) 0009..0002 감속: 무거운 톱니
 for et,ey in events:
@@ -197,9 +202,23 @@ for et,ey in events:
         add(reverb(thump(0.8),1.0,4.0,0.25),et)
 # 5) 0001 도착: 마지막 큰 심장박동 '쿵' → 모든 소리 뚝 (정적)
 add(reverb(thump(1.4),0.6,6.0,0.15),t_one)
+n=int((t_one+0.3-t_in)*SR); x=np.arange(n)/SR
+pr=np.clip(x/(t_one-t_in),0,1)
+pad=np.zeros(n)
+for f0,a in [(73.42,1.0),(110.0,0.8),(146.83,0.7),(174.61,0.55),(220.0,0.45),(293.66,0.3)]:   # D minor
+    for det in (0.996,1.0,1.004):
+        pad+=a*signal.sawtooth(2*np.pi*f0*det*x+rng.random()*6)
+out=np.zeros(n); blk=2048; zi=None
+for i in range(0,n,blk):
+    fc=350+1800*pr[i]**1.6
+    b_,a_=signal.butter(2,fc,'lowpass',fs=SR)
+    if zi is None: zi=signal.lfilter_zi(b_,a_)*0
+    out[i:i+blk],zi=signal.lfilter(b_,a_,pad[i:i+blk],zi=zi)
+pad=out*(0.08+0.92*pr**1.8)*0.05
+add(reverb(pad,3.0,1.2,0.5,3000),t_in)
 g0=t_one+0.20; g1=t_one+0.26
 gate=np.clip((g1-tt_a)/(g1-g0),0,1)
-A*=gate[None,:]*0.55   # 빌드업은 한 단계 낮춰서 팍!이 확 튀게
+A*=gate[None,:]*0.42   # 빌드업은 한 단계 낮춰서 팍!이 확 튀게
 pre=0.16
 add(suck(pre)*0.45,t_hit-pre)
 
@@ -212,6 +231,13 @@ sub=np.sin(2*np.pi*np.cumsum(30+25*np.exp(-x*8))/SR)*np.exp(-x*1.3)*0.7
 hitp=crack+clap+kick
 hitL=reverb(hitp,2.6,2.4,0.35,9000)
 add(hitL,t_hit,1.0); add(sub,t_hit)
+n2=int(3.5*SR); x2=np.arange(n2)/SR
+stab=np.zeros(n2)
+for f0,a in [(36.71,0.9),(73.42,1.0),(110.0,0.8),(146.83,0.7),(174.61,0.6),(220.0,0.5),(293.66,0.4),(349.23,0.3),(440.0,0.25)]:
+    for det in (0.995,1.0,1.005):
+        stab+=a*signal.sawtooth(2*np.pi*f0*det*x2+rng.random()*6)
+stab=filt(stab,'lowpass',2600,2)*np.minimum(1,x2/0.006)*(0.55*np.exp(-x2*5)+0.45*np.exp(-x2*0.9))*0.06
+add(reverb(stab,4.0,1.1,0.5,5000),t_hit)
 
 br=braam(2.8,36.7); add(br*np.exp(-np.arange(br.shape[1])/SR*0.8)[None,:]*2.2,t_hit)
 # 꼬리: 낮은 여운이 홀드를 받쳐 줌
