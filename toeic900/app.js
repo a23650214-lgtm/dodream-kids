@@ -308,11 +308,18 @@ function renderPanel() {
   const x = BY[sel], s = get(sel), [p, c] = phaseOf(x.w), m = x.date.getMonth() + 1, dd = x.date.getDate();
   const sec = daySec(sel), goal = goalMin(sel) * 60, ratio = Math.min(1, sec / goal);
   $('panel').innerHTML = `
-    <span class="ph" style="background:${c}">${x.w}주차 · ${p}</span>
-    <h2>${m}월 ${dd}일 (${WD[x.d]}) ${esc(x.title)}</h2>
-    <p class="ptime">${x.time}</p>
-    ${x.off ? '<p class="offnote">휴무일이에요. 미션도 없고 실패로 세지 않아요.</p>' : ''}
-    <ul class="tasks">${x.tasks.map((t, i) => `<li><label class="${i === 0 && x.alert ? 'alert' : ''}"><input type="checkbox" data-i="${i}" ${s.checks[i] ? 'checked' : ''}><span>${esc(t)}</span></label></li>`).join('')}</ul>
+    <div class="phead">
+      <span class="ph" style="background:${c}">${x.w}주차 · ${p}</span>
+      <span class="pdate">${m}월 ${dd}일 ${WD[x.d]}요일</span>
+    </div>
+    <h2>${esc(x.title)}</h2>
+    <p class="ptime">${x.time.split(' · ').map(t => `<span>${t}</span>`).join('')}</p>
+    ${x.off ? '<p class="offnote">휴무일이에요. 미션도 없고 실패로 세지 않아요.</p>' : `
+    <div class="mission">
+      <div class="mhead"><h3>오늘 미션</h3><b id="mCount"></b></div>
+      <div class="mbar"><i id="mBar"></i></div>
+      <ul class="tasks">${x.tasks.map((t, i) => `<li><label class="${i === 0 && x.alert ? 'alert' : ''}"><input type="checkbox" data-i="${i}" ${s.checks[i] ? 'checked' : ''}><span class="tx">${taskHTML(t)}</span></label></li>`).join('')}</ul>
+    </div>`}
     ${x.mock ? scoreSection(s) : ''}
     ${x.off ? '' : vocabSection(x)}
     <p class="saved" id="saved"></p>
@@ -324,6 +331,21 @@ function renderPanel() {
     </div>
     <div class="nav"><button id="prev" type="button">이전 날</button><button id="next" type="button">다음 날</button></div>`;
   if (x.mock) updateScoreView();
+  updateMission();
+}
+/* "[아침] 단어 외우기" → 작은 꼬리표 + 내용 */
+const TAG = { '아침': 'am', '저녁': 'pm', '저녁+': 'plus', '접수': 'alert' };
+function taskHTML(t) {
+  const m = t.match(/^\[(아침|저녁\+?|접수)\]\s*/);
+  return m ? `<em class="tg tg-${TAG[m[1]]}">${m[1] === '저녁+' ? '저녁 추가' : m[1]}</em>${esc(t.slice(m[0].length))}` : esc(t);
+}
+function updateMission() {
+  const x = BY[sel], c = $('mCount'), b = $('mBar'); if (!c || !x.tasks.length) return;
+  const n = doneCount(x), all = x.tasks.length;
+  c.textContent = n === all ? `${n}/${all} 완료!` : `${n}/${all}`;
+  c.classList.toggle('done', n === all);
+  b.style.width = n / all * 100 + '%';
+  b.classList.toggle('done', n === all);
 }
 
 function renderTop() {
@@ -376,7 +398,7 @@ $('cal').addEventListener('click', e => {
 const panel = $('panel');
 panel.addEventListener('change', e => {
   if (e.target.type === 'checkbox' && e.target.dataset.i !== undefined) {
-    st(sel).checks[+e.target.dataset.i] = e.target.checked; save(); renderCal(); renderTop(); flash('저장됨');
+    st(sel).checks[+e.target.dataset.i] = e.target.checked; save(); renderCal(); renderTop(); updateMission(); flash('저장됨');
   }
 });
 panel.addEventListener('input', e => {
@@ -414,12 +436,12 @@ document.addEventListener('click', e => {
 
 /* ===== 6-2. 모의고사 파트별 점수 입력 ===== */
 function scoreSection(s) {
-  const cell = ([pk, n, m]) => `<label>${n} <small>(/${m})</small><input data-part="${pk}" inputmode="numeric" value="${esc((s.parts || {})[pk] || '')}"><span class="pp" data-pp="${pk}"></span></label>`;
+  const cell = ([pk, n, m]) => `<label class="pcell"><span class="pn">${n}</span><span class="pin"><input data-part="${pk}" inputmode="numeric" maxlength="2" value="${esc((s.parts || {})[pk] || '')}" aria-label="${n} 맞은 개수"><em>/${m}</em></span><span class="pp" data-pp="${pk}"></span></label>`;
   return `<div class="score">
     <h3>모의고사 맞은 개수</h3>
-    <div class="score-grp"><b>LC</b>${PARTS.slice(0, 4).map(cell).join('')}</div>
-    <div class="score-grp"><b>RC</b>${PARTS.slice(4).map(cell).join('')}</div>
-    <p class="score-sum" id="scoreSum"></p>
+    <p class="sgl">LC</p><div class="score-grp">${PARTS.slice(0, 4).map(cell).join('')}</div>
+    <p class="sgl">RC</p><div class="score-grp">${PARTS.slice(4).map(cell).join('')}</div>
+    <div class="score-sum" id="scoreSum"></div>
   </div>`;
 }
 /* 입력할 때마다 파트별 정답률과 LC·RC 합계만 새로 고침 (입력칸은 그대로) */
@@ -433,7 +455,8 @@ function updateScoreView() {
   });
   const sum = $('scoreSum'); if (!sum) return;
   const lc = secScore(s, 'lc'), rc = secScore(s, 'rc');
-  sum.textContent = `LC ${lc ?? '-'}/100 · RC ${rc ?? '-'}/100${lc !== null && rc !== null ? ` · 합계 ${lc + rc}/200` : ' (파트를 다 넣으면 합계가 나와요)'}`;
+  const pill = (k, v, m) => `<span class="spill"><small>${k}</small><span><b>${v ?? '–'}</b><small>/${m}</small></span></span>`;
+  sum.innerHTML = pill('LC', lc, 100) + pill('RC', rc, 100) + pill('합계', lc !== null && rc !== null ? lc + rc : null, 200);
 }
 
 /* ===== 6-3. 단어 입력 + 단어 시험 ===== */
@@ -501,8 +524,9 @@ function vocabSection(x) {
   const qs = quizzesFor(x);
   const qbtns = qs.map((q, i) => {
     const n = quizPool(q).length, last = lastQuiz(x.id, q.kind, q.label);
-    const tag = last ? (last.passed ? `<span class="qok">${last.rounds > 1 ? '재시험 통과' : '통과'} (1차 ${Math.round(last.correct / last.total * 100)}%)</span>` : `<span class="qno">미통과 (1차 ${Math.round(last.correct / last.total * 100)}%)</span>`) : '';
-    return `<button type="button" class="qbtn" data-quiz="${i}">${esc(q.label)} <small>${n}개</small></button>${tag}`;
+    const pc = last ? Math.round(last.correct / last.total * 100) : 0;
+    const sub = last ? (last.passed ? `<span class="qst ok">✓ ${last.rounds > 1 ? '재시험 통과' : '통과'} · 1차 ${pc}%</span>` : `<span class="qst no">미통과 · 1차 ${pc}%</span>`) : `<span class="qst">${n}단어 · 80% 넘으면 통과</span>`;
+    return `<button type="button" class="qbtn${last && last.passed ? ' passed' : ''}" data-quiz="${i}"><span class="qtxt"><span class="ql">${esc(q.label)}</span>${sub}</span><span class="qgo">${last ? '다시' : '시작'} ›</span></button>`;
   }).join('');
   const v = VINFO[x.id];
   return `<div class="vocab">
@@ -578,24 +602,27 @@ function renderQuiz() {
     const total = z.items.length, ok = z.right, pct = Math.round(ok / total * 100);
     const passed = z.round === 1 ? pct >= 80 : z.wrong.length === 0;
     box.innerHTML = `<p class="qlabel">${esc(z.q.label)} · ${z.round === 1 ? '1차' : `재시험 ${z.round - 1}회`}</p>
-      <p class="qbig ${passed ? 'ok' : 'no'}">${ok}/${total} · ${pct}%</p>
+      ${passed ? '<div class="stamp">PASS</div>' : ''}
+      <p class="qbig ${passed ? 'ok' : 'no'}">${pct}<small>%</small></p><p class="qsub">${ok} / ${total} 맞음</p>
       ${passed ? `<p class="qmsg">통과! ${z.q.re && BY[z.date].tasks.some(t => z.q.re.test(t)) ? '그날 미션에 자동으로 체크했어요.' : ''}</p>`
         : `<p class="qmsg">${z.round === 1 ? '80% 미만. 틀린 단어만 바로 다시 봐요.' : '아직 틀린 단어가 있어요. 다 맞힐 때까지 다시.'}</p>`}
-      ${z.wrong.length ? `<ul class="qwrong">${z.wrong.map(id => { const w = state.words.find(x => x.id === id); return w ? `<li><b>${esc(w.en)}</b> ${esc(w.ko)} <span>★</span></li>` : ''; }).join('')}</ul>` : ''}
-      <div class="qact">${!passed || z.wrong.length ? `<button type="button" class="primary" data-q="retry">틀린 단어 ${z.wrong.length}개 ${passed ? '한 번 더' : '재시험'}</button>` : ''}<button type="button" data-q="close">${passed ? '닫기' : '나중에 (미통과로 기록)'}</button></div>`;
+      ${z.wrong.length ? `<ul class="qwrong">${z.wrong.map(id => { const w = state.words.find(x => x.id === id); return w ? `<li><b>${esc(w.en)}</b><span>${esc(w.ko)}</span><i>★</i></li>` : ''; }).join('')}</ul>` : ''}
+      <div class="qact">${!passed || z.wrong.length ? `<button type="button" class="${passed ? '' : 'primary'}" data-q="retry">${passed ? '틀린 것만 한 번 더' : `틀린 ${z.wrong.length}개 재시험`}</button>` : ''}<button type="button" class="${passed ? 'primary' : ''}" data-q="close">${passed ? '닫기' : '나중에'}</button></div>
+      ${passed ? '' : '<p class="qnote">나중에 하면 이 시험은 미통과로 기록돼요.</p>'}`;
     return;
   }
   const w = state.words.find(x => x.id === z.items[z.i]);
-  const head = `<p class="qlabel">${esc(z.q.label)} · ${z.round === 1 ? '1차' : `재시험 ${z.round - 1}회`} · ${z.i + 1}/${z.items.length}</p><div class="qbar"><i style="width:${z.i / z.items.length * 100}%"></i></div>`;
+  const head = `<div class="qtop"><span class="qlabel">${esc(z.q.label)}${z.round > 1 ? ` · 재시험 ${z.round - 1}회` : ''}</span><b class="qnum">${z.i + 1}<small>/${z.items.length}</small></b></div><div class="qbar"><i style="width:${z.i / z.items.length * 100}%"></i></div>`;
   if (z.phase === 'ask') {
     box.innerHTML = `${head}<p class="qword">${esc(w.en)}</p>
-      <label class="qin">뜻을 쓰세요<input id="qAns" autocomplete="off" enterkeyhint="done"></label>
+      <label class="qin"><span>뜻을 쓰세요</span><input id="qAns" autocomplete="off" enterkeyhint="done" placeholder="생각나는 대로"></label>
       <div class="qact"><button type="button" class="primary" data-q="check">정답 보기</button><button type="button" data-q="close">그만하기</button></div>`;
     setTimeout(() => $('qAns') && $('qAns').focus(), 30);
   } else {
     box.innerHTML = `${head}<p class="qword">${esc(w.en)}</p>
-      <div class="qcmp"><p><small>내 답</small>${z.answer.trim() ? esc(z.answer) : '<i>(비움)</i>'}</p><p><small>정답</small><b>${esc(w.ko)}</b></p></div>
-      <div class="qact ox"><button type="button" class="o" data-q="o">O 맞음</button><button type="button" class="x" data-q="x">X 틀림</button></div>`;
+      <div class="qcmp"><p><small>내 답</small>${z.answer.trim() ? esc(z.answer) : '<i>(비움)</i>'}</p><p class="ans"><small>정답</small><b>${esc(w.ko)}</b></p></div>
+      <p class="qask">맞았나요?</p>
+      <div class="qact ox"><button type="button" class="o" data-q="o">O</button><button type="button" class="x" data-q="x">X</button></div>`;
   }
 }
 function finishRound() {
@@ -784,7 +811,21 @@ function partTable() {
   const head = '<tr><th>테스트</th>' + PARTS.map(([pk, n, m]) => `<th>${n.replace('Part ', 'P')}<br><small>/${m}</small></th>`).join('') + '</tr>';
   const rows = tests.map(x => `<tr><td>${md(x.id)} ${esc(mockLabel(x))}</td>` + PARTS.map(([pk, , m]) => { const v = partVal(get(x.id), pk); return `<td>${v === null ? '-' : `${v}<br><small>${pctTxt(v, m)}</small>`}</td>`; }).join('') + '</tr>').join('');
   const avgRow = '<tr class="avg"><td>평균 정답률</td>' + PARTS.map(([pk]) => `<td class="${weak.has(pk) ? 'weak' : ''}">${avg[pk] === null ? '-' : Math.round(avg[pk] * 100) + '%'}</td>`).join('') + '</tr>';
-  return `<h3 class="ptitle">파트별 정답률</h3><p class="sub">빨간 칸이 가장 약한 파트 2개예요.</p><div class="chartbox"><table class="parts">${head}${rows}${avgRow}</table></div>`;
+  const last = tests[tests.length - 1], first = tests[0];
+  const bars = PARTS.map(([pk, n, m]) => {
+    const a = avg[pk]; if (a === null) return '';
+    const lv = partVal(get(last.id), pk), fv = partVal(get(first.id), pk);
+    const diff = tests.length > 1 && lv !== null && fv !== null ? lv - fv : null;
+    return `<div class="prow${weak.has(pk) ? ' weak' : ''}">
+      <span class="pname">${n}<small>${m}문항</small></span>
+      <span class="ptrk"><i style="width:${Math.round(a * 100)}%"></i></span>
+      <b class="pavg">${Math.round(a * 100)}%</b>
+      <span class="plast">최근 ${lv ?? '-'}/${m}${diff === null ? '' : ` <em class="${diff >= 0 ? 'up' : 'down'}">${diff >= 0 ? '+' : ''}${diff}</em>`}</span>
+    </div>`;
+  }).join('');
+  return `<h3 class="ptitle">파트별 정답률</h3><p class="sub">${tests.length}회 평균 · <b class="weaktxt">빨간 줄</b>이 가장 약한 파트 2개예요.</p>
+    <div class="prows">${bars}</div>
+    <details class="table"><summary>회차별 보기</summary><div class="chartbox"><table class="parts">${head}${rows}${avgRow}</table></div></details>`;
 }
 
 function extraBlock() {
