@@ -459,7 +459,7 @@ function subjectBlock() {
   const max = Math.max(...Object.values(sum));
   return '<div class="subj-rows">' + SUBJ.map(([v, n]) => {
     const pct = Math.round(sum[v] / total * 100);
-    return `<div class="subj-row"><span>${n}</span><span class="trk"><i style="width:${sum[v] / max * 100}%"></i></span><span class="v">${fmtHM(sum[v])} · ${pct}%</span></div>`;
+    return `<div class="subj-row"><span>${n}</span><span class="trk"><i style="width:${sum[v] / max * 100}%"></i></span><span class="v">${fmtLong(sum[v])} · ${pct}%</span></div>`;
   }).join('') + '</div>';
 }
 
@@ -467,8 +467,11 @@ function scoreChart() {
   const num = v => { const n = parseInt(v, 10); return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null; };
   const pts = DAYS.filter(x => x.mock).map(x => ({ id: x.id, label: mockLabel(x), lc: num(get(x.id).lc), rc: num(get(x.id).rc) })).filter(p => p.lc !== null || p.rc !== null);
   if (!pts.length) return '<p class="empty">모의고사 날 LC·RC 맞은 개수를 입력하면 여기에 그래프가 그려져요. 첫 기록은 12/21 Test 1 진단이에요.</p>';
-  const W = 640, H = 260, L = 34, R = 64, T = 16, B = 44, iw = W - L - R, ih = H - T - B;
-  const x = i => L + (pts.length === 1 ? iw / 2 : i * iw / (pts.length - 1));
+  // 화면 폭에 맞춰 그래프 크기를 정해요 (휴대폰에서 잘리지 않게)
+  const box = $('stats').clientWidth || 640, narrow = box < 520;
+  const short = l => l.replace('Test 1 진단', 'T1 진단').replace('Test 1 재측정', 'T1 재측정').replace(/^Test (\d+) 실전$/, 'T$1').replace('최종 리허설', '리허설');
+  const W = Math.max(300, Math.min(640, box)), H = 260, L = 30, R = narrow ? 52 : 64, T = 16, B = 44, iw = W - L - R, ih = H - T - B;
+  const x = i => L + 16 + (pts.length === 1 ? (iw - 32) / 2 : i * (iw - 32) / (pts.length - 1));
   const y = v => T + ih - v / 100 * ih;
   let g = '';
   for (let v = 0; v <= 100; v += 20) g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L - 6}" y="${y(v) + 3}" text-anchor="end">${v}</text>`;
@@ -485,9 +488,9 @@ function scoreChart() {
   // 끝 라벨 겹침 방지
   if (endY.lc && endY.rc && Math.abs(endY.lc.y - endY.rc.y) < 14) { const up = endY.lc.y <= endY.rc.y ? 'lc' : 'rc', dn = up === 'lc' ? 'rc' : 'lc'; endY[up].y -= 7; endY[dn].y += 7; }
   Object.values(endY).forEach(e => { ends += `<text x="${e.x + 10}" y="${e.y + 4}" style="fill:var(--ink);font-size:12px;font-weight:600">${e.n} ${e.v}</text>`; });
-  const xl = pts.map((p, i) => `<text class="ax" x="${x(i)}" y="${H - B + 16}" text-anchor="middle"${p.id === RETEST_ID || p.id === DAYS[0].id ? ' style="fill:var(--ink);font-weight:700"' : ''}>${esc(p.label)}</text><text class="ax" x="${x(i)}" y="${H - B + 29}" text-anchor="middle">${md(p.id)}</text>`).join('');
+  const xl = pts.map((p, i) => `<text class="ax" x="${x(i)}" y="${H - B + 16}" text-anchor="middle"${p.id === RETEST_ID || p.id === DAYS[0].id ? ' style="fill:var(--ink);font-weight:700"' : ''}>${esc(narrow ? short(p.label) : p.label)}</text><text class="ax" x="${x(i)}" y="${H - B + 29}" text-anchor="middle">${md(p.id)}</text>`).join('');
   const hits = pts.map((p, i) => `<rect class="hit" x="${x(i) - 22}" y="${T}" width="44" height="${ih}" data-tip="${esc(`${p.label} (${md(p.id)})\nLC ${p.lc ?? '-'} · RC ${p.rc ?? '-'}${p.lc !== null && p.rc !== null ? ` · 합계 ${p.lc + p.rc}` : ''}`)}"/>`).join('');
-  const svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;min-width:420px" role="img" aria-label="모의고사 LC RC 맞은 개수 추이">${g}<line class="base" x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/>${lines}${dots}${ends}${xl}${hits}</svg>`;
+  const svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="모의고사 LC RC 맞은 개수 추이">${g}<line class="base" x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/>${lines}${dots}${ends}${xl}${hits}</svg>`;
 
   // Test 1 진단 → 재측정 비교
   const a = get(DAYS[0].id), b = get(RETEST_ID);
@@ -525,8 +528,8 @@ function renderStats() {
   const pastDays = DAYS.filter(x => !x.off && x.date < today0).length;
   $('stats').innerHTML = `
     <div class="cards">
-      <div class="card"><b>${fmtHM(total)}</b><span>총 순수 공부시간</span></div>
-      <div class="card"><b>${fmtHM(week)}</b><span>이번 주 (${md(ws)}~${md(we)})</span></div>
+      <div class="card"><b>${fmtLong(total)}</b><span>총 순수 공부시간</span></div>
+      <div class="card"><b>${fmtLong(week)}</b><span>이번 주 (${md(ws)}~${md(we)})</span></div>
       <div class="card"><b>${streak()}일</b><span>연속 목표 달성</span></div>
       <div class="card"><b>${metDays}/${pastDays}</b><span>지난 공부일 중 목표 달성</span></div>
     </div>
@@ -540,6 +543,9 @@ $('stats').addEventListener('click', e => {
   const g = e.target.closest('[data-goto]'); if (!g) return;
   sel = g.dataset.goto; showTab('cal'); all(); $('panel').scrollIntoView({ behavior: 'smooth' });
 });
+
+let resizeT;
+addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (!$('viewStats').hidden) renderStats(); }, 200); });
 
 /* 그래프 위 말풍선 */
 const tip = $('tip');
