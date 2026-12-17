@@ -138,6 +138,22 @@ add(dr*build*duck*0.18,0)
 for et,ey in events[:3]:
     heartbeat(et,1.0); add(tick(0.5,0.5),et)
 
+# 2.5) 긴장감: 시한폭탄 같은 틱 + 점점 올라가는 불협화음 현악 트레몰로
+tc=t_in+0.1375
+while tc<tB0:
+    add(tick(0.0,0.22),tc); tc+=0.1375
+n=int((t_one+0.25-t_in)*SR); x=np.arange(n)/SR; T=x[-1]
+pr=np.clip((x+t_in-t_in)/(t_one-t_in),0,1)
+bend=2**(pr**2*7/12)          # 끝으로 갈수록 반음 7개만큼 상승
+strs=np.zeros(n)
+for f0,a in [(220,1),(233.1,0.8),(329.6,0.6),(440,0.5),(466.2,0.45),(659.3,0.3)]:
+    for det in (0.997,1.003):
+        strs+=a*signal.sawtooth(2*np.pi*np.cumsum(f0*det*bend)/SR+rng.random()*6)
+strs=filt(strs,'lowpass',3500,2)
+trem=0.55+0.45*np.sin(2*np.pi*np.cumsum(9+9*pr)/SR)
+strs*=trem*(0.06+0.94*pr**2.2)*0.05
+add(np.stack([strs,np.roll(strs,700)]),t_in)
+
 # 3) 시간 역행 구간: 시계 톱니가 점점 빨라져 굉음으로
 tc=tB0;
 while tc<tB1+0.02:
@@ -161,20 +177,27 @@ add(np.stack([whoosh*0.5,np.roll(whoosh,300)*0.5]),0)
 for et,ey in events:
     if 2<=ey<=9:
         add(reverb(tick(1.0,0.9),1.2,3.0,0.4),et,1.3); add(reverb(thump(0.8),1.0,4.0,0.25),et)
-# 5) 0001 도착: 임팩트 + 빨려들어감 → 땅
-add(impact(0.9,38,65),t_one,0.7); heartbeat(t_one,1.1,0.18); add(tick(1,0.8),t_one)
-add(suck(t_hit-t_one)*0.6,t_one)
+# 5) 0001 도착: 마지막 큰 심장박동 '쿵' → 모든 소리 뚝 (정적)
+add(reverb(thump(1.4),0.6,6.0,0.15),t_one); add(tick(1,0.8),t_one)
+g0=t_one+0.20; g1=t_one+0.26
+gate=np.clip((g1-tt_a)/(g1-g0),0,1)
+A*=gate[None,:]*0.55   # 빌드업은 한 단계 낮춰서 팍!이 확 튀게
+pre=0.16
+add(suck(pre)*0.45,t_hit-pre)
 
-# 6) 땅 (지난번 소리 유지 + 저음 보강)
-n=int(5*SR); x=np.arange(n)/SR
-f=55+90*np.exp(-x*18); ph=2*np.pi*np.cumsum(f)/SR
-boom=0.9*np.sin(ph)*np.exp(-x*1.6)
-bell=sum(a*np.sin(2*np.pi*fq*x)*np.exp(-x*dc) for fq,a,dc in [(392,0.22,0.9),(784,0.12,1.3),(1180,0.08,1.8),(1568,0.06,2.4),(2350,0.04,3.5)])
-crack=0.6*noise(n)*np.exp(-x*30)
-hit=boom+bell+crack
-add(reverb(hit,3.5,1.8,0.45,6000),t_hit,1.15)
-add(braam(4.5,36.7),t_hit,1.0)
-f2=30+60*np.exp(-x*10); add(np.sin(2*np.pi*np.cumsum(f2)/SR)*np.exp(-x*1.2)*0.6,t_hit)
+# 6) 팍! — 날카로운 타격 + 묵직한 킥 + 짧은 금관 히트 + 넓은 잔향
+n=int(4*SR); x=np.arange(n)/SR
+crack=filt(noise(n),'highpass',1500)*np.exp(-x*28)*1.3
+clap=sum(filt(noise(n),'bandpass',[900,4000])*np.exp(-np.maximum(x-d,0)*60)*(x>=d) for d in (0,0.008,0.017))*0.6
+kick=np.tanh(3*np.sin(2*np.pi*np.cumsum(45+260*np.exp(-x*38))/SR)*np.exp(-x*4.5))*0.9
+sub=np.sin(2*np.pi*np.cumsum(30+25*np.exp(-x*8))/SR)*np.exp(-x*1.3)*0.7
+hitp=crack+clap+kick
+hitL=reverb(hitp,2.6,2.4,0.35,9000)
+add(hitL,t_hit,1.0); add(sub,t_hit)
+br=braam(2.8,36.7); add(br*np.exp(-np.arange(br.shape[1])/SR*0.8)[None,:]*2.2,t_hit)
+# 꼬리: 낮은 여운이 홀드를 받쳐 줌
+tail=filt(noise(n),'lowpass',120)*np.minimum(1,x/0.4)*np.exp(-x*0.9)*0.25
+add(tail,t_hit)
 
 # master: soft clip + normalize
 A=A[:,:int(T_END*SR)]
@@ -293,15 +316,15 @@ for fi in range(N):
         frame=grain(frame,0.12)
     else:
         u=tt-t_hit
-        if u<1/FPS*1.5:
-            frame[:]=0.85
+        if u<1/FPS*0.9:
+            frame[:]=1.0
         else:
-            s=1+0.10*math.exp(-u*8)
+            s=1+0.32*math.exp(-u*16)+0.035*min(u/2.7,1)   # 쾅 박히고 → 천천히 밀고 들어감
             lay=scale_about_center(FINAL_A,s)
             g=scale_about_center(GLOW,s)
-            shake=int(16*math.exp(-u*7)*math.sin(u*60))
+            shake=int(34*math.exp(-u*8)*math.sin(u*70))
             lay=np.roll(lay,shake,axis=1); g=np.roll(g,shake,axis=1)
-            glow_amt=0.22+1.2*math.exp(-u*3)+0.05*math.sin(u*2.2)
+            glow_amt=0.25+2.0*math.exp(-u*4)+0.06*math.sin(u*2.2)
             sweep=np.zeros((1,W),np.float32)
             v=(u-1.2)%3.0
             if u>1.2 and v<1.0:
@@ -309,7 +332,8 @@ for fi in range(N):
                 xs=np.arange(W)[None,:]
                 sweep=0.9*np.exp(-((xs-cx)/90.0)**2)
             frame=lay*(1+sweep)*0.92+g*glow_amt*(1+sweep)+GLOW2*0.35*math.exp(-u*2)
-            frame=frame+FLARE*(1-np.clip(lay,0,1))*1.3*math.exp(-u*2.2)
+            frame=frame+FLARE*(1-np.clip(lay,0,1))*(1.8*math.exp(-u*2.2)+0.0)
+            frame=frame+0.55*math.exp(-u*10)   # 화면 전체 잔광
             frame=grain(frame,0.08)
     out=(np.clip(frame,0,1)*255).astype(np.uint8)
     ff.stdin.write(out.tobytes())
