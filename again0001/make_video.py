@@ -10,18 +10,18 @@ events=[]   # (time, year) discrete changes
 t=0.0
 t_in=0.3; events.append((t_in,2026))
 t=1.5
-for y,d in [(2025,0.45),(2024,0.38),(2023,0.32)]:
+for y,d in [(2025,0.40),(2024,0.34)]:
     events.append((t,y)); t+=d
-tB0=t; tB1=tB0+4.6; yB0,yB1=2022,10
+tB0=t; tB1=tB0+2.8; yB0,yB1=2023,10
 def ease(u): return 4*u**3 if u<.5 else 1-(-2*u+2)**3/2
 def yearB(tt):
     u=min(max((tt-tB0)/(tB1-tB0),0),1); return yB0+(yB1-yB0)*ease(u)
 t=tB1
-for y,d in zip(range(9,1,-1),[0.10,0.11,0.13,0.15,0.18,0.22,0.28,0.38]):
+for y,d in zip(range(9,1,-1),[0.07,0.075,0.08,0.09,0.10,0.12,0.15,0.20]):
     events.append((t,y)); t+=d
 t_one=t; events.append((t_one,1))
-t_cut=t_one+1.6     # 0001 holds, then black
-t_hit=t_cut+0.55    # 땅
+t_hit=t_one+0.5    # 땅
+t_cut=t_hit
 T_END=t_hit+7.0
 N=int(T_END*FPS)
 
@@ -50,34 +50,29 @@ def digits_layer(s,dy=0):
     return np.asarray(im,dtype=np.float32)/255
 
 # ---------- final rendering ----------
+FY=int(H*0.45)   # 글자 세로 중심 (살짝 위쪽)
 def final_layer():
     im=Image.new("L",(W,H),0); d=ImageDraw.Draw(im)
-    lines=["AGAIN","0001"]
-    # choose sizes: 0001 bigger, both fill width
-    def fit(txt,maxw,maxh,spacing):
-        s=50
-        while True:
-            f=ImageFont.truetype(FONT,s+10)
-            bb=f.getbbox(txt); w=bb[2]-bb[0]+spacing*(len(txt)-1); h=bb[3]-bb[1]
-            if w>maxw or h>maxh: return ImageFont.truetype(FONT,s)
-            s+=10
-    fa=fit("AGAIN",W*0.78,H*0.36,40); fn=fit("0001",W*0.86,H*0.52,30)
-    def draw_spaced(txt,f,y,sp):
-        widths=[f.getbbox(c)[2]-f.getbbox(c)[0] for c in txt]
-        tot=sum(widths)+sp*(len(txt)-1); x=(W-tot)/2
-        bb=f.getbbox(txt)
-        for c,w in zip(txt,widths):
-            b=f.getbbox(c); d.text((x-b[0],y-bb[1]),c,font=f,fill=255); x+=w+sp
-        return bb[3]-bb[1]
-    ha=fa.getbbox("AGAIN"); hn=fn.getbbox("0001")
-    hA=ha[3]-ha[1]; hN=hn[3]-hn[1]; gap=H*0.05
-    y=(H-(hA+gap+hN))/2
-    draw_spaced("AGAIN",fa,y,40); draw_spaced("0001",fn,y+hA+gap,30)
+    sp=34; gap_ratio=0.55
+    def total(f):
+        ws=[f.getbbox(c)[2]-f.getbbox(c)[0] for c in "AGAIN0001"]
+        return sum(ws)+sp*7+f.size*gap_ratio*0.5, ws
+    size=100
+    while total(ImageFont.truetype(FONT,size+5))[0]<W*0.92: size+=5
+    f=ImageFont.truetype(FONT,size); tot,ws=total(f)
+    bb=f.getbbox("AGAIN0001"); hh=bb[3]-bb[1]
+    x=(W-tot)/2; y=FY-hh/2-bb[1]
+    for i,c in enumerate("AGAIN0001"):
+        b=f.getbbox(c); d.text((x-b[0],y),c,font=f,fill=255); x+=ws[i]+sp
+        if i==4: x+=f.size*gap_ratio*0.5-sp
     return im
 FINAL=final_layer()
 FINAL_A=np.asarray(FINAL,dtype=np.float32)/255
 GLOW=np.asarray(FINAL.filter(ImageFilter.GaussianBlur(28)),dtype=np.float32)/255
 GLOW2=np.asarray(FINAL.filter(ImageFilter.GaussianBlur(90)),dtype=np.float32)/255
+# 아나모픽 렌즈 플레어(가로로 길게 번지는 빛줄기)
+yy=np.arange(H)[:,None]-FY; xx=np.arange(W)[None,:]-W/2
+FLARE=(np.exp(-(yy/5.0)**2)*np.exp(-(xx/(W*0.45))**2)+0.35*np.exp(-(yy/40.0)**2)*np.exp(-(xx/(W*0.3))**2)).astype(np.float32)
 
 def scale_about_center(a,s):
     if abs(s-1)<1e-3: return a
@@ -107,13 +102,13 @@ for et,ey in events:
 # fast phase: "띠리리리" blips per frame, pitch rises with speed
 fr=tB0
 while fr<tB1:
-    sp=speed_at(fr); p=min(sp/600,1)
+    sp=speed_at(fr); p=min(sp/900,1)
     add(blip(1100+1400*p,0.035,0.18+0.12*p),fr)
     fr+=1/FPS
 # whoosh noise following speed
 tt=np.arange(len(A))/SR
 sp=np.array([speed_at(x) for x in np.arange(0,T_END+1,1/200)])
-spi=np.interp(tt,np.arange(len(sp))/200,sp)/600
+spi=np.interp(tt,np.arange(len(sp))/200,sp)/900
 noise=rng.normal(0,1,len(A)).astype(np.float32)
 # crude lowpass whose cutoff rises: blend of two smoothed versions
 def smooth(x,k): 
@@ -121,8 +116,8 @@ def smooth(x,k):
 lo=np.pad(smooth(noise,40),(0,39)); hi=np.pad(smooth(noise,6),(0,5))
 A+=(0.22*spi*(lo*(1-spi)+hi*spi)).astype(np.float32)
 # riser before hit
-d=t_hit-t_cut; n=int(d*SR); r=np.linspace(0,1,n)
-add((0.35*r**3*np.pad(smooth(rng.normal(0,1,n+8).astype(np.float32),8),(0,0))[:n]),t_cut)
+d=t_hit-t_one; n=int(d*SR); r=np.linspace(0,1,n)
+add((0.35*r**3*np.pad(smooth(rng.normal(0,1,n+8).astype(np.float32),8),(0,0))[:n]),t_one)
 # 땅 hit
 n=int(5*SR); x=np.arange(n)/SR
 f=55+90*np.exp(-x*18); ph=2*np.pi*np.cumsum(f)/SR
@@ -154,7 +149,7 @@ for fi in range(N):
             sp=speed_at(tt)
             if sp>40:  # motion blur: average sub-samples
                 acc=np.zeros((H,W),np.float32)
-                p=min(sp/600,1)
+                p=min(sp/900,1)
                 for k in range(SUB):
                     ts=tt+k/(FPS*SUB)
                     acc+=digits_layer(f"{year_at(ts):04d}",dy=int(rng.normal(0,6*p)))
@@ -188,13 +183,21 @@ for fi in range(N):
         if u<1/FPS*1.5:
             frame[:]=0.85     # flash
         else:
-            s=1+0.12*math.exp(-u*7)
+            s=1+0.10*math.exp(-u*8)
             lay=scale_about_center(FINAL_A,s)
             g=scale_about_center(GLOW,s)
-            shake=int(18*math.exp(-u*6)*math.sin(u*60))
+            shake=int(16*math.exp(-u*7)*math.sin(u*60))
             lay=np.roll(lay,shake,axis=1); g=np.roll(g,shake,axis=1)
-            glow_amt=0.25+1.2*math.exp(-u*3)+0.07*math.sin(u*2.2)
-            frame=lay+g*glow_amt+GLOW2*0.35*math.exp(-u*2)
+            glow_amt=0.22+1.2*math.exp(-u*3)+0.05*math.sin(u*2.2)
+            # 빛이 글자를 훑고 지나가는 스윕 (1.2초 후, 이후 3초마다)
+            sweep=np.zeros((1,W),np.float32)
+            v=(u-1.2)%3.0
+            if u>1.2 and v<1.0:
+                cx=-300+(W+600)*(v/1.0)
+                xs=np.arange(W)[None,:]
+                sweep=0.9*np.exp(-((xs-cx)/90.0)**2)
+            frame=lay*(1+sweep)*0.92+g*glow_amt*(1+sweep)+GLOW2*0.35*math.exp(-u*2)
+            frame=frame+FLARE*(1-np.clip(lay,0,1))*1.3*math.exp(-u*2.2)
             frame=grain(frame,0.08)
     out=(np.clip(frame,0,1)*255).astype(np.uint8)
     ff.stdin.write(out.tobytes())
