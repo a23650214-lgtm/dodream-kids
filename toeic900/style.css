@@ -4,6 +4,7 @@
    ========================================================= */
 :root{
   color-scheme:light;
+  --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --bg:#ffffff;
   --ink:#121212;
   --mut:#5b6670;
@@ -30,8 +31,8 @@
 }
 
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:hidden}
-h1,h2,h3,.serif{font-family:"Source Serif 4","Noto Serif KR",Georgia,serif;font-weight:700}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);letter-spacing:-.01em;overflow-x:hidden}
+h1,h2,h3,.serif{font-family:var(--font);font-weight:800;letter-spacing:-.03em}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -52,7 +53,7 @@ button.primary{background:var(--red);border-color:var(--red);color:#fff}
 .badge{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:3px 10px;margin-bottom:10px}
 h1{font-size:clamp(28px,5vw,48px);line-height:1.05;margin:0}
 .stats{display:flex;gap:22px;flex-wrap:wrap}
-.stat b{display:block;font-family:"Source Serif 4",serif;font-size:clamp(26px,4vw,40px);line-height:1;font-variant-numeric:tabular-nums}
+.stat b{display:block;font-family:var(--font);font-weight:800;letter-spacing:-.03em;font-size:clamp(26px,4vw,40px);line-height:1;font-variant-numeric:tabular-nums}
 .stat span{font-size:13px;color:var(--mut)}
 .stat.d b{color:var(--red)}
 .stat b.under{color:var(--red)}
@@ -73,7 +74,7 @@ h1{font-size:clamp(28px,5vw,48px);line-height:1.05;margin:0}
 .tm-subj{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:3px}
 .tm-subj select,.add select,.add input{min-height:44px;font-size:16px;padding:6px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .tm-mid{flex:1 1 180px}
-.tm-clock{font-family:"Source Serif 4",serif;font-weight:700;font-size:clamp(34px,6vw,46px);line-height:1;font-variant-numeric:tabular-nums}
+.tm-clock{font-family:var(--font);font-weight:800;letter-spacing:-.03em;font-weight:700;font-size:clamp(34px,6vw,46px);line-height:1;font-variant-numeric:tabular-nums}
 .timer.running .tm-clock{color:var(--red)}
 .tm-state{font-size:13px;color:var(--mut);margin-top:4px}
 .tm-btns{display:flex;gap:6px;flex-wrap:wrap}
@@ -159,7 +160,7 @@ h1{font-size:clamp(28px,5vw,48px);line-height:1.05;margin:0}
 .study{margin-top:16px;background:var(--bg);padding:12px}
 .study h3{font-size:18px;margin:0}
 .study-hd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.study-hd b{font-family:"Source Serif 4",serif;font-size:24px;font-variant-numeric:tabular-nums;margin-left:auto}
+.study-hd b{font-family:var(--font);font-weight:800;letter-spacing:-.03em;font-size:24px;font-variant-numeric:tabular-nums;margin-left:auto}
 .study-hd span{font-size:13px;color:var(--mut)}
 .gbar{height:6px;background:var(--line);margin:8px 0 10px}
 .gbar i{display:block;height:100%;background:var(--teal)}
@@ -187,7 +188,7 @@ h1{font-size:clamp(28px,5vw,48px);line-height:1.05;margin:0}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 @media (max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .card{background:var(--pane);padding:14px}
-.card b{display:block;font-family:"Source Serif 4",serif;font-size:clamp(24px,4vw,34px);line-height:1.1;font-variant-numeric:tabular-nums}
+.card b{display:block;font-family:var(--font);font-weight:800;letter-spacing:-.03em;font-size:clamp(24px,4vw,34px);line-height:1.1;font-variant-numeric:tabular-nums}
 .card span{font-size:13px;color:var(--mut)}
 .block{margin-top:28px}
 .block h2{font-size:24px;margin:0 0 4px;border-top:2px solid var(--ink);padding-top:10px}
@@ -198,7 +199,7 @@ h1{font-size:clamp(28px,5vw,48px);line-height:1.05;margin:0}
 .chart-legend i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:6px}
 .chart-legend i.box{height:10px;width:10px;border-radius:2px}
 .chart-legend i.dash{background:repeating-linear-gradient(90deg,var(--red) 0 4px,transparent 4px 7px)}
-svg text{font-family:Inter,system-ui,sans-serif}
+svg text{font-family:var(--font)}
 .ax{fill:var(--mut);font-size:10px}
 .grid{stroke:var(--line);stroke-width:1}
 .base{stroke:var(--mut);stroke-width:1}
@@ -288,7 +289,7 @@ body.noscroll{overflow:hidden}
 .qlabel{margin:0;font-size:13px;color:var(--mut);font-weight:600}
 .qbar{height:5px;background:var(--line);margin:8px 0 0}
 .qbar i{display:block;height:100%;background:var(--red)}
-.qword{font-family:"Source Serif 4",Georgia,serif;font-weight:700;font-size:clamp(32px,9vw,44px);text-align:center;margin:28px 0;word-break:break-word}
+.qword{font-family:var(--font);font-weight:800;letter-spacing:-.03em;font-weight:700;font-size:clamp(32px,9vw,44px);text-align:center;margin:28px 0;word-break:break-word}
 .qin{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
 .qin input{font-size:18px;padding:12px;border:2px solid var(--ink);background:var(--bg)}
 .qcmp{display:grid;gap:8px}
@@ -298,7 +299,7 @@ body.noscroll{overflow:hidden}
 .qact button{flex:1;min-height:52px;font-size:16px;font-weight:700;border:1px solid var(--line);background:var(--bg)}
 .qact .o{background:var(--teal);border-color:var(--teal);color:#fff}
 .qact .x{background:var(--red);border-color:var(--red);color:#fff}
-.qbig{font-family:"Source Serif 4",serif;font-size:44px;font-weight:700;text-align:center;margin:20px 0 4px}
+.qbig{font-family:var(--font);font-weight:800;letter-spacing:-.03em;font-size:44px;font-weight:700;text-align:center;margin:20px 0 4px}
 .qbig.ok{color:var(--teal)}.qbig.no{color:var(--red)}
 .qmsg{text-align:center;font-weight:600;margin:0}
 .qwrong{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:4px;font-size:15px}
@@ -324,7 +325,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .mission{background:var(--bg);padding:14px}
 .mhead{display:flex;justify-content:space-between;align-items:baseline}
 .mhead h3{font-size:18px;margin:0}
-#mCount{font-family:"Source Serif 4",serif;font-size:22px;font-variant-numeric:tabular-nums}
+#mCount{font-family:var(--font);font-weight:800;letter-spacing:-.03em;font-size:22px;font-variant-numeric:tabular-nums}
 #mCount.done{color:var(--teal)}
 .mbar{height:6px;background:var(--line);margin:8px 0 6px}
 .mbar i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
@@ -356,7 +357,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .score-sum{display:flex;gap:6px;margin-top:14px}
 .spill{flex:1;background:var(--pane);padding:8px 6px;display:flex;align-items:baseline;justify-content:center;gap:4px;white-space:nowrap}
 .spill small{font-size:12px;color:var(--mut)}
-.spill b{font-family:"Source Serif 4",serif;font-size:24px;line-height:1;font-variant-numeric:tabular-nums}
+.spill b{font-family:var(--font);font-weight:800;letter-spacing:-.03em;font-size:24px;line-height:1;font-variant-numeric:tabular-nums}
 
 /* 단어 시험 버튼 */
 .qbtns{display:grid;gap:6px;margin-bottom:10px}
@@ -370,7 +371,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 /* 단어 시험 화면 */
 .quiz-box{padding:22px 22px 20px}
 .qtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.qnum{font-family:"Source Serif 4",serif;font-size:24px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qnum{font-family:var(--font);font-weight:800;letter-spacing:-.03em;font-size:24px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .qnum small{font-size:15px;color:var(--mut)}
 .qword{margin:40px 0 32px}
 .qin span{font-size:13px}
@@ -382,7 +383,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .qact{margin-top:14px}
 .qact button{white-space:nowrap}
 .qact.ox{margin-top:8px}
-.qact.ox button{font-size:30px;min-height:68px;font-family:"Source Serif 4",serif}
+.qact.ox button{font-size:30px;min-height:68px;font-family:var(--font);font-weight:800;letter-spacing:-.03em}
 .qbig{font-size:72px;line-height:1;margin:18px 0 0}
 .qbig small{font-size:32px}
 .qsub{text-align:center;color:var(--mut);margin:6px 0 12px;font-variant-numeric:tabular-nums}
@@ -392,7 +393,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .qwrong li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:8px 12px}
 .qwrong span{float:none;color:var(--mut)}
 .qwrong i{font-style:normal;color:#d28e05}
-.stamp{width:max-content;margin:8px auto 0;border:4px solid var(--teal);color:var(--teal);font:700 26px/1 "Source Serif 4",serif;padding:6px 16px;letter-spacing:.12em;transform:rotate(-8deg);animation:stampIn .35s ease-out}
+.stamp{width:max-content;margin:8px auto 0;border:4px solid var(--teal);color:var(--teal);font:800 26px/1 var(--font);padding:6px 16px;letter-spacing:.12em;transform:rotate(-8deg);animation:stampIn .35s ease-out}
 @keyframes stampIn{from{transform:scale(2.2) rotate(-8deg);opacity:0}to{transform:scale(1) rotate(-8deg);opacity:1}}
 
 /* 달력: 다 끝낸 날 체크 표시 */
@@ -423,7 +424,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .pname small{font-weight:400;font-size:11px;color:var(--mut)}
 .ptrk{grid-area:t;height:10px;background:var(--bg)}
 .ptrk i{display:block;height:100%;background:var(--teal);border-radius:0 4px 4px 0}
-.pavg{grid-area:a;text-align:right;font-family:"Source Serif 4",serif;font-size:18px;font-variant-numeric:tabular-nums}
+.pavg{grid-area:a;text-align:right;font-family:var(--font);font-weight:800;letter-spacing:-.03em;font-size:18px;font-variant-numeric:tabular-nums}
 .plast{grid-area:l;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
 .plast em{font-style:normal;font-weight:700}
 .plast .up{color:var(--teal)}.plast .down{color:var(--red)}
