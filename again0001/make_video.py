@@ -145,6 +145,7 @@ dr=signal.sawtooth(2*np.pi*36.7*x)+signal.sawtooth(2*np.pi*73.4*x)*0.8+signal.sa
 dr=filt(dr,'lowpass',220,4)
 build=np.clip(x/0.4,0,1)*(0.45+0.55*np.clip((x-tB0)/(tB1-tB0),0,1))
 duck=np.clip((t_one+0.12-x)/0.1,0,1)          # 0001 뒤엔 정적 → 땅
+dr[:int(tB0*SR)]*=np.clip((np.arange(int(tB0*SR))/SR-(tB0-0.3))/0.3,0,1)   # 처음엔 둥둥만
 add(dr*build*duck*0.18,0)
 
 # 2) 2026 / 2025 / 2024: 둥-둥 + 시계 틱
@@ -153,7 +154,7 @@ for et,ey in events[:3]:
 
 # 2.5) 긴장감: 시한폭탄 같은 틱 + 점점 올라가는 불협화음 현악 트레몰로
 # 영사기 필름 소리: 2026에서 넘어가는 순간부터 돌기 시작 → 빨라짐 → 0001에서 멈춤
-fs=0.0; tc=fs
+fs=tB0; tc=fs   # 숫자가 빨리 넘어가기 시작할 때부터
 while tc<t_one+0.05:
     if tc<tB0: r=18+4*(tc-fs)/(tB0-fs)
     elif tc<tB1: r=20+42*min(speed_at(tc)/VMAX,1)**0.7
@@ -179,12 +180,12 @@ for f0,a in [(220,1),(233.1,0.8),(329.6,0.6),(440,0.5),(466.2,0.45),(659.3,0.3)]
 strs=filt(strs,'lowpass',3500,2)
 trem=0.55+0.45*np.sin(2*np.pi*np.cumsum(9+9*pr)/SR)
 strs*=trem*(0.06+0.94*pr**2.2)*0.05
-add(np.stack([strs,np.roll(strs,700)]),t_in)
+# (현악 트레몰로 제거: 사이렌처럼 들림)
 
 # 3) 시간 역행 구간: 시계 톱니가 점점 빨라져 굉음으로
 dur=tB1-tB0+0.3
 sh=shepard(dur,True,55,1.1)*np.sin(np.linspace(0,np.pi,int(dur*SR)))**0.7
-add(sh*0.14,tB0)
+# (상승음 제거: 사이렌처럼 들림)
 hb=tB0
 while hb<tB1:
     p=min(speed_at(hb)/VMAX,1)
