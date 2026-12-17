@@ -431,3 +431,16 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .prow.weak .ptrk i{background:var(--red)}
 .prow.weak .pavg{color:var(--red)}
 .weaktxt{color:var(--red)}
+/* 타이머 시간 고치기 창 */
+.fixh{font-size:26px;margin:8px 0 6px}
+.fixp{margin:0 0 14px;color:var(--mut);line-height:1.6}
+.fixp b{color:var(--ink)}
+.fixin{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fixin input{border:0;padding:12px;width:100%;font-size:22px;font-weight:600;background:none;color:var(--ink);outline:none}
+.fixin em{font-size:15px}
+.fixin+.qact{margin-top:16px}
+.qact+.qact{margin-top:8px}
+.qact+.qact button{min-height:44px;font-size:14px;font-weight:600}
+.fixin input::-webkit-outer-spin-button,.fixin input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.fixin input{-moz-appearance:textfield;appearance:textfield}
+.fixp b{white-space:nowrap}

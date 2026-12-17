@@ -213,13 +213,18 @@ function timerPause() {
   else t.pausedAt = Date.now();                                                   // 일시정지
   save(); tick();
 }
+/* 타이머는 숫자를 세지 않아요.
+   시작 시각(startedAt)·일시정지 시각(pausedAt)·일시정지 합계(pausedTotal)만 저장하고,
+   화면에 보여줄 때마다 "지금 - 시작 - 일시정지 시간"으로 계산해요.
+   그래서 화면을 끄거나 브라우저를 닫아도 시간은 계속 가요. */
+const LONG_SEC = 5 * 3600;
 function timerStop() {
   const t = state.timer; if (!t) return;
   const now = Date.now(), sec = Math.floor(elapsedMs(t, now) / 1000);
   if (sec < 60) {
     if (!confirm(`순수 시간이 1분이 안 돼요 (${sec}초).\n그래도 기록할까요?\n\n[취소]를 누르면 이 타이머는 기록하지 않고 버려요.`)) { state.timer = null; save(); tick(); all(); return; }
-  } else if (sec > 6 * 3600) {
-    if (!confirm(`순수 시간이 ${fmtLong(sec)}이에요. 타이머 끄는 걸 깜빡한 건 아닌가요?\n\n[확인] 그대로 기록\n[취소] 기록하지 않고 버리기 (나중에 "수동으로 시간 추가"로 넣으면 돼요)`)) { state.timer = null; save(); tick(); all(); return; }
+  } else if (sec > LONG_SEC) {
+    openLongFix(); return; // 5시간 넘음 → 실제 공부시간을 직접 입력
   }
   if (sec > 0) state.sessions.push({ id: newId(), date: t.date, subject: t.subject, sec, start: t.startedAt, end: now, manual: false });
   state.timer = null;
@@ -230,7 +235,47 @@ $('tmStart').addEventListener('click', timerStart);
 $('tmPause').addEventListener('click', timerPause);
 $('tmStop').addEventListener('click', timerStop);
 
-/* 1초마다 화면의 시간 숫자만 새로 고침 */
+/* 5시간 넘게 켜진 타이머: "종료를 깜빡했나요?" 창 */
+function openLongFix() {
+  const t = state.timer; if (!t || !$('fix').hidden) return;
+  const sec = Math.floor(elapsedMs() / 1000);
+  $('fixBox').innerHTML = `<p class="qlabel">순수 공부시간 타이머</p>
+    <h3 class="fixh">종료를 깜빡했나요?</h3>
+    <p class="fixp">${md(t.date)} ${fmtClock(t.startedAt)}에 시작한 <b>${SNAME[t.subject]}</b> 타이머가 <b>${fmtLong(sec)}</b>째 켜져 있어요.<br>실제로 공부한 시간을 입력하세요.</p>
+    <div class="fixin">
+      <label><span class="pin"><input id="fixH" type="number" inputmode="numeric" min="0" max="16" placeholder="0"><em>시간</em></span></label>
+      <label><span class="pin"><input id="fixM" type="number" inputmode="numeric" min="0" max="59" placeholder="0"><em>분</em></span></label>
+    </div>
+    <div class="qact"><button type="button" class="primary" data-fix="save">이 시간으로 기록하고 종료</button></div>
+    <div class="qact"><button type="button" data-fix="keep">아직 공부 중이에요</button><button type="button" data-fix="drop">기록 없이 끄기</button></div>`;
+  $('fix').hidden = false; document.body.classList.add('noscroll');
+  setTimeout(() => $('fixH').focus(), 30);
+}
+function closeLongFix() { $('fix').hidden = true; document.body.classList.remove('noscroll'); }
+$('fix').addEventListener('click', e => {
+  const b = e.target.closest('[data-fix]'); if (!b) return;
+  const t = state.timer; if (!t) return closeLongFix();
+  const act = b.dataset.fix;
+  if (act === 'save') {
+    const sec = ((parseInt($('fixH').value, 10) || 0) * 60 + (parseInt($('fixM').value, 10) || 0)) * 60;
+    if (sec <= 0 || sec > 16 * 3600) { alert('1분 ~ 16시간 사이로 넣어 주세요.'); return; }
+    state.sessions.push({ id: newId(), date: t.date, subject: t.subject, sec, start: t.startedAt, end: t.startedAt + sec * 1000, manual: false, fixed: true });
+    state.timer = null; save(); closeLongFix(); tick(); all();
+    flash(`${md(t.date)} ${SNAME[t.subject]} ${fmtLong(sec)}으로 고쳐서 기록했어요.`);
+  } else if (act === 'keep') {
+    t.longOk = true; save(); closeLongFix(); // 이 타이머에는 다시 묻지 않아요
+  } else if (act === 'drop') {
+    if (!confirm('이 타이머를 기록하지 않고 끌까요?')) return;
+    state.timer = null; save(); closeLongFix(); tick(); all();
+  }
+});
+/* 앱을 열거나 화면이 다시 켜질 때 확인 */
+function checkLong() {
+  const t = state.timer;
+  if (t && !t.longOk && elapsedMs() > LONG_SEC * 1000) openLongFix();
+}
+
+/* 화면에 보이는 동안만 1초마다 숫자를 새로 고침 (계산은 항상 시각 기준) */
 function tick() {
   if (key(new Date()) !== TODAY) { refreshToday(); all(); }
   const t = state.timer, box = $('timer');
@@ -951,8 +996,16 @@ addEventListener('storage', e => {
 
 /* 시작! */
 renderCal(); renderPanel(); tick();
-setInterval(tick, 1000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+/* 화면이 켜져 있을 때만 숫자를 움직여요. 꺼지면 멈췄다가, 켜지는 순간 시각으로 다시 계산 */
+let tickTimer = null;
+function startTicking() { if (!tickTimer) tickTimer = setInterval(tick, 1000); }
+function stopTicking() { clearInterval(tickTimer); tickTimer = null; }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopTicking();
+  else { tick(); renderCal(); startTicking(); checkLong(); }
+});
+if (!document.hidden) startTicking();
+checkLong();
 
 /* 인터넷 주소로 열었을 때만: 오프라인에서도 열리게 준비 (파일 더블클릭으로 열면 건너뜀) */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
