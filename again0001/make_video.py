@@ -1,29 +1,29 @@
-import numpy as np, subprocess, sys, math, wave
+import numpy as np, subprocess, sys, math, wave, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from scipy import signal
 W,H,FPS=1920,1080,30
-FONT="/tmp/claude-0/s/337613547373/scratchpad/fonts/BebasNeue-Regular.ttf"
+FONT=os.environ.get("FONT","/tmp/claude-0/s/337613547373/scratchpad/fonts/BebasNeue-Regular.ttf")
 OUT=sys.argv[1]; SR=48000
 rng=np.random.default_rng(7)
 
-# ---------- timeline ----------
-events=[]   # (time, year) discrete changes
-t=0.0
-t_in=0.3; events.append((t_in,2026))
-t=1.5
-for y,d in [(2025,0.40),(2024,0.34)]:
+# =================== timeline ===================
+events=[]   # (time, year) 한 칸씩 넘어가는 순간
+t_in=0.15; events.append((t_in,2026))
+t=0.75
+for y,d in [(2025,0.55),(2024,0.55)]:
     events.append((t,y)); t+=d
-tB0=t; tB1=tB0+2.8; yB0,yB1=2023,10
+tB0=t; tB1=tB0+2.0; yB0,yB1=2023,10
 def ease(u): return 4*u**3 if u<.5 else 1-(-2*u+2)**3/2
 def yearB(tt):
     u=min(max((tt-tB0)/(tB1-tB0),0),1); return yB0+(yB1-yB0)*ease(u)
 t=tB1
-for y,d in zip(range(9,1,-1),[0.07,0.075,0.08,0.09,0.10,0.12,0.15,0.20]):
+for y,d in zip(range(9,1,-1),[0.05,0.055,0.06,0.065,0.075,0.09,0.11,0.14]):
     events.append((t,y)); t+=d
 t_one=t; events.append((t_one,1))
 t_hit=t_one+0.5    # 땅
-t_cut=t_hit
-T_END=t_hit+7.0
+T_END=t_hit+2.8
 N=int(T_END*FPS)
+STEP_T=[et for et,_ in events]
 
 def year_at(tt):
     if tB0<=tt<tB1: return int(round(yearB(tt)))
@@ -31,16 +31,173 @@ def year_at(tt):
     for et,ey in events:
         if et<=tt: y=ey
     return y
-def speed_at(tt):  # years per second
+def speed_at(tt):
     if tB0<=tt<tB1:
         h=1e-3; return abs(yearB(tt+h)-yearB(tt))/h
     return 0.0
+VMAX=1.5*(yB0-yB1)/(tB1-tB0)
+def last_step(tt):
+    p=[et for et in STEP_T if et<=tt]; return p[-1] if p else None
 
-# ---------- countdown rendering ----------
+# =================== audio (stereo) ===================
+L=int((T_END+0.5)*SR)
+A=np.zeros((2,L),np.float64)
+def add(sig,at,gain=1.0):
+    if sig.ndim==1: sig=np.stack([sig,sig])
+    i=int(at*SR); j=min(L,i+sig.shape[1])
+    if j>i: A[:,i:j]+=gain*sig[:,:j-i]
+def filt(x,kind,fc,order=2):
+    sos=signal.butter(order,fc,kind,fs=SR,output='sos'); return signal.sosfilt(sos,x)
+def noise(n): return rng.normal(0,1,n)
+def env_exp(n,rate): return np.exp(-np.arange(n)/SR*rate)
+def reverb(x,secs=3.0,decay=2.0,wet=0.5,tone=5000):
+    n=int(secs*SR); e=np.exp(-np.arange(n)/SR*decay)
+    out=[]
+    for ch in range(2):
+        ir=filt(noise(n),'lowpass',tone)*e; ir/=np.sqrt((ir**2).sum())
+        w=np.pad(signal.fftconvolve(x,ir),(0,1))[:len(x)+n]
+        dry=np.pad(x,(0,n))
+        out.append(dry*(1-wet*0.5)+w*wet*3)
+    return np.array(out)
+
+def impact(strength=1.0,sub_hz=40,ring=73):
+    n=int(2.5*SR); x=np.arange(n)/SR
+    f=sub_hz+110*np.exp(-x*22); ph=2*np.pi*np.cumsum(f)/SR
+    sub=np.sin(ph)*np.exp(-x*2.2)
+    body=filt(noise(n),'lowpass',350)*np.exp(-x*12)*2.5
+    crack=filt(noise(n),'highpass',2500)*np.exp(-x*45)*0.35
+    metal=sum(a*np.sin(2*np.pi*ring*k*x+rng.random()*6)*np.exp(-x*dc) for k,a,dc in
+              [(1,0.35,2.0),(2.76,0.22,2.8),(5.40,0.14,3.6),(8.93,0.08,5.0),(13.3,0.04,7.0)])
+    s=(sub*0.9+body*0.5+crack+metal*0.6)*strength
+    return reverb(s,3.5,1.6,0.55,3500)
+
+def braam(dur=3.0,f0=41.2):
+    # 영화 예고편 스타일 금관 "브아암"
+    n=int(dur*SR); x=np.arange(n)/SR
+    s=np.zeros(n)
+    for f in [f0,f0*1.005,f0*2,f0*2*0.997,f0*3.0]:
+        s+=signal.sawtooth(2*np.pi*f*x+rng.random()*6)
+    cut=200+2200*np.exp(-x*2.5)
+    # time-varying lowpass by blocks
+    out=np.zeros(n); blk=2048
+    zi=None
+    for i in range(0,n,blk):
+        b,a=signal.butter(2,cut[i],'lowpass',fs=SR)
+        seg,zi_=signal.lfilter(b,a,s[i:i+blk],zi=zi if zi is not None else signal.lfilter_zi(b,a)*s[i])
+        zi=zi_; out[i:i+blk]=seg
+    e=np.minimum(1,x/0.03)*np.exp(-x*1.1)
+    return reverb(out*e*0.16,3.0,1.4,0.5,4000)
+
+def tick(heavy=0.0,amp=1.0):
+    # 기계식 시계 '틱' + 묵직한 '톡'
+    n=int(0.25*SR); x=np.arange(n)/SR
+    clk=filt(noise(n),'bandpass',[2200,6000])*np.exp(-x*220)
+    res=(np.sin(2*np.pi*3150*x)*0.4+np.sin(2*np.pi*4730*x)*0.25)*np.exp(-x*90)
+    tok=np.sin(2*np.pi*(95+60*np.exp(-x*40))*x)*np.exp(-x*25)*heavy*1.4
+    return (clk*0.8+res+tok)*amp
+
+def suck(dur):
+    # 역재생 리버브 (빨려 들어가는 소리)
+    n=int(dur*SR); src=np.zeros(int(0.05*SR)); src+=noise(len(src))*np.exp(-np.arange(len(src))/SR*60)
+    r=reverb(src,dur+0.3,2.5,1.0,6000)[:, :n]
+    r=r[:,::-1]*np.linspace(0,1,n)**2
+    return r/np.abs(r).max()
+
+def shepard(dur,up=True,base=55,oct_per_s=0.9):
+    n=int(dur*SR); x=np.arange(n)/SR; s=np.zeros(n)
+    for k in range(7):
+        oc=(k+ (oct_per_s*x if up else -oct_per_s*x))%7
+        f=base*2**oc
+        amp=np.exp(-((oc-3.5)/1.4)**2)
+        s+=amp*np.sin(2*np.pi*np.cumsum(f)/SR)
+    return s
+
+tt_a=np.arange(L)/SR
+spd=np.array([speed_at(x) for x in np.arange(0,T_END+0.5,1/200)])
+spd_a=np.interp(tt_a,np.arange(len(spd))/200,spd)/VMAX       # 0..1
+
+def thump(amp=1.0,click=1.0):
+    n=int(0.6*SR); x=np.arange(n)/SR
+    f=62+70*np.exp(-x*35)
+    body=np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-x*7)*np.minimum(1,x*800)
+    clk=filt(noise(n),'bandpass',[2500,6000])*np.exp(-x*160)*0.35*click
+    knock=filt(noise(n),'lowpass',900)*np.exp(-x*40)*0.5
+    return (body+clk+knock)*amp
+def heartbeat(at,amp=1.0,gap=0.2):
+    add(reverb(thump(amp),1.0,4.0,0.25),at); add(reverb(thump(amp*0.75,0.5),1.0,4.0,0.25),at+gap)
+
+# 1) 70Hz 베이스 펄스: 처음부터 깔리고 점점 커짐, 0001 직후 뚝 끊김
+n=int(t_hit*SR); x=np.arange(n)/SR
+dr=signal.sawtooth(2*np.pi*36.7*x)+signal.sawtooth(2*np.pi*73.4*x)*0.8+signal.sawtooth(2*np.pi*73.9*x)*0.6
+dr=filt(dr,'lowpass',220,4)
+build=np.clip(x/0.4,0,1)*(0.45+0.55*np.clip((x-tB0)/(tB1-tB0),0,1))
+duck=np.clip((t_one+0.12-x)/0.1,0,1)          # 0001 뒤엔 정적 → 땅
+add(dr*build*duck*0.18,0)
+
+# 2) 2026 / 2025 / 2024: 둥-둥 + 시계 틱
+for et,ey in events[:3]:
+    heartbeat(et,1.0); add(tick(0.5,0.5),et)
+
+# 3) 시간 역행 구간: 시계 톱니가 점점 빨라져 굉음으로
+tc=tB0;
+while tc<tB1+0.02:
+    p=min(speed_at(tc)/VMAX,1)
+    add(tick(0.3,0.25+0.35*p),tc)
+    tc+=1/(6+70*p)
+dur=tB1-tB0+0.3
+sh=shepard(dur,True,55,1.1)*np.sin(np.linspace(0,np.pi,int(dur*SR)))**0.7
+add(sh*0.14,tB0)
+hb=tB0
+while hb<tB1:
+    p=min(speed_at(hb)/VMAX,1)
+    iv=0.42-0.28*p
+    heartbeat(hb,0.55+0.25*p,gap=iv*0.42); hb+=iv
+wn=noise(L)
+wl=filt(wn,'lowpass',300); wh=filt(wn,'bandpass',[700,5000])
+whoosh=(wl*(1-spd_a)+wh*spd_a)*spd_a**1.3
+add(np.stack([whoosh*0.5,np.roll(whoosh,300)*0.5]),0)
+# 휘몰아치는 바람 소리에 스테레오 흔들림
+# 4) 0009..0002 감속: 무거운 톱니
+for et,ey in events:
+    if 2<=ey<=9:
+        add(reverb(tick(1.0,0.9),1.2,3.0,0.4),et,1.3); add(reverb(thump(0.8),1.0,4.0,0.25),et)
+# 5) 0001 도착: 임팩트 + 빨려들어감 → 땅
+add(impact(0.9,38,65),t_one,0.7); heartbeat(t_one,1.1,0.18); add(tick(1,0.8),t_one)
+add(suck(t_hit-t_one)*0.6,t_one)
+
+# 6) 땅 (지난번 소리 유지 + 저음 보강)
+n=int(5*SR); x=np.arange(n)/SR
+f=55+90*np.exp(-x*18); ph=2*np.pi*np.cumsum(f)/SR
+boom=0.9*np.sin(ph)*np.exp(-x*1.6)
+bell=sum(a*np.sin(2*np.pi*fq*x)*np.exp(-x*dc) for fq,a,dc in [(392,0.22,0.9),(784,0.12,1.3),(1180,0.08,1.8),(1568,0.06,2.4),(2350,0.04,3.5)])
+crack=0.6*noise(n)*np.exp(-x*30)
+hit=boom+bell+crack
+add(reverb(hit,3.5,1.8,0.45,6000),t_hit,1.15)
+add(braam(4.5,36.7),t_hit,1.0)
+f2=30+60*np.exp(-x*10); add(np.sin(2*np.pi*np.cumsum(f2)/SR)*np.exp(-x*1.2)*0.6,t_hit)
+
+# master: soft clip + normalize
+A=A[:,:int(T_END*SR)]
+A=A/np.abs(A).max()*1.6
+A=np.tanh(A)/np.tanh(1.6)*0.93
+with wave.open(OUT+".wav","wb") as w:
+    w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
+    w.writeframes((np.clip(A.T,-1,1)*32767).astype(np.int16).tobytes())
+
+# =================== video ===================
 CF=ImageFont.truetype(FONT,300)
 dw=max(CF.getbbox(str(d))[2]-CF.getbbox(str(d))[0] for d in range(10))
 CELL=dw+18; TOP=40
-asc=CF.getbbox("0")[1]
+bb0=CF.getbbox("0"); asc=bb0[1]; CAPH=bb0[3]-bb0[1]
+NYC=TOP+CAPH//2           # 숫자 세로 중심
+BH=TOP+CAPH+170           # 카운트다운이 쓰는 위쪽 띠 높이
+def digits_band(s,dy=0):
+    im=Image.new("L",(W,BH),0); d=ImageDraw.Draw(im)
+    x0=(W-CELL*4)//2
+    for i,c in enumerate(s):
+        bb=CF.getbbox(c); w=bb[2]-bb[0]
+        d.text((x0+i*CELL+(CELL-w)//2-bb[0], TOP-asc+dy), c, font=CF, fill=255)
+    return im
 def digits_layer(s,dy=0):
     im=Image.new("L",(W,H),0); d=ImageDraw.Draw(im)
     x0=(W-CELL*4)//2
@@ -48,9 +205,18 @@ def digits_layer(s,dy=0):
         bb=CF.getbbox(c); w=bb[2]-bb[0]
         d.text((x0+i*CELL+(CELL-w)//2-bb[0], TOP-asc+dy), c, font=CF, fill=255)
     return np.asarray(im,dtype=np.float32)/255
+def to_f(im): return np.asarray(im,dtype=np.float32)/255
+def zoom_band(im,s):
+    if abs(s-1)<1e-3: return im
+    w,h=int(W*s),int(BH*s); im2=im.resize((w,h),Image.BICUBIC)
+    cy=int(NYC*s); l=(w-W)//2; tp=cy-NYC
+    return im2.crop((l,tp,l+W,tp+BH))
 
-# ---------- final rendering ----------
-FY=int(H*0.45)   # 글자 세로 중심 (살짝 위쪽)
+by=np.arange(BH)[:,None]-NYC; bx=np.arange(W)[None,:]-W/2
+BFLARE=(np.exp(-(by/4.0)**2)*np.exp(-(bx/(W*0.42))**2)+0.3*np.exp(-(by/30.0)**2)*np.exp(-(bx/(W*0.25))**2)).astype(np.float32)
+
+# final (한 줄, 지난번 그대로)
+FY=int(H*0.45)
 def final_layer():
     im=Image.new("L",(W,H),0); d=ImageDraw.Draw(im)
     sp=34; gap_ratio=0.55
@@ -67,83 +233,32 @@ def final_layer():
         if i==4: x+=f.size*gap_ratio*0.5-sp
     return im
 FINAL=final_layer()
-FINAL_A=np.asarray(FINAL,dtype=np.float32)/255
-GLOW=np.asarray(FINAL.filter(ImageFilter.GaussianBlur(28)),dtype=np.float32)/255
-GLOW2=np.asarray(FINAL.filter(ImageFilter.GaussianBlur(90)),dtype=np.float32)/255
-# 아나모픽 렌즈 플레어(가로로 길게 번지는 빛줄기)
+FINAL_A=to_f(FINAL)
+GLOW=to_f(FINAL.filter(ImageFilter.GaussianBlur(28)))
+GLOW2=to_f(FINAL.filter(ImageFilter.GaussianBlur(90)))
 yy=np.arange(H)[:,None]-FY; xx=np.arange(W)[None,:]-W/2
 FLARE=(np.exp(-(yy/5.0)**2)*np.exp(-(xx/(W*0.45))**2)+0.35*np.exp(-(yy/40.0)**2)*np.exp(-(xx/(W*0.3))**2)).astype(np.float32)
-
 def scale_about_center(a,s):
     if abs(s-1)<1e-3: return a
-    im=Image.fromarray((a*255).astype(np.uint8))
+    im=Image.fromarray((np.clip(a,0,1)*255).astype(np.uint8))
     w,h=int(W*s),int(H*s); im=im.resize((w,h),Image.BICUBIC)
     l=(w-W)//2; tp=(h-H)//2
     return np.asarray(im.crop((l,tp,l+W,tp+H)),dtype=np.float32)/255
-
 def grain(a,amt):
-    n=rng.normal(0,1,(H//2,W//2)).astype(np.float32)
-    n=np.repeat(np.repeat(n,2,0),2,1)
+    h,w=a.shape
+    n=rng.normal(0,1,(h//2+1,w//2)).astype(np.float32)
+    n=np.repeat(np.repeat(n,2,0),2,1)[:h,:w]
     return a*(1+amt*n)
 
-# ---------- audio first (needs to exist for ffmpeg) ----------
-A=np.zeros(int((T_END+1)*SR),np.float32)
-def add(sig,at):
-    i=int(at*SR); j=min(len(A),i+len(sig)); A[i:j]+=sig[:j-i]
-def blip(freq,dur=0.05,amp=0.35):
-    tt=np.arange(int(dur*SR))/SR
-    env=np.exp(-tt*60)*np.minimum(1,tt*2000)
-    return (amp*env*(np.sin(2*np.pi*freq*tt)+0.3*np.sin(2*np.pi*2*freq*tt))).astype(np.float32)
-for et,ey in events:
-    if ey==2026: add(blip(880,0.12,0.3),et)
-    elif ey==1: add(blip(660,0.25,0.45),et)
-    elif ey>=2023: add(blip(1100,0.07),et)
-    else: add(blip(1100+ (10-ey)*-0, 0.06),et)
-# fast phase: "띠리리리" blips per frame, pitch rises with speed
-fr=tB0
-while fr<tB1:
-    sp=speed_at(fr); p=min(sp/900,1)
-    add(blip(1100+1400*p,0.035,0.18+0.12*p),fr)
-    fr+=1/FPS
-# whoosh noise following speed
-tt=np.arange(len(A))/SR
-sp=np.array([speed_at(x) for x in np.arange(0,T_END+1,1/200)])
-spi=np.interp(tt,np.arange(len(sp))/200,sp)/900
-noise=rng.normal(0,1,len(A)).astype(np.float32)
-# crude lowpass whose cutoff rises: blend of two smoothed versions
-def smooth(x,k): 
-    c=np.cumsum(np.insert(x,0,0)); return (c[k:]-c[:-k])/k
-lo=np.pad(smooth(noise,40),(0,39)); hi=np.pad(smooth(noise,6),(0,5))
-A+=(0.22*spi*(lo*(1-spi)+hi*spi)).astype(np.float32)
-# riser before hit
-d=t_hit-t_one; n=int(d*SR); r=np.linspace(0,1,n)
-add((0.35*r**3*np.pad(smooth(rng.normal(0,1,n+8).astype(np.float32),8),(0,0))[:n]),t_one)
-# 땅 hit
-n=int(5*SR); x=np.arange(n)/SR
-f=55+90*np.exp(-x*18); ph=2*np.pi*np.cumsum(f)/SR
-boom=0.9*np.sin(ph)*np.exp(-x*1.6)
-bell=sum(a*np.sin(2*np.pi*fq*x)*np.exp(-x*dc) for fq,a,dc in [(392,0.22,0.9),(784,0.12,1.3),(1180,0.08,1.8),(1568,0.06,2.4),(2350,0.04,3.5)])
-crack=0.6*rng.normal(0,1,n)*np.exp(-x*30)
-hit=(boom+bell+crack)
-# simple reverb
-ir_n=int(2.5*SR); ir=rng.normal(0,1,ir_n)*np.exp(-np.arange(ir_n)/SR*2.2)*0.02; ir[0]=1
-rev=np.fft.irfft(np.fft.rfft(hit,n+ir_n)*np.fft.rfft(ir,n+ir_n))[:n]
-add(rev.astype(np.float32),t_hit)
-A=np.tanh(A*1.1)/np.tanh(1.1)*0.9
-A=A[:int(T_END*SR)]
-with wave.open(OUT+".wav","wb") as w:
-    w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
-    w.writeframes((np.clip(A,-1,1)*32767).astype(np.int16).tobytes())
 ff=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","gray","-s",f"{W}x{H}","-r",str(FPS),"-i","-",
-                     "-i",OUT+".wav","-c:v","libx264","-preset","slow","-crf","16","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k",
+                     "-i",OUT+".wav","-c:v","libx264","-preset","slow","-crf","16","-pix_fmt","yuv420p","-c:a","aac","-b:a","256k",
                      "-shortest","-movflags","+faststart",OUT],stdin=subprocess.PIPE)
-
-
 SUB=8
+streaks=[]   # 시간 역행 중 지나가는 가로 빛줄기
 for fi in range(N):
     tt=fi/FPS
     frame=np.zeros((H,W),np.float32)
-    if tt<t_cut:
+    if tt<t_hit:
         if tt<t_in: lay=None
         else:
             sp=speed_at(tt)
@@ -176,12 +291,10 @@ for fi in range(N):
                 lay=lay*(0.92+0.08*math.cos((tt-t_one)*6))
             frame=lay
         frame=grain(frame,0.12)
-    elif tt<t_hit:
-        frame[:]=0
     else:
         u=tt-t_hit
         if u<1/FPS*1.5:
-            frame[:]=0.85     # flash
+            frame[:]=0.85
         else:
             s=1+0.10*math.exp(-u*8)
             lay=scale_about_center(FINAL_A,s)
@@ -189,7 +302,6 @@ for fi in range(N):
             shake=int(16*math.exp(-u*7)*math.sin(u*60))
             lay=np.roll(lay,shake,axis=1); g=np.roll(g,shake,axis=1)
             glow_amt=0.22+1.2*math.exp(-u*3)+0.05*math.sin(u*2.2)
-            # 빛이 글자를 훑고 지나가는 스윕 (1.2초 후, 이후 3초마다)
             sweep=np.zeros((1,W),np.float32)
             v=(u-1.2)%3.0
             if u>1.2 and v<1.0:
@@ -202,4 +314,5 @@ for fi in range(N):
     out=(np.clip(frame,0,1)*255).astype(np.uint8)
     ff.stdin.write(out.tobytes())
 ff.stdin.close(); ff.wait()
+os.remove(OUT+".wav")
 print("T_END",T_END,"t_one",t_one,"t_hit",t_hit)
