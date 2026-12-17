@@ -353,6 +353,7 @@ function addForm(dateVal) {
 }
 
 function renderPanel() {
+  document.body.classList.remove('score-sheet');
   const x = BY[sel], s = get(sel), [p, c] = phaseOf(x.w), m = x.date.getMonth() + 1, dd = x.date.getDate();
   const sec = daySec(sel), goal = goalMin(sel) * 60, ratio = Math.min(1, sec / goal);
   $('panel').innerHTML = `
@@ -458,6 +459,8 @@ panel.addEventListener('input', e => {
 });
 panel.addEventListener('click', e => {
   const i = DAYS.findIndex(x => x.id === sel);
+  if (e.target.closest('[data-score-open]')) { document.body.classList.add('score-sheet'); setTimeout(() => { const f = panel.querySelector('[data-part]'); if (f && !f.value) f.focus(); }, 50); return; }
+  if (e.target.closest('[data-score-done]')) { document.body.classList.remove('score-sheet'); return; }
   if (e.target.closest('[data-today]')) { sel = TODAY; renderCal(); renderPanel(); return; }
   if (e.target.id === 'prev' && i > 0) { sel = DAYS[i - 1].id; renderCal(); renderPanel(); }
   if (e.target.id === 'next' && i < DAYS.length - 1) { sel = DAYS[i + 1].id; renderCal(); renderPanel(); }
@@ -490,10 +493,12 @@ document.addEventListener('click', e => {
 function scoreSection(s) {
   const cell = ([pk, n, m]) => `<label class="pcell"><span class="pn">${n}</span><span class="pin"><input data-part="${pk}" inputmode="numeric" maxlength="2" value="${esc((s.parts || {})[pk] || '')}" aria-label="${n} 맞은 개수"><em>/${m}</em></span><span class="pp" data-pp="${pk}"></span></label>`;
   return `<div class="score" data-sec="score">
+    <button type="button" class="score-open" data-score-open><span class="so-t"><b>모의고사 점수</b><span id="scoreMini"></span></span><span class="so-go">입력 ›</span></button>
     <h3>모의고사 맞은 개수</h3>
     <p class="sgl">LC</p><div class="score-grp">${PARTS.slice(0, 4).map(cell).join('')}</div>
     <p class="sgl">RC</p><div class="score-grp">${PARTS.slice(4).map(cell).join('')}</div>
     <div class="score-sum" id="scoreSum"></div>
+    <button type="button" class="score-done primary" data-score-done>완료</button>
   </div>`;
 }
 /* 입력할 때마다 파트별 정답률과 LC·RC 합계만 새로 고침 (입력칸은 그대로) */
@@ -509,6 +514,10 @@ function updateScoreView() {
   const lc = secScore(s, 'lc'), rc = secScore(s, 'rc');
   const pill = (k, v, m) => `<span class="spill"><small>${k}</small><span><b>${v ?? '–'}</b><small>/${m}</small></span></span>`;
   sum.innerHTML = pill('LC', lc, 100) + pill('RC', rc, 100) + pill('합계', lc !== null && rc !== null ? lc + rc : null, 200);
+  const mini = $('scoreMini');
+  const filled = lc !== null && rc !== null, ob = panel.querySelector('.score-open');
+  if (ob) ob.classList.toggle('filled', filled);
+  if (mini) mini.textContent = PARTS.some(([pk]) => partVal(s, pk) !== null) ? `LC ${lc ?? '–'} · RC ${rc ?? '–'}${lc !== null && rc !== null ? ` · 합계 ${lc + rc}` : ''}` : '파트별 맞은 개수를 넣어 주세요';
 }
 
 /* ===== 6-3. 단어 입력 + 단어 시험 ===== */
@@ -1030,6 +1039,7 @@ addEventListener('storage', e => {
 const PHONE = matchMedia('(max-width:860px)');
 const isPhone = () => PHONE.matches;
 function setM(m) {
+  document.body.classList.remove('score-sheet');
   document.body.dataset.m = m;
   try { localStorage.setItem('toeic900_m', m); } catch (e) { /* 무시 */ }
   document.querySelectorAll('#bnav [data-m]').forEach(b => { if (b.dataset.m === m) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });

@@ -519,3 +519,34 @@ body{word-break:keep-all;overflow-wrap:break-word}
   body[data-m=cal] .day{min-height:56px}
   body[data-m=cal] .exam{padding:9px}
 }
+
+/* 모의고사 점수: 휴대폰은 요약 한 줄 + 눌러서 여는 입력 창 */
+.score-open,.score-done{display:none}
+@media (max-width:860px){
+  .score:not(:has(*:focus)) {}
+  body:not(.score-sheet) .score>h3,
+  body:not(.score-sheet) .score>.sgl,
+  body:not(.score-sheet) .score>.score-grp,
+  body:not(.score-sheet) .score>.score-sum{display:none}
+  body:not(.score-sheet) .score{padding:0;border:0}
+  body:not(.score-sheet) .score-open{display:flex}
+  .score-open{width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:62px;padding:10px 14px;border:0;background:var(--red);color:#fff;text-align:left}
+  .so-t{display:flex;flex-direction:column;gap:2px}
+  .so-t b{font-size:15px}
+  #scoreMini{font-size:13px;opacity:.9;font-variant-numeric:tabular-nums}
+  .so-go{font-weight:700;font-size:14px;white-space:nowrap}
+  /* 입력 창 (아래에서 올라옴) */
+  body.score-sheet{overflow:hidden}
+  body.score-sheet::before{content:"";position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:58}
+  body.score-sheet .score{position:fixed;left:0;right:0;bottom:0;z-index:59;max-height:88vh;overflow:auto;border:0;border-top:6px solid var(--red);padding:18px 16px calc(16px + env(safe-area-inset-bottom));animation:sheetUp .2s ease-out}
+  body.score-sheet .score-done{display:block;width:100%;min-height:50px;margin-top:14px;border:0;font-weight:700;font-size:16px}
+  @keyframes sheetUp{from{transform:translateY(40px);opacity:.4}}
+  /* 미션 목록 조금 촘촘하게 */
+  .mission .tasks label{padding:10px 2px}
+  .nav button{min-height:42px}
+}
+.score-grp{align-items:start}
+@media (max-width:860px){
+  .score-open.filled{background:var(--pane);color:var(--ink);border:1px solid var(--line)}
+  .score-open.filled .so-go{color:var(--teal)}
+}
