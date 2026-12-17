@@ -568,3 +568,6 @@ body{word-break:keep-all;overflow-wrap:break-word}
   .b-subj .subj-row .trk{grid-column:1/-1;grid-row:2;height:8px}
   .b-subj .subj-row .v{font-size:12px}
 }
+
+/* 손가락 확대 막기: 두 번 톡톡 확대도 꺼요 (스크롤은 그대로) */
+html,body{touch-action:pan-x pan-y}
