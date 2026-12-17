@@ -44,7 +44,7 @@ L=int((T_END+0.5)*SR)
 A=np.zeros((2,L),np.float64)
 def add(sig,at,gain=1.0):
     if sig.ndim==1: sig=np.stack([sig,sig])
-    i=int(at*SR); j=min(L,i+sig.shape[1])
+    i=max(int(at*SR),0); j=min(L,i+sig.shape[1])
     if j>i: A[:,i:j]+=gain*sig[:,:j-i]
 def filt(x,kind,fc,order=2):
     sos=signal.butter(order,fc,kind,fs=SR,output='sos'); return signal.sosfilt(sos,x)
@@ -152,25 +152,22 @@ for et,ey in events[:3]:
     heartbeat(et,1.0)
 
 # 2.5) 긴장감: 시한폭탄 같은 틱 + 점점 올라가는 불협화음 현악 트레몰로
-# 시계 똑-딱: 2026부터 0001까지, 점점 빨라짐
-tc=t_in; k=0
-while tc<t_one+0.01:
-    sp=min(speed_at(tc)/VMAX,1)
-    add(clock(k%2==1,0.55+0.25*sp),tc); k+=1
-    tc+=0.30 if tc<tB0 else (0.30-0.20*sp if tc<tB1 else 0.12)
 # 영사기 필름 소리: 2026에서 넘어가는 순간부터 돌기 시작 → 빨라짐 → 0001에서 멈춤
-fs=events[1][0]-0.25; tc=fs
+fs=0.0; tc=fs
 while tc<t_one+0.05:
-    if tc<tB0: r=14+6*(tc-fs)/(tB0-fs)
+    if tc<tB0: r=18+4*(tc-fs)/(tB0-fs)
     elif tc<tB1: r=20+42*min(speed_at(tc)/VMAX,1)**0.7
     else: r=max(20-(tc-tB1)*20,9)
-    lvl=min((tc-fs)/0.4,1)*(0.18+0.22*min(speed_at(tc)/VMAX,1))
+    lvl=min((tc-fs)/0.15,1)*(0.55+0.35*min(speed_at(tc)/VMAX,1))
     add(film_click()*lvl*(0.8+0.4*rng.random()),tc+rng.normal(0,0.002))
     tc+=1/r
 n=int((t_one+0.1-fs)*SR); x=np.arange(n)/SR
 spf=np.interp(x+fs,tt_a[:len(spd_a)],spd_a)
-motor=filt(signal.sawtooth(2*np.pi*np.cumsum(55+70*spf)/SR),'lowpass',400)*(0.05+0.07*spf)*np.minimum(1,x/0.4)
-reel=filt(noise(n),'bandpass',[2000,7000])*(0.02+0.06*spf)*(0.7+0.3*np.sin(2*np.pi*7*x))
+motor=filt(signal.sawtooth(2*np.pi*np.cumsum(55+70*spf)/SR),'lowpass',400)*(0.10+0.10*spf)*np.minimum(1,x/0.15)
+reel=filt(noise(n),'bandpass',[2000,7000])*(0.05+0.08*spf)*(0.7+0.3*np.sin(2*np.pi*7*x))
+# 필름이 릴에서 펄럭이는 소리
+flap=filt(noise(n),'bandpass',[300,2500])*(0.5+0.5*np.sign(np.sin(2*np.pi*np.cumsum(3+5*spf)/SR)))*(0.03+0.05*spf)
+reel=reel+flap
 add(motor+reel,fs)
 n=int((t_one+0.25-t_in)*SR); x=np.arange(n)/SR; T=x[-1]
 pr=np.clip((x+t_in-t_in)/(t_one-t_in),0,1)
@@ -203,7 +200,7 @@ for et,ey in events:
     if 2<=ey<=9:
         add(reverb(thump(0.8),1.0,4.0,0.25),et)
 # 5) 0001 도착: 마지막 큰 심장박동 '쿵' → 모든 소리 뚝 (정적)
-add(reverb(thump(1.4),0.6,6.0,0.15),t_one); add(clock(False,1.0),t_one)
+add(reverb(thump(1.4),0.6,6.0,0.15),t_one)
 g0=t_one+0.20; g1=t_one+0.26
 gate=np.clip((g1-tt_a)/(g1-g0),0,1)
 A*=gate[None,:]*0.55   # 빌드업은 한 단계 낮춰서 팍!이 확 튀게
@@ -219,10 +216,7 @@ sub=np.sin(2*np.pi*np.cumsum(30+25*np.exp(-x*8))/SR)*np.exp(-x*1.3)*0.7
 hitp=crack+clap+kick
 hitL=reverb(hitp,2.6,2.4,0.35,9000)
 add(hitL,t_hit,1.0); add(sub,t_hit)
-m=int(0.5*SR); xm=np.arange(m)/SR
-clack=sum(a*np.sin(2*np.pi*f*xm)*np.exp(-xm*d) for f,a,d in [(420,0.6,30),(1130,0.45,45),(2650,0.3,70),(5200,0.15,110)])
-clack+=filt(noise(m),'bandpass',[600,6000])*np.exp(-xm*200)*0.8
-add(reverb(clack,2.0,2.5,0.35,8000),t_hit,0.9); add(reverb(clack*0.7,2.0,2.5,0.35,8000),t_hit+0.035,0.9)
+
 br=braam(2.8,36.7); add(br*np.exp(-np.arange(br.shape[1])/SR*0.8)[None,:]*2.2,t_hit)
 # 꼬리: 낮은 여운이 홀드를 받쳐 줌
 tail=filt(noise(n),'lowpass',120)*np.minimum(1,x/0.4)*np.exp(-x*0.9)*0.25
