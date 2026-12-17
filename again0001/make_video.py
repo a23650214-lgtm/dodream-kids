@@ -104,10 +104,10 @@ def clock(tock=False,amp=1.0):
        +np.sin(2*np.pi*(f1*0.48)*x)*np.exp(-x*70)*0.35
        +filt(noise(n),'bandpass',[1500,7000])*np.exp(-x*600)*0.5)
     return reverb(s*amp,0.8,5.0,0.25,7000)
-def film_click(n_ms=30):
+def film_click(n_ms=28):
     n=int(n_ms/1000*SR); x=np.arange(n)/SR
-    c=filt(noise(n),'bandpass',[800,5000])*np.exp(-x*300)
-    c+=filt(noise(n),'bandpass',[150,600])*np.exp(-x*150)*0.6
+    c=np.sin(2*np.pi*620*x)*np.exp(-x*220)*0.7 + np.sin(2*np.pi*1450*x)*np.exp(-x*320)*0.35
+    c+=filt(noise(n),'bandpass',[400,2200])*np.exp(-x*450)*0.6
     return c
 def suck(dur):
     # 역재생 리버브 (빨려 들어가는 소리)
@@ -146,7 +146,7 @@ dr=filt(dr,'lowpass',220,4)
 build=np.clip(x/0.4,0,1)*(0.45+0.55*np.clip((x-tB0)/(tB1-tB0),0,1))
 duck=np.clip((t_one+0.12-x)/0.1,0,1)          # 0001 뒤엔 정적 → 땅
 dr[:int(tB0*SR)]*=np.clip((np.arange(int(tB0*SR))/SR-(tB0-0.3))/0.3,0,1)   # 처음엔 둥둥만
-add(dr*build*duck*0.18,0)
+# (베이스 드론 제거: 오토바이처럼 들림)
 
 # 2) 2026 / 2025 / 2024: 둥-둥 + 시계 틱
 for et,ey in events[:3]:
@@ -157,19 +157,14 @@ for et,ey in events[:3]:
 fs=tB0; tc=fs   # 숫자가 빨리 넘어가기 시작할 때부터
 while tc<t_one+0.05:
     if tc<tB0: r=18+4*(tc-fs)/(tB0-fs)
-    elif tc<tB1: r=20+42*min(speed_at(tc)/VMAX,1)**0.7
-    else: r=max(20-(tc-tB1)*20,9)
+    elif tc<tB1: r=22+20*min(speed_at(tc)/VMAX,1)**0.7
+    else: r=max(22-(tc-tB1)*20,10)
     lvl=min((tc-fs)/0.15,1)*(0.55+0.35*min(speed_at(tc)/VMAX,1))
     add(film_click()*lvl*(0.8+0.4*rng.random()),tc+rng.normal(0,0.002))
     tc+=1/r
 n=int((t_one+0.1-fs)*SR); x=np.arange(n)/SR
 spf=np.interp(x+fs,tt_a[:len(spd_a)],spd_a)
-motor=filt(signal.sawtooth(2*np.pi*np.cumsum(55+70*spf)/SR),'lowpass',400)*(0.10+0.10*spf)*np.minimum(1,x/0.15)
-reel=filt(noise(n),'bandpass',[2000,7000])*(0.05+0.08*spf)*(0.7+0.3*np.sin(2*np.pi*7*x))
-# 필름이 릴에서 펄럭이는 소리
-flap=filt(noise(n),'bandpass',[300,2500])*(0.5+0.5*np.sign(np.sin(2*np.pi*np.cumsum(3+5*spf)/SR)))*(0.03+0.05*spf)
-reel=reel+flap
-add(motor+reel,fs)
+# (모터·릴·펄럭임 소리 제거)
 n=int((t_one+0.25-t_in)*SR); x=np.arange(n)/SR; T=x[-1]
 pr=np.clip((x+t_in-t_in)/(t_one-t_in),0,1)
 bend=2**(pr**2*7/12)          # 끝으로 갈수록 반음 7개만큼 상승
@@ -194,7 +189,7 @@ while hb<tB1:
 wn=noise(L)
 wl=filt(wn,'lowpass',300); wh=filt(wn,'bandpass',[700,5000])
 whoosh=(wl*(1-spd_a)+wh*spd_a)*spd_a**1.3
-add(np.stack([whoosh*0.5,np.roll(whoosh,300)*0.5]),0)
+# (바람 소리 제거)
 # 휘몰아치는 바람 소리에 스테레오 흔들림
 # 4) 0009..0002 감속: 무거운 톱니
 for et,ey in events:
