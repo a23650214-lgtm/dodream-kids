@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>토익 900 스파르타 달력</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<!-- 화면 깜빡임 없이 저장된 테마(밝게/어둡게) 먼저 적용 -->
+<script>try{var t=localStorage.getItem('toeic900_theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+
+<!-- ===== 상단: 제목, D-day, 통계, 감독 한마디 ===== -->
+<header class="site">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <span class="badge">감독 모드</span>
+        <h1>토익 900, 9주 평일 작전</h1>
+      </div>
+      <div class="stats">
+        <div class="stat d"><b id="dday">D-</b><span>2/21(일) 제590회</span></div>
+        <div class="stat"><b id="pct">0%</b><span>전체 미션 완료</span></div>
+        <div class="stat"><b id="fail">0</b><span>실패한 날</span></div>
+        <div class="stat"><b id="todayTime">0:00</b><span id="todayGoal">오늘 순공</span></div>
+      </div>
+    </div>
+    <p id="yell">달력을 불러오는 중이에요.</p>
+
+    <div class="toolbar">
+      <nav class="tabs" role="tablist" aria-label="화면 선택">
+        <button role="tab" id="tabCal" aria-selected="true" aria-controls="viewCal">달력</button>
+        <button role="tab" id="tabStats" aria-selected="false" aria-controls="viewStats">기록 보기</button>
+      </nav>
+      <div class="tools">
+        <span id="backupInfo" class="backup"></span>
+        <button id="btnExport" type="button">JSON 내보내기</button>
+        <button id="btnImport" type="button">불러오기</button>
+        <input id="fileImport" type="file" accept=".json,application/json" hidden>
+        <button id="btnTheme" type="button" aria-label="화면 밝기 바꾸기">화면: 자동</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 순수 공부시간 타이머 ===== -->
+<section class="wrap" aria-label="순수 공부시간 타이머">
+  <div class="timer" id="timer">
+    <label class="tm-subj">과목
+      <select id="tmSubj"></select>
+    </label>
+    <div class="tm-mid">
+      <div class="tm-clock" id="tmClock">0:00:00</div>
+      <div class="tm-state" id="tmState">대기 중</div>
+    </div>
+    <div class="tm-btns">
+      <button id="tmStart" class="primary" type="button">시작</button>
+      <button id="tmPause" type="button" disabled>일시정지</button>
+      <button id="tmStop" type="button" disabled>종료</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ① 달력 화면 ===== -->
+<main class="wrap view" id="viewCal" role="tabpanel" aria-labelledby="tabCal">
+  <section class="cal-side">
+    <div class="legend">
+      <span><i class="lg-pane"></i>남은 날</span>
+      <span><i class="lg-done"></i>다 끝낸 날</span>
+      <span><i class="lg-fail"></i>지난 날인데 미완료</span>
+      <span><i class="lg-today"></i>오늘</span>
+      <span><i class="lg-off"></i>휴무</span>
+      <span><i class="lg-flag"></i>모의고사·접수</span>
+      <span><b class="lg-miss">미달</b>공부시간 목표 미달</span>
+    </div>
+    <div class="cal" id="cal"></div>
+  </section>
+  <aside id="panel" aria-live="polite"></aside>
+</main>
+
+<!-- ===== ② 기록 보기 화면 ===== -->
+<main class="wrap view" id="viewStats" role="tabpanel" aria-labelledby="tabStats" hidden>
+  <div id="stats"></div>
+</main>
+
+<footer class="wrap foot">
+  <p><b>교재</b> ETS 토익 정기시험 기출문제집 1000 Vol.5 LC·RC (Test 1~10) · <b>단어</b> 해커스 토익 기출 보카 Day 1~30 · <b>강의</b> 유튜브 서아쌤의 비밀과외</p>
+  <p>기록은 이 브라우저에만 저장돼요. 다른 브라우저나 휴대폰에서는 보이지 않으니, 일주일에 한 번은 "JSON 내보내기"로 백업 파일을 받아 두세요. 1월 4일에 접수할 때 시험 날짜를 공식 사이트에서 한 번 더 확인하세요.</p>
+</footer>
+
+<div id="tip" role="tooltip" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
