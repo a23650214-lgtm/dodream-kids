@@ -244,3 +244,65 @@ th{color:var(--mut);font-weight:600}
   .tools .backup{grid-column:1/-1}
   .tools button{padding:0 6px;font-size:13px}
 }
+
+/* ===== 모의고사 파트별 입력 ===== */
+.score{display:block;background:var(--bg);padding:12px;margin-top:12px}
+.score h3{font-size:18px;margin:0 0 8px}
+.score-grp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end;margin-bottom:8px}
+.score-grp>b{grid-column:1/-1;font-size:13px;color:var(--teal)}
+.score-grp label{font-size:12px;color:var(--mut);display:flex;flex-direction:column}
+.score-grp input{width:100%;font-size:16px;padding:8px;border:1px solid var(--line);background:var(--bg);margin-top:2px}
+.pp{font-size:12px;font-weight:700;color:var(--ink);min-height:1.3em}
+.pp.bad{color:var(--red)}
+.score-sum{margin:4px 0 0;font-weight:700;font-size:14px}
+.ptitle{font-size:18px;margin:18px 0 2px}
+table.parts{min-width:520px;max-width:none}
+table.parts td,table.parts th{text-align:center}
+table.parts td:first-child,table.parts th:first-child{text-align:left}
+table.parts small{color:var(--mut);font-weight:400}
+table.parts tr.avg td{font-weight:700;border-top:2px solid var(--ink)}
+table.parts td.weak{background:var(--failbg);color:var(--red)}
+
+/* ===== 단어 입력 ===== */
+.vocab{margin-top:16px;background:var(--bg);padding:12px}
+.vocab h3{font-size:18px;margin:0 0 8px}
+.qbtns{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:8px}
+.qbtn{min-height:44px;padding:0 14px;background:var(--red);border:0;color:#fff;font-weight:700;font-size:14px}
+.qbtn small{font-weight:400;opacity:.85}
+.qok,.qno{font-size:12px;font-weight:700}
+.qok{color:var(--teal)}.qno{color:var(--red)}
+.wbox summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center;gap:6px}
+.wbox summary small{color:var(--mut);font-weight:400}
+.whead,.wrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 3.2em 36px 32px;gap:4px;align-items:center}
+.whead{font-size:12px;color:var(--mut);padding:0 2px}
+.wrow{margin-top:4px}
+.wrow input{width:100%;font-size:16px;padding:7px 8px;border:1px solid var(--line);background:var(--bg);min-height:40px}
+.wrow button{min-height:40px;border:1px solid var(--line);background:none;font-size:18px;padding:0}
+.wrow .star.on{color:#d28e05;border-color:#d28e05}
+.wrow .wdel{color:var(--mut)}
+
+/* ===== 단어 시험 화면 ===== */
+body.noscroll{overflow:hidden}
+.quiz{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.quiz-box{background:var(--bg);width:100%;max-width:480px;max-height:100%;overflow:auto;padding:20px;border-top:6px solid var(--red)}
+.qlabel{margin:0;font-size:13px;color:var(--mut);font-weight:600}
+.qbar{height:5px;background:var(--line);margin:8px 0 0}
+.qbar i{display:block;height:100%;background:var(--red)}
+.qword{font-family:"Source Serif 4",Georgia,serif;font-weight:700;font-size:clamp(32px,9vw,44px);text-align:center;margin:28px 0;word-break:break-word}
+.qin{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+.qin input{font-size:18px;padding:12px;border:2px solid var(--ink);background:var(--bg)}
+.qcmp{display:grid;gap:8px}
+.qcmp p{margin:0;background:var(--pane);padding:10px 12px;font-size:18px}
+.qcmp small{display:block;font-size:12px;color:var(--mut)}
+.qact{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.qact button{flex:1;min-height:52px;font-size:16px;font-weight:700;border:1px solid var(--line);background:var(--bg)}
+.qact .o{background:var(--teal);border-color:var(--teal);color:#fff}
+.qact .x{background:var(--red);border-color:var(--red);color:#fff}
+.qbig{font-family:"Source Serif 4",serif;font-size:44px;font-weight:700;text-align:center;margin:20px 0 4px}
+.qbig.ok{color:var(--teal)}.qbig.no{color:var(--red)}
+.qmsg{text-align:center;font-weight:600;margin:0}
+.qwrong{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:4px;font-size:15px}
+.qwrong li{background:var(--pane);padding:6px 10px}
+.qwrong span{color:#d28e05;float:right}
+.bad{color:var(--red)}
+.qact button.primary{background:var(--red);border-color:var(--red);color:#fff}

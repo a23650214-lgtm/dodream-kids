@@ -112,15 +112,30 @@ const BY = Object.fromEntries(DAYS.map(x => [x.id, x]));
 const RETEST_ID = DAYS[7 * 5 + 3].id; // 7주차 목요일 Test 1 재측정
 const mockLabel = x => (x.w === 0 ? 'Test 1 진단' : x.title);
 
+/* 파트별 문항 수: LC = Part 1~4 (100문항), RC = Part 5~7 (100문항) */
+const PARTS = [['p1', 'Part 1', 6], ['p2', 'Part 2', 25], ['p3', 'Part 3', 39], ['p4', 'Part 4', 30], ['p5', 'Part 5', 30], ['p6', 'Part 6', 16], ['p7', 'Part 7', 54]];
+const PMAX = Object.fromEntries(PARTS.map(([k, , m]) => [k, m]));
+const SEC_PARTS = { lc: ['p1', 'p2', 'p3', 'p4'], rc: ['p5', 'p6', 'p7'] };
+const partVal = (s, pk) => { const n = parseInt((s.parts || {})[pk], 10); return Number.isFinite(n) && n >= 0 && n <= PMAX[pk] ? n : null; };
+/* LC 또는 RC 맞은 개수: 파트를 다 입력하면 합계, 예전 방식(LC/RC 합계만) 기록도 읽어요 */
+function secScore(s, sec) {
+  const v = SEC_PARTS[sec].map(pk => partVal(s, pk));
+  if (v.some(n => n !== null)) return v.every(n => n !== null) ? v.reduce((a, b) => a + b, 0) : null;
+  const n = parseInt(s[sec], 10); return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null;
+}
+const pctTxt = (n, m) => (n === null ? '-' : Math.round(n / m * 100) + '%');
+
 /* ===== 3. 저장 (localStorage) =====
    state = {
-     days:     { '2026-12-21': { checks:[true,false], memo:'', lc:'', rc:'' } },
+     days:     { '2026-12-21': { checks:[true,false], parts:{p1:'5',...,p7:'40'} } },
+     words:    [ { id, date:'입력한 날', day:보카 Day 번호, en:'단어', ko:'뜻', star:틀린 적 있으면 true, wrong:틀린 횟수 } ],
+     quizzes:  [ { id, date, kind:'daily|weekly|review|final', label, total, correct(1차), passed, rounds, at } ],
      sessions: [ { id, date:'2026-12-21', subject:'lc', sec:3600, start, end, manual } ],
      timer:    null 또는 { subject, date, startedAt, pausedAt, pausedTotal },
      lastExport: 마지막 백업 시각
    } */
 const STORE = 'toeic900_app_v1';
-const blank = () => ({ version: 1, days: {}, sessions: [], timer: null, lastExport: null });
+const blank = () => ({ version: 1, days: {}, sessions: [], words: [], quizzes: [], timer: null, lastExport: null });
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const validSession = x => x && isKey(x.date) && SNAME[x.subject] && typeof x.sec === 'number' && x.sec > 0 && x.sec < 86400;
 const validTimer = t => t && SNAME[t.subject] && isKey(t.date) && typeof t.startedAt === 'number' && typeof t.pausedTotal === 'number';
@@ -131,10 +146,14 @@ function normalize(s) {
     for (const k in s.days) {
       const v = s.days[k];
       if (!isKey(k) || !v || typeof v !== 'object') continue;
-      out.days[k] = { checks: Array.isArray(v.checks) ? v.checks.map(Boolean) : [], memo: String(v.memo || ''), lc: String(v.lc || ''), rc: String(v.rc || '') };
+      const parts = {};
+      if (v.parts && typeof v.parts === 'object') for (const [pk] of PARTS) if (v.parts[pk] !== undefined && v.parts[pk] !== '') parts[pk] = String(v.parts[pk]);
+      out.days[k] = { checks: Array.isArray(v.checks) ? v.checks.map(Boolean) : [], parts, lc: String(v.lc || ''), rc: String(v.rc || '') };
     }
   }
   if (Array.isArray(s.sessions)) out.sessions = s.sessions.filter(validSession).map(x => ({ ...x, id: x.id || newId() }));
+  if (Array.isArray(s.words)) out.words = s.words.filter(w => w && typeof w === 'object').map(w => ({ id: w.id || newId(), date: isKey(w.date) ? w.date : '', day: Math.max(1, Math.min(30, parseInt(w.day, 10) || 1)), en: String(w.en || ''), ko: String(w.ko || ''), star: !!w.star, wrong: +w.wrong || 0 }));
+  if (Array.isArray(s.quizzes)) out.quizzes = s.quizzes.filter(q => q && isKey(q.date) && typeof q.total === 'number');
   if (validTimer(s.timer)) out.timer = s.timer;
   if (typeof s.lastExport === 'number') out.lastExport = s.lastExport;
   return out;
@@ -152,9 +171,9 @@ function save() {
   try { localStorage.setItem(STORE, JSON.stringify(state)); saveFailed = false; }
   catch (e) { saveFailed = true; flash('저장 실패! 지금 바로 "JSON 내보내기"로 백업하세요.'); }
 }
-const EMPTY = { checks: [], memo: '', lc: '', rc: '' };
+const EMPTY = { checks: [], parts: {}, lc: '', rc: '' };
 const get = id => state.days[id] || EMPTY;                               // 읽기용
-const st = id => state.days[id] || (state.days[id] = { checks: [], memo: '', lc: '', rc: '' }); // 쓰기용
+const st = id => state.days[id] || (state.days[id] = { checks: [], parts: {}, lc: '', rc: '' }); // 쓰기용
 
 let flashTimer;
 function flash(t) { const e = document.getElementById('saved'); if (e) { e.textContent = t; clearTimeout(flashTimer); flashTimer = setTimeout(() => { e.textContent = ''; }, 4000); } }
@@ -294,8 +313,8 @@ function renderPanel() {
     <p class="ptime">${x.time}</p>
     ${x.off ? '<p class="offnote">휴무일이에요. 미션도 없고 실패로 세지 않아요.</p>' : ''}
     <ul class="tasks">${x.tasks.map((t, i) => `<li><label class="${i === 0 && x.alert ? 'alert' : ''}"><input type="checkbox" data-i="${i}" ${s.checks[i] ? 'checked' : ''}><span>${esc(t)}</span></label></li>`).join('')}</ul>
-    ${x.mock ? `<div class="score"><label>LC 맞은 개수 (/100)<input id="lc" inputmode="numeric" value="${esc(s.lc)}"></label><label>RC 맞은 개수 (/100)<input id="rc" inputmode="numeric" value="${esc(s.rc)}"></label></div>` : ''}
-    ${x.off ? '' : `<label class="memo">못 한 것 + 이유<textarea id="memo" placeholder="예: Part 7 두 세트 못 풂. 야근해서 시간 부족.">${esc(s.memo)}</textarea></label>`}
+    ${x.mock ? scoreSection(s) : ''}
+    ${x.off ? '' : vocabSection(x)}
     <p class="saved" id="saved"></p>
     <div class="study">
       <div class="study-hd"><h3>순수 공부시간</h3><b id="dayTotal">${fmtHM(sec)}</b><span>${x.off ? '휴무 (목표 없음)' : `/ 목표 ${fmtHM(goal)}`}</span></div>
@@ -304,6 +323,7 @@ function renderPanel() {
       ${addForm(sel)}
     </div>
     <div class="nav"><button id="prev" type="button">이전 날</button><button id="next" type="button">다음 날</button></div>`;
+  if (x.mock) updateScoreView();
 }
 
 function renderTop() {
@@ -360,8 +380,8 @@ panel.addEventListener('change', e => {
   }
 });
 panel.addEventListener('input', e => {
-  const id = e.target.id;
-  if (id === 'memo' || id === 'lc' || id === 'rc') { st(sel)[id] = e.target.value; save(); flash('저장됨'); }
+  const pk = e.target.dataset.part;
+  if (pk) { const d = st(sel); d.parts = { ...(d.parts || {}), [pk]: e.target.value.trim() }; save(); updateScoreView(); flash('저장됨'); }
 });
 panel.addEventListener('click', e => {
   const i = DAYS.findIndex(x => x.id === sel);
@@ -391,6 +411,253 @@ document.addEventListener('click', e => {
     flash(`${md(date)} ${SNAME[v('subject')] || ''} ${fmtLong(min * 60)} 추가했어요.${BY[date] ? '' : ' (달력 밖 날짜라 기록 보기 화면에서 볼 수 있어요)'}`);
   }
 });
+
+/* ===== 6-2. 모의고사 파트별 점수 입력 ===== */
+function scoreSection(s) {
+  const cell = ([pk, n, m]) => `<label>${n} <small>(/${m})</small><input data-part="${pk}" inputmode="numeric" value="${esc((s.parts || {})[pk] || '')}"><span class="pp" data-pp="${pk}"></span></label>`;
+  return `<div class="score">
+    <h3>모의고사 맞은 개수</h3>
+    <div class="score-grp"><b>LC</b>${PARTS.slice(0, 4).map(cell).join('')}</div>
+    <div class="score-grp"><b>RC</b>${PARTS.slice(4).map(cell).join('')}</div>
+    <p class="score-sum" id="scoreSum"></p>
+  </div>`;
+}
+/* 입력할 때마다 파트별 정답률과 LC·RC 합계만 새로 고침 (입력칸은 그대로) */
+function updateScoreView() {
+  const s = get(sel);
+  PARTS.forEach(([pk, , m]) => {
+    const el = panel.querySelector(`[data-pp="${pk}"]`); if (!el) return;
+    const raw = ((s.parts || {})[pk] || '').trim(), v = partVal(s, pk);
+    el.textContent = raw === '' ? '' : v === null ? `0~${m} 사이로` : pctTxt(v, m);
+    el.classList.toggle('bad', raw !== '' && v === null);
+  });
+  const sum = $('scoreSum'); if (!sum) return;
+  const lc = secScore(s, 'lc'), rc = secScore(s, 'rc');
+  sum.textContent = `LC ${lc ?? '-'}/100 · RC ${rc ?? '-'}/100${lc !== null && rc !== null ? ` · 합계 ${lc + rc}/200` : ' (파트를 다 넣으면 합계가 나와요)'}`;
+}
+
+/* ===== 6-3. 단어 입력 + 단어 시험 ===== */
+/* 날짜별 보카 일정: 1회독 Day N / 2회독 Day a~b / 마지막 날 별표 */
+const VINFO = {};
+DAYS.forEach(x => {
+  const t = voca[x.k]; if (!t) return;
+  let m;
+  if ((m = t.match(/보카 Day (\d+) 외우기/))) VINFO[x.id] = { first: +m[1] };
+  else if ((m = t.match(/2회독 Day (\d+)(?:~(\d+))?/))) VINFO[x.id] = { second: [+m[1], +(m[2] || m[1])] };
+  else if (/별표/.test(t)) VINFO[x.id] = { final: true };
+});
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+/* [1,2,3,30] → "1~3, 30" */
+function fmtDays(ns) {
+  const out = []; let i = 0;
+  while (i < ns.length) { let j = i; while (j + 1 < ns.length && ns[j + 1] === ns[j] + 1) j++; out.push(j > i ? `${ns[i]}~${ns[j]}` : `${ns[i]}`); i = j + 1; }
+  return out.join(', ');
+}
+const prevStudy = id => { const i = DAYS.findIndex(x => x.id === id); for (let j = i - 1; j >= 0; j--) if (!DAYS[j].off) return DAYS[j]; return null; };
+const daysOfInfo = v => (!v ? [] : v.first ? [v.first] : v.second ? range(v.second[0], v.second[1]) : []);
+/* 단어 입력칸의 기본 Day 번호: 그날 외우는 Day, 없으면 가장 최근에 외운 Day */
+function defaultDay(id) {
+  let d = 1;
+  for (const x of DAYS) { if (x.id > id) break; const v = VINFO[x.id]; if (v && v.first) d = v.first; }
+  return d;
+}
+/* 주간 누적 시험: 금요일. 금요일이 휴무면 옮긴 날(12/25→12/28, 1/8→1/11) */
+const MOVED = { '2026-12-25': '2026-12-28', '2027-01-08': '2027-01-11' };
+function weeklyFor(id) {
+  const out = [];
+  for (let w = 0; w < 9; w++) {
+    const fri = DAYS[w * 5 + 4], at = OFF.has(fri.id) ? MOVED[fri.id] : fri.id;
+    if (at !== id || VINFO[id]?.final) continue;
+    const ds = new Set(); DAYS.slice(w * 5, w * 5 + 5).forEach(x => daysOfInfo(VINFO[x.id]).forEach(n => ds.add(n)));
+    if (ds.size) out.push([...ds].sort((a, b) => a - b));
+  }
+  return out;
+}
+/* 그날 누를 수 있는 단어 시험 목록 */
+function quizzesFor(x) {
+  if (x.off) return [];
+  const list = [], prev = prevStudy(x.id), pv = prev && VINFO[prev.id];
+  if (pv && pv.first) list.push({ kind: 'daily', label: `어제 Day ${pv.first} 단어 시험`, days: [pv.first], re: /감독 시험/ });
+  const v = VINFO[x.id];
+  if (v && v.second) list.push({ kind: 'review', label: `2회독 Day ${v.second[0]}${v.second[1] > v.second[0] ? '~' + v.second[1] : ''} 시험`, days: range(v.second[0], v.second[1]), re: /2회독/ });
+  weeklyFor(x.id).forEach(ds => list.push({ kind: 'weekly', label: `이번 주 누적 시험 (Day ${fmtDays(ds)})`, days: ds, re: /누적 테스트/ }));
+  if (v && v.final) list.push({ kind: 'final', label: '별표 단어 최종 시험', star: true, re: /별표/ });
+  return list;
+}
+const quizPool = q => state.words.filter(w => w.en.trim() && w.ko.trim() && (q.star ? w.star : q.days.includes(w.day)));
+const lastQuiz = (id, kind, label) => state.quizzes.filter(z => z.date === id && z.kind === kind && z.label === label).pop();
+
+function wordRow(w) {
+  return `<div class="wrow" data-wid="${w ? w.id : 'new'}">
+    <input data-f="en" placeholder="단어" value="${w ? esc(w.en) : ''}" autocapitalize="off" autocomplete="off" spellcheck="false" enterkeyhint="next">
+    <input data-f="ko" placeholder="뜻" value="${w ? esc(w.ko) : ''}" autocomplete="off" enterkeyhint="next">
+    <input data-f="day" inputmode="numeric" value="${w ? w.day : defaultDay(sel)}" aria-label="보카 Day 번호" enterkeyhint="next">
+    <button type="button" class="star${w && w.star ? ' on' : ''}" data-star aria-label="별표">${w && w.star ? '★' : '☆'}</button>
+    <button type="button" class="wdel" data-wdel aria-label="단어 삭제">×</button>
+  </div>`;
+}
+function vocabSection(x) {
+  const mine = state.words.filter(w => w.date === x.id);
+  const qs = quizzesFor(x);
+  const qbtns = qs.map((q, i) => {
+    const n = quizPool(q).length, last = lastQuiz(x.id, q.kind, q.label);
+    const tag = last ? (last.passed ? `<span class="qok">${last.rounds > 1 ? '재시험 통과' : '통과'} (1차 ${Math.round(last.correct / last.total * 100)}%)</span>` : `<span class="qno">미통과 (1차 ${Math.round(last.correct / last.total * 100)}%)</span>`) : '';
+    return `<button type="button" class="qbtn" data-quiz="${i}">${esc(q.label)} <small>${n}개</small></button>${tag}`;
+  }).join('');
+  const v = VINFO[x.id];
+  return `<div class="vocab">
+    <h3>단어</h3>
+    ${qbtns ? `<div class="qbtns">${qbtns}</div>` : ''}
+    <details class="wbox"${v && v.first ? ' open' : ''}><summary>오늘 외운 단어 입력 <small>(${mine.length}개)</small></summary>
+      <div class="whead"><span>단어</span><span>뜻</span><span>Day</span><span></span></div>
+      <div class="wlist" id="wlist">${mine.map(wordRow).join('')}${wordRow(null)}</div>
+      <p class="hint">엔터를 누르면 다음 칸, 뜻에서 엔터를 누르면 다음 줄로 넘어가요. 입력하면 바로 저장돼요.</p>
+    </details>
+  </div>`;
+}
+/* 단어 입력칸: 쓰는 즉시 저장, 새 줄이면 단어를 새로 만들어요 */
+function wordFromRow(row, create) {
+  let w = state.words.find(z => z.id === row.dataset.wid);
+  if (!w && create) {
+    w = { id: newId(), date: sel, day: defaultDay(sel), en: '', ko: '', star: false, wrong: 0 };
+    state.words.push(w); row.dataset.wid = w.id;
+  }
+  return w;
+}
+panel.addEventListener('input', e => {
+  const f = e.target.dataset.f, row = e.target.closest('.wrow'); if (!f || !row) return;
+  const w = wordFromRow(row, true);
+  if (f === 'day') { const n = parseInt(e.target.value, 10); if (n >= 1 && n <= 30) w.day = n; }
+  else w[f] = e.target.value;
+  save();
+  const sm = panel.querySelector('.wbox summary small'); if (sm) sm.textContent = `(${state.words.filter(z => z.date === sel && (z.en.trim() || z.ko.trim())).length}개)`;
+});
+panel.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing) return;
+  const f = e.target.dataset.f, row = e.target.closest('.wrow'); if (!f || !row) return;
+  e.preventDefault();
+  if (f === 'en') { row.querySelector('[data-f="ko"]').focus(); return; }
+  let next = row.nextElementSibling;
+  if (!next) {
+    if (!row.querySelector('[data-f="en"]').value.trim()) return;
+    row.insertAdjacentHTML('afterend', wordRow(null)); next = row.nextElementSibling;
+    next.querySelector('[data-f="day"]').value = row.querySelector('[data-f="day"]').value;
+  }
+  next.querySelector('[data-f="en"]').focus();
+});
+panel.addEventListener('click', e => {
+  const row = e.target.closest('.wrow');
+  if (row && e.target.closest('[data-star]')) {
+    const w = wordFromRow(row, false); if (!w) return;
+    w.star = !w.star; save();
+    e.target.classList.toggle('on', w.star); e.target.textContent = w.star ? '★' : '☆';
+  }
+  if (row && e.target.closest('[data-wdel]')) {
+    const w = wordFromRow(row, false);
+    if (w) state.words = state.words.filter(z => z !== w);
+    save(); row.remove();
+    if (!panel.querySelector('.wrow')) $('wlist').insertAdjacentHTML('beforeend', wordRow(null));
+  }
+  const qb = e.target.closest('[data-quiz]');
+  if (qb) startQuiz(sel, quizzesFor(BY[sel])[+qb.dataset.quiz]);
+});
+
+/* --- 시험 화면: 영어를 보고 뜻을 쓴 뒤, 정답을 보고 직접 O/X --- */
+let quiz = null;
+const shuffle = a => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+function startQuiz(date, q) {
+  const pool = quizPool(q);
+  if (!pool.length) { alert(q.star ? '별표 단어가 아직 없어요.' : `Day ${q.days.join(', ')} 단어가 없어요.\n그날 칸의 "외운 단어 입력"에 먼저 넣어 주세요.`); return; }
+  quiz = { date, q, items: shuffle(pool.map(w => w.id)), i: 0, round: 1, wrong: [], right: 0, phase: 'ask', answer: '', first: null, recorded: false };
+  $('quiz').hidden = false; document.body.classList.add('noscroll');
+  renderQuiz();
+}
+function renderQuiz() {
+  const z = quiz, box = $('quizBox');
+  if (z.phase === 'result') {
+    const total = z.items.length, ok = z.right, pct = Math.round(ok / total * 100);
+    const passed = z.round === 1 ? pct >= 80 : z.wrong.length === 0;
+    box.innerHTML = `<p class="qlabel">${esc(z.q.label)} · ${z.round === 1 ? '1차' : `재시험 ${z.round - 1}회`}</p>
+      <p class="qbig ${passed ? 'ok' : 'no'}">${ok}/${total} · ${pct}%</p>
+      ${passed ? `<p class="qmsg">통과! ${z.q.re && BY[z.date].tasks.some(t => z.q.re.test(t)) ? '그날 미션에 자동으로 체크했어요.' : ''}</p>`
+        : `<p class="qmsg">${z.round === 1 ? '80% 미만. 틀린 단어만 바로 다시 봐요.' : '아직 틀린 단어가 있어요. 다 맞힐 때까지 다시.'}</p>`}
+      ${z.wrong.length ? `<ul class="qwrong">${z.wrong.map(id => { const w = state.words.find(x => x.id === id); return w ? `<li><b>${esc(w.en)}</b> ${esc(w.ko)} <span>★</span></li>` : ''; }).join('')}</ul>` : ''}
+      <div class="qact">${!passed || z.wrong.length ? `<button type="button" class="primary" data-q="retry">틀린 단어 ${z.wrong.length}개 ${passed ? '한 번 더' : '재시험'}</button>` : ''}<button type="button" data-q="close">${passed ? '닫기' : '나중에 (미통과로 기록)'}</button></div>`;
+    return;
+  }
+  const w = state.words.find(x => x.id === z.items[z.i]);
+  const head = `<p class="qlabel">${esc(z.q.label)} · ${z.round === 1 ? '1차' : `재시험 ${z.round - 1}회`} · ${z.i + 1}/${z.items.length}</p><div class="qbar"><i style="width:${z.i / z.items.length * 100}%"></i></div>`;
+  if (z.phase === 'ask') {
+    box.innerHTML = `${head}<p class="qword">${esc(w.en)}</p>
+      <label class="qin">뜻을 쓰세요<input id="qAns" autocomplete="off" enterkeyhint="done"></label>
+      <div class="qact"><button type="button" class="primary" data-q="check">정답 보기</button><button type="button" data-q="close">그만하기</button></div>`;
+    setTimeout(() => $('qAns') && $('qAns').focus(), 30);
+  } else {
+    box.innerHTML = `${head}<p class="qword">${esc(w.en)}</p>
+      <div class="qcmp"><p><small>내 답</small>${z.answer.trim() ? esc(z.answer) : '<i>(비움)</i>'}</p><p><small>정답</small><b>${esc(w.ko)}</b></p></div>
+      <div class="qact ox"><button type="button" class="o" data-q="o">O 맞음</button><button type="button" class="x" data-q="x">X 틀림</button></div>`;
+  }
+}
+function finishRound() {
+  const z = quiz, total = z.items.length, pct = z.right / total * 100;
+  if (z.round === 1) z.first = { total, correct: z.right };
+  const passed = z.round === 1 ? pct >= 80 : z.wrong.length === 0;
+  z.phase = 'result';
+  if (passed && !z.passed) {
+    z.passed = true;
+    const x = BY[z.date], idx = x.tasks.findIndex(t => z.q.re && z.q.re.test(t));
+    if (idx >= 0) st(z.date).checks[idx] = true;
+    recordQuiz(true);
+  }
+  save(); renderQuiz();
+}
+function recordQuiz(passed) {
+  const z = quiz; if (!z.first) return;
+  const rec = { id: z.recId || newId(), date: z.date, kind: z.q.kind, label: z.q.label, total: z.first.total, correct: z.first.correct, passed, rounds: z.round, at: Date.now() };
+  if (z.recId) state.quizzes = state.quizzes.map(r => (r.id === z.recId ? rec : r)); else { state.quizzes.push(rec); z.recId = rec.id; }
+}
+function closeQuiz() {
+  if (quiz && quiz.first && !quiz.passed) recordQuiz(false);
+  else if (quiz && quiz.passed) recordQuiz(true);
+  quiz = null; save();
+  $('quiz').hidden = true; document.body.classList.remove('noscroll');
+  all();
+}
+$('quiz').addEventListener('click', e => {
+  const b = e.target.closest('[data-q]'); if (!b || !quiz) return;
+  const z = quiz, act = b.dataset.q;
+  if (act === 'close') return closeQuiz();
+  if (act === 'check') { z.answer = $('qAns').value; z.phase = 'judge'; renderQuiz(); return; }
+  if (act === 'o' || act === 'x') {
+    const w = state.words.find(x => x.id === z.items[z.i]);
+    if (act === 'o') z.right++;
+    else { z.wrong.push(w.id); w.star = true; w.wrong = (w.wrong || 0) + 1; }
+    z.i++; z.phase = 'ask';
+    if (z.i >= z.items.length) finishRound(); else renderQuiz();
+    return;
+  }
+  if (act === 'retry') { z.items = shuffle(z.wrong); z.wrong = []; z.right = 0; z.i = 0; z.round++; z.phase = 'ask'; renderQuiz(); }
+});
+$('quiz').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.isComposing && e.target.id === 'qAns') { e.preventDefault(); quiz.answer = e.target.value; quiz.phase = 'judge'; renderQuiz(); }
+});
+
+/* 기록 보기: 단어 시험 요약 */
+function vocabStats() {
+  const qz = state.quizzes, tot = qz.reduce((a, q) => a + q.total, 0), ok = qz.reduce((a, q) => a + q.correct, 0);
+  const stars = state.words.filter(w => w.star);
+  const words = state.words.filter(w => w.en.trim()).length;
+  const cards = `<div class="cards">
+    <div class="card"><b>${words}개</b><span>입력한 단어</span></div>
+    <div class="card"><b>${tot ? Math.round(ok / tot * 100) + '%' : '-'}</b><span>1차 시험 정답률 (${ok}/${tot})</span></div>
+    <div class="card"><b>${qz.filter(q => q.passed).length}/${qz.length}</b><span>통과한 시험</span></div>
+    <div class="card"><b>${stars.length}개</b><span>별표(★) 단어</span></div></div>`;
+  const rows = qz.slice().reverse().slice(0, 20).map(q => `<tr><td>${md(q.date)}</td><td>${esc(q.label)}</td><td>${q.correct}/${q.total} (${Math.round(q.correct / q.total * 100)}%)</td><td>${q.passed ? '통과' : '<b class="bad">미통과</b>'}</td></tr>`).join('');
+  const starList = stars.sort((a, b) => a.day - b.day || b.wrong - a.wrong).map(w => `<tr><td>Day ${w.day}</td><td><b>${esc(w.en)}</b></td><td>${esc(w.ko)}</td><td>${w.wrong}회</td></tr>`).join('');
+  return `${cards}
+    ${rows ? `<details class="table" open><summary>최근 시험</summary><table><tr><th>날짜</th><th>시험</th><th>1차 정답</th><th>결과</th></tr>${rows}</table></details>` : '<p class="empty">아직 본 시험이 없어요.</p>'}
+    ${starList ? `<details class="table"><summary>별표 단어 ${stars.length}개 보기</summary><table><tr><th>Day</th><th>단어</th><th>뜻</th><th>틀린 횟수</th></tr>${starList}</table></details>` : ''}`;
+}
 
 /* ===== 7. 기록 보기 (그래프) ===== */
 function weekRange() { // 이번 주 월~일
@@ -464,9 +731,8 @@ function subjectBlock() {
 }
 
 function scoreChart() {
-  const num = v => { const n = parseInt(v, 10); return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null; };
-  const pts = DAYS.filter(x => x.mock).map(x => ({ id: x.id, label: mockLabel(x), lc: num(get(x.id).lc), rc: num(get(x.id).rc) })).filter(p => p.lc !== null || p.rc !== null);
-  if (!pts.length) return '<p class="empty">모의고사 날 LC·RC 맞은 개수를 입력하면 여기에 그래프가 그려져요. 첫 기록은 12/21 Test 1 진단이에요.</p>';
+  const pts = DAYS.filter(x => x.mock).map(x => ({ id: x.id, label: mockLabel(x), lc: secScore(get(x.id), 'lc'), rc: secScore(get(x.id), 'rc') })).filter(p => p.lc !== null || p.rc !== null);
+  if (!pts.length) return '<p class="empty">모의고사 날 파트별 맞은 개수를 입력하면 여기에 그래프가 그려져요. 첫 기록은 12/21 Test 1 진단이에요.</p>';
   // 화면 폭에 맞춰 그래프 크기를 정해요 (휴대폰에서 잘리지 않게)
   const box = $('stats').clientWidth || 640, narrow = box < 520;
   const short = l => l.replace('Test 1 진단', 'T1 진단').replace('Test 1 재측정', 'T1 재측정').replace(/^Test (\d+) 실전$/, 'T$1').replace('최종 리허설', '리허설');
@@ -494,7 +760,7 @@ function scoreChart() {
 
   // Test 1 진단 → 재측정 비교
   const a = get(DAYS[0].id), b = get(RETEST_ID);
-  const al = num(a.lc), ar = num(a.rc), bl = num(b.lc), br = num(b.rc);
+  const al = secScore(a, 'lc'), ar = secScore(a, 'rc'), bl = secScore(b, 'lc'), br = secScore(b, 'rc');
   const dlt = (p, q) => { if (p === null || q === null) return ''; const d = q - p; return ` <span class="${d >= 0 ? 'up' : 'down'}">(${d >= 0 ? '+' : ''}${d})</span>`; };
   let cmp;
   if ((al !== null || ar !== null) && (bl !== null || br !== null)) cmp = `Test 1 진단 LC ${al ?? '-'} · RC ${ar ?? '-'} → 재측정 LC ${bl ?? '-'}${dlt(al, bl)} · RC ${br ?? '-'}${dlt(ar, br)}`;
@@ -503,13 +769,22 @@ function scoreChart() {
   const rows = pts.map(p => `<tr><td>${md(p.id)}</td><td>${esc(p.label)}</td><td>${p.lc ?? '-'}</td><td>${p.rc ?? '-'}</td></tr>`).join('');
   return `<div class="chart-legend"><span><i style="background:var(--teal)"></i>LC 맞은 개수</span><span><i style="background:var(--red)"></i>RC 맞은 개수</span></div>
     <div class="chartbox">${svg}</div><p class="compare">${cmp}</p>
-    <details class="table"><summary>표로 보기</summary><table><tr><th>날짜</th><th>테스트</th><th>LC</th><th>RC</th></tr>${rows}</table></details>`;
+    <details class="table"><summary>표로 보기</summary><table><tr><th>날짜</th><th>테스트</th><th>LC</th><th>RC</th></tr>${rows}</table></details>
+    ${partTable()}`;
 }
 
-function memoBlock() {
-  const list = DAYS.filter(x => get(x.id).memo.trim());
-  if (!list.length) return '<p class="empty">아직 메모가 없어요.</p>';
-  return '<ul class="memos">' + list.map(x => `<li><button type="button" data-goto="${x.id}">${md(x.id)}(${WD[x.d]}) ${esc(x.title)}</button><p>${esc(get(x.id).memo)}</p></li>`).join('') + '</ul>';
+/* 파트별 정답률 표 (테스트마다 + 평균) */
+function partTable() {
+  const tests = DAYS.filter(x => x.mock && PARTS.some(([pk]) => partVal(get(x.id), pk) !== null));
+  if (!tests.length) return '';
+  const avg = {};
+  PARTS.forEach(([pk, , m]) => { const v = tests.map(x => partVal(get(x.id), pk)).filter(n => n !== null); avg[pk] = v.length ? v.reduce((a, b) => a + b, 0) / v.length / m : null; });
+  const ranked = PARTS.filter(([pk]) => avg[pk] !== null).sort((a, b) => avg[a[0]] - avg[b[0]]);
+  const weak = new Set(ranked.slice(0, 2).map(([pk]) => pk));
+  const head = '<tr><th>테스트</th>' + PARTS.map(([pk, n, m]) => `<th>${n.replace('Part ', 'P')}<br><small>/${m}</small></th>`).join('') + '</tr>';
+  const rows = tests.map(x => `<tr><td>${md(x.id)} ${esc(mockLabel(x))}</td>` + PARTS.map(([pk, , m]) => { const v = partVal(get(x.id), pk); return `<td>${v === null ? '-' : `${v}<br><small>${pctTxt(v, m)}</small>`}</td>`; }).join('') + '</tr>').join('');
+  const avgRow = '<tr class="avg"><td>평균 정답률</td>' + PARTS.map(([pk]) => `<td class="${weak.has(pk) ? 'weak' : ''}">${avg[pk] === null ? '-' : Math.round(avg[pk] * 100) + '%'}</td>`).join('') + '</tr>';
+  return `<h3 class="ptitle">파트별 정답률</h3><p class="sub">빨간 칸이 가장 약한 파트 2개예요.</p><div class="chartbox"><table class="parts">${head}${rows}${avgRow}</table></div>`;
 }
 
 function extraBlock() {
@@ -536,7 +811,7 @@ function renderStats() {
     <section class="block"><h2>날짜별 공부시간</h2><p class="sub">막대에 손가락(마우스)을 대면 자세히 나와요. 공부한 날: ${studied}일 · 휴대폰에서는 옆으로 밀어 보세요.</p>${dailyChart()}</section>
     <section class="block"><h2>과목별 시간 비율</h2><p class="sub">전체 기록 기준</p>${subjectBlock()}</section>
     <section class="block"><h2>모의고사 점수 추이</h2><p class="sub">LC·RC 각각 100문항 중 맞은 개수</p>${scoreChart()}</section>
-    <section class="block"><h2>날짜별 메모</h2><p class="sub">"못 한 것 + 이유" 모아보기. 날짜를 누르면 그날로 이동해요.</p>${memoBlock()}</section>
+    <section class="block"><h2>단어 시험</h2><p class="sub">1차 시험 기준 정답률 · 틀린 단어는 별표(★)가 붙어서 2회독 날과 마지막 날 시험에 다시 나와요.</p>${vocabStats()}</section>
     <section class="block"><h2>달력 밖 날짜 기록</h2><p class="sub">정식 시작 전(12/21 이전)이나 주말에 남긴 기록</p>${extraBlock()}</section>`;
 }
 $('stats').addEventListener('click', e => {
@@ -577,7 +852,9 @@ $('tabStats').addEventListener('click', () => showTab('stats'));
 
 $('btnExport').addEventListener('click', () => {
   state.lastExport = Date.now(); save();
-  const data = { app: 'toeic900', version: 1, exportedAt: new Date().toISOString(), state };
+  // plan: 분석용 요약 (날짜별 미션 수·완료 수·공부시간). 불러오기 할 때는 쓰지 않아요.
+  const plan = DAYS.map(x => ({ id: x.id, week: x.w, title: x.title, off: !!x.off, mock: x.mock, tasks: x.tasks, done: doneCount(x), status: status(x), studySec: daySec(x.id), goalSec: x.off ? 0 : goalMin(x.id) * 60, voca: VINFO[x.id] || null }));
+  const data = { app: 'toeic900', version: 2, exportedAt: new Date().toISOString(), today: TODAY, state, plan };
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
   const a = document.createElement('a');
   a.href = url; a.download = `toeic900-backup-${TODAY}.json`;
@@ -596,9 +873,9 @@ $('fileImport').addEventListener('change', e => {
     const s = obj && obj.app === 'toeic900' ? obj.state : obj;
     if (!s || typeof s !== 'object' || (!s.days && !s.sessions)) { alert('토익 900 백업 파일이 아니에요.'); return; }
     const next = normalize(s);
-    const memoN = Object.values(next.days).filter(d => d.memo.trim()).length;
+
     const when = obj.exportedAt ? new Date(obj.exportedAt).toLocaleString('ko-KR') : '날짜 모름';
-    if (!confirm(`백업 파일 (${when})\n공부 기록 ${next.sessions.length}개, 메모 ${memoN}개\n\n불러오면 지금 이 브라우저의 기록이 이 파일 내용으로 바뀌어요. 계속할까요?`)) return;
+    if (!confirm(`백업 파일 (${when})\n공부 기록 ${next.sessions.length}개, 단어 ${next.words.length}개, 단어 시험 ${next.quizzes.length}회\n\n불러오면 지금 이 브라우저의 기록이 이 파일 내용으로 바뀌어요. 계속할까요?`)) return;
     if (state.timer) next.timer = state.timer; // 지금 돌고 있는 타이머는 유지
     state = next; save(); tick(); all();
     alert('불러오기 완료!');
