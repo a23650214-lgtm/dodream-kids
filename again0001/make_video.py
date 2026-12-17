@@ -2,7 +2,7 @@ import numpy as np, subprocess, sys, math, wave, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from scipy import signal
 W,H,FPS=1920,1080,30
-FONT=os.environ.get("FONT","/tmp/claude-0/s/337613547373/scratchpad/fonts/BebasNeue-Regular.ttf")
+FONT=os.environ.get("FONT",os.path.join(os.path.dirname(os.path.abspath(__file__)),"fonts","BebasNeue-Regular.ttf"))
 OUT=sys.argv[1]; SR=48000
 rng=np.random.default_rng(7)
 

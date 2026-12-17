@@ -12,4 +12,4 @@
 | 6.45s | 0001 (0.5초) | 마지막 큰 '쿵' → 완전 정적 |
 | 6.95s | 번쩍 → **AGAIN 0001** + 가로 빛줄기 | **팍!** + 오케스트라 히트, 긴 잔향 |
 
-`make_video.py` 로 다시 만들 수 있어요 (Bebas Neue 폰트 경로 필요).
+다시 만들기: `python3 make_video.py again_0001.mp4` (numpy, Pillow, scipy, ffmpeg 필요 / 폰트는 fonts/ 폴더의 Bebas Neue, OFL 라이선스)
