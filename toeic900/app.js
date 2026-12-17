@@ -629,3 +629,8 @@ addEventListener('storage', e => {
 renderCal(); renderPanel(); tick();
 setInterval(tick, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+
+/* 인터넷 주소로 열었을 때만: 오프라인에서도 열리게 준비 (파일 더블클릭으로 열면 건너뜀) */
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
