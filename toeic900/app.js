@@ -776,7 +776,7 @@ function dailyChart() {
     const x = BY[id];
     return { id, sec: daySec(id), goal: x && !x.off ? goalMin(id) * 60 : null, off: x && x.off, extra: !x, mon: x && x.d === 0 };
   });
-  const SLOT = 20, BW = 12, L = 34, R = 10, T = 14, B = 30, H = 230;
+  const SLOT = 20, BW = 12, L = 34, R = 10, T = 14, B = 30, H = isPhone() ? 168 : 230;
   const W = L + R + items.length * SLOT, ih = H - T - B;
   const maxSec = Math.max(3 * 3600, ...items.map(i => i.sec));
   const top = Math.ceil(maxSec / 3600) * 3600;
@@ -785,18 +785,19 @@ function dailyChart() {
   for (let hr = 0; hr <= top / 3600; hr++) {
     g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(hr * 3600)}" y2="${y(hr * 3600)}"/><text class="ax" x="${L - 6}" y="${y(hr * 3600) + 3}" text-anchor="end">${hr}h</text>`;
   }
-  let bars = '', goal = '', labels = '', hits = '', lastLabel = -99;
+  let bars = '', goal = '', labels = '', hits = '', lastLabel = -99, tx = -1;
   items.forEach((it, i) => {
     const x0 = L + i * SLOT, bx = x0 + (SLOT - BW) / 2;
     if (it.sec > 0) bars += `<path class="barm" d="${barPath(bx, y(it.sec), BW, y(0) - y(it.sec), 4)}" fill="var(--teal)"/>`;
     if (it.goal) goal += `M${x0 + 1},${y(it.goal)}H${x0 + SLOT - 1}`;
     if ((it.mon || it.extra || i === 0) && i - lastLabel >= 3) { labels += `<text class="ax" x="${x0 + SLOT / 2}" y="${H - B + 14}" text-anchor="middle">${md(it.id)}</text>`; lastLabel = i; }
+    if (it.id === TODAY) tx = x0;
     if (it.id === TODAY) labels += `<text class="ax" x="${x0 + SLOT / 2}" y="${H - B + 26}" text-anchor="middle" style="fill:var(--red);font-weight:700">오늘</text>`;
     const d = parseKey(it.id);
     const tip = `${md(it.id)}(${WEEK[d.getDay()]})${it.extra ? ' · 달력 밖' : ''}${it.off ? ' · 휴무' : ''}\n순공 ${fmtLong(it.sec)}${it.goal ? ` / 목표 ${fmtHM(it.goal)}${parseKey(it.id) < today0 ? (it.sec >= it.goal ? ' · 달성' : ' · 미달') : ''}` : ''}`;
     hits += `<rect class="hit" x="${x0}" y="${T}" width="${SLOT}" height="${ih}" data-tip="${esc(tip)}"/>`;
   });
-  const svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="날짜별 순수 공부시간 막대그래프">
+  const svg = `<svg ${tx >= 0 ? `data-tx="${tx}"` : ''} width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="날짜별 순수 공부시간 막대그래프">
     ${g}${bars}<path d="${goal}" stroke="var(--red)" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
     <line class="base" x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/>${labels}${hits}</svg>`;
   const rows = items.filter(it => it.sec > 0).map(it => `<tr><td>${md(it.id)}</td><td>${fmtLong(it.sec)}</td><td>${it.goal ? fmtHM(it.goal) : '-'}</td></tr>`).join('');
@@ -913,13 +914,12 @@ function renderStats() {
       <div class="card"><b>${streak()}일</b><span>연속 목표 달성</span></div>
       <div class="card"><b>${metDays}/${pastDays}</b><span>지난 공부일 중 목표 달성</span></div>
     </div>
-    <section class="block"><h2>날짜별 공부시간</h2><p class="sub">막대에 손가락(마우스)을 대면 자세히 나와요. 공부한 날: ${studied}일 · 휴대폰에서는 옆으로 밀어 보세요.</p>${dailyChart()}</section>
-    <section class="block"><h2>과목별 시간 비율</h2><p class="sub">전체 기록 기준</p>${subjectBlock()}</section>
-    <section class="block"><h2>달력 밖 날짜 기록</h2><p class="sub">정식 시작 전(12/21 이전)이나 주말에 남긴 기록</p>${extraBlock()}</section>
+    <section class="block b-daily"><h2>날짜별 공부시간</h2><p class="sub">막대에 손가락(마우스)을 대면 자세히 나와요. 공부한 날: ${studied}일 · 휴대폰에서는 옆으로 밀어 보세요.</p>${dailyChart()}</section>
+    <section class="block b-subj"><h2>과목별 시간 비율</h2><p class="sub">전체 기록 기준</p>${subjectBlock()}</section>
     </div>
     <section class="block" data-sub="score"><h2>모의고사 점수 추이</h2><p class="sub">LC·RC 각각 100문항 중 맞은 개수</p>${scoreChart()}</section>
     <section class="block" data-sub="vocab"><h2>단어 시험</h2><p class="sub">1차 시험 기준 정답률 · 틀린 단어는 별표(★)가 붙어서 2회독 날과 마지막 날 시험에 다시 나와요.</p>${vocabStats()}</section>
-    <section class="block" data-sub="set"><h2>백업 · 설정</h2>
+    <section class="block setblock" data-sub="set"><h2>백업 · 설정</h2>
       <p class="sub ${bw ? 'bad' : ''}">${bt}. 기록은 이 휴대폰 브라우저에만 저장돼요. 일주일에 한 번은 백업 파일을 받아 두세요.</p>
       <div class="setbtns">
         <button type="button" data-act="export">JSON 내보내기 (백업)</button>
@@ -930,8 +930,12 @@ function renderStats() {
         <span><i class="lg-done"></i>다 끝낸 날</span><span><i class="lg-fail"></i>실패</span><span><i class="lg-today"></i>오늘</span>
         <span><i class="lg-off"></i>휴무</span><span><i class="lg-flag"></i>모의고사·접수</span><span><b class="lg-miss">미달</b>순공 목표 미달</span>
       </div>
-    </section>`;
+    </section>
+    <section class="block" data-sub="set"><h2>달력 밖 날짜 기록</h2><p class="sub">정식 시작 전(12/21 이전)이나 주말에 남긴 기록</p>${extraBlock()}</section>`;
   $('stats').dataset.sub = statsSub;
+  // 휴대폰: 막대그래프를 오늘 근처로 밀어 두기
+  const cb = $('stats').querySelector('.chartbox'), sv = cb && cb.querySelector('svg[data-tx]');
+  if (sv) cb.scrollLeft = Math.max(0, +sv.dataset.tx - cb.clientWidth * 0.7);
 }
 let statsSub = localStorage.getItem('toeic900_sub') || 'time';
 $('stats').addEventListener('click', e => {
