@@ -139,7 +139,7 @@ $('btnPrev').addEventListener('click', () => go(-1));
 $('btnNext').addEventListener('click', () => go(1));
 
 function renderQ() {
-  const i = qi(), [text, ch, ans, cat, why] = QS[i], a = S.ans[i];
+  const i = qi(), [text, ch, ans, cat, why, trans, notes] = QS[i], a = S.ans[i];
   $('where').innerHTML = `${i + 1}번<small>${setName ? setName + ' · ' : ''}${pos + 1} / ${set.length}</small>`;
   $('btnFav').setAttribute('aria-pressed', !!S.star[i]);
   $('btnFav').textContent = S.star[i] ? '★ 별표' : '☆ 별표';
@@ -157,8 +157,12 @@ function renderQ() {
   if (shown) {
     res = `<div class="result ${a.ok ? '' : 'no'}">
       <h3>${a.ok ? '정답이에요!' : `아쉬워요. 정답은 (${LETTERS[ans]}) ${esc(ch[ans])}`}</h3>
-      <p>${esc(why)}</p>
       <p class="full">${esc(pre)}<b>${esc(ch[ans])}</b>${esc(post)}</p>
+      ${trans ? `<p class="trans"><span>해석</span>${esc(trans)}</p>` : ''}
+      <p class="why"><span>정답 이유</span>${esc(why)}</p>
+      ${notes ? `<details class="wrongs"${a.ok ? '' : ' open'}><summary>${a.ok ? '나머지 보기가 틀린 이유 보기' : '나머지 보기가 틀린 이유'}</summary><ul>${
+        ch.map((c, k) => k === ans ? '' : `<li class="${k === a.p ? 'mine' : ''}"><b>(${LETTERS[k]}) ${esc(c)}</b>${k === a.p ? '<em>내가 고른 답</em>' : ''}<span>${esc(notes[k].startsWith(c + ':') ? notes[k].slice(c.length + 1).trim() : notes[k])}</span></li>`).join('')
+      }</ul></details>` : ''}
       <button type="button" class="again" data-again>다시 풀기</button>
     </div>`;
   }
@@ -196,7 +200,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- 4. 애플펜슬 필기 ---------- */
-const canvas = $('ink'), ctx = canvas.getContext('2d'), paper = $('paper'), sheet = $('sheet');
+const canvas = $('ink'), ctx = canvas.getContext('2d', { desynchronized: true }), paper = $('paper'), sheet = $('sheet');
 const inks = new Map();          // 문제 번호 → 필기 선들 (앱을 닫으면 지워져요)
 const strokes = () => { const i = qi(); if (!inks.has(i)) inks.set(i, []); return inks.get(i); };
 let cur = null, down = null;
@@ -214,20 +218,25 @@ function sizeCanvas() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   redraw();
 }
+/* 부드러운 선: 점과 점 사이를 곡선으로 잇고(중간점 곡선), 굵기는 필압을 천천히 따라가게 해요 */
+const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+function seg(a, ctrl, b, w) {
+  ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(ctrl[0], ctrl[1], b[0], b[1]); ctx.stroke();
+}
+function style(tool) { ctx.strokeStyle = color(tool); ctx.lineCap = ctx.lineJoin = 'round'; }
 function drawStroke(s) {
   const p = s.pts; if (!p.length) return;
-  ctx.strokeStyle = color(s.tool); ctx.lineCap = ctx.lineJoin = 'round';
-  if (s.tool === 'hl') {
+  style(s.tool);
+  if (s.tool === 'hl') {          // 형광펜: 한 번에 그려야 겹친 곳이 진해지지 않아요
     ctx.lineWidth = 20; ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
-    for (let k = 1; k < p.length; k++) ctx.lineTo(p[k][0], p[k][1]);
-    if (p.length === 1) ctx.lineTo(p[0][0] + .1, p[0][1]);
+    for (let k = 1; k < p.length - 1; k++) { const m = mid(p[k], p[k + 1]); ctx.quadraticCurveTo(p[k][0], p[k][1], m[0], m[1]); }
+    const l = p[p.length - 1]; ctx.lineTo(l[0] + (p.length === 1 ? .1 : 0), l[1]);
     ctx.stroke(); return;
   }
-  for (let k = 0; k < p.length; k++) {
-    const a = p[Math.max(0, k - 1)], b = p[k];
-    ctx.lineWidth = s.w * (0.55 + (b[2] || 0.5) * 0.9);
-    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0] + (k ? 0 : .1), b[1]); ctx.stroke();
-  }
+  if (p.length < 3) { seg(p[0], p[0], [p[p.length - 1][0] + .1, p[p.length - 1][1]], p[0][2]); return; }
+  seg(p[0], p[0], mid(p[0], p[1]), p[0][2]);
+  for (let k = 1; k < p.length - 1; k++) seg(mid(p[k - 1], p[k]), p[k], mid(p[k], p[k + 1]), p[k][2]);
+  const n = p.length; seg(mid(p[n - 2], p[n - 1]), p[n - 1], p[n - 1], p[n - 1][2]);
 }
 function redraw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -239,6 +248,8 @@ new ResizeObserver(sizeCanvas).observe(paper);
 /* 펜슬(또는 손가락 모드)일 때만 그리기. 손가락은 원래대로 스크롤·누르기 */
 const drawable = e => e.pointerType === 'pen' || (S.finger && (e.pointerType === 'touch' || e.pointerType === 'mouse'));
 const at = e => { const r = paper.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, e.pressure || 0.5]; };
+const BASE = { ink: 2.1, red: 2.3, hl: 20 };
+const widthOf = (tool, pr) => BASE[tool] * (0.6 + Math.min(1, pr) * 0.8);
 
 function eraseAt(x, y) {
   const list = strokes(), r = 14;
@@ -252,7 +263,7 @@ sheet.addEventListener('pointerdown', e => {
   const p = at(e);
   down = { x: e.clientX, y: e.clientY, t: Date.now(), moved: 0 };
   if (S.tool === 'eraser') { cur = { tool: 'eraser' }; eraseAt(p[0], p[1]); return; }
-  cur = { tool: S.tool, w: S.tool === 'red' ? 2.4 : 2.2, pts: [p] };
+  cur = { tool: S.tool, pts: [[p[0], p[1], widthOf(S.tool, p[2])]], sx: p[0], sy: p[1], sp: p[2] };
   strokes().push(cur); drawStroke(cur);
 });
 sheet.addEventListener('pointermove', e => {
@@ -263,15 +274,31 @@ sheet.addEventListener('pointermove', e => {
     const p = at(ev);
     down.moved = Math.max(down.moved, Math.hypot(ev.clientX - down.x, ev.clientY - down.y));
     if (cur.tool === 'eraser') { eraseAt(p[0], p[1]); continue; }
-    const last = cur.pts[cur.pts.length - 1];
-    if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.8) continue;
-    cur.pts.push(p);
-    if (cur.tool === 'hl') redraw();
-    else { const a = last; ctx.strokeStyle = color(cur.tool); ctx.lineCap = 'round'; ctx.lineWidth = cur.w * (0.55 + (p[2] || 0.5) * 0.9); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); }
+    // 손떨림을 살짝 줄이고(위치), 굵기는 필압을 천천히 따라가요
+    cur.rx = p[0]; cur.ry = p[1];
+    cur.sx += (p[0] - cur.sx) * 0.6; cur.sy += (p[1] - cur.sy) * 0.6; cur.sp += (p[2] - cur.sp) * 0.25;
+    const pts = cur.pts, last = pts[pts.length - 1];
+    if (Math.hypot(cur.sx - last[0], cur.sy - last[1]) < 0.7) continue;
+    pts.push([cur.sx, cur.sy, widthOf(cur.tool, cur.sp)]);
+    if (cur.tool === 'hl') { redraw(); continue; }
+    const n = pts.length; style(cur.tool);
+    if (n === 2) seg(pts[0], pts[0], mid(pts[0], pts[1]), pts[0][2]);
+    else seg(mid(pts[n - 3], pts[n - 2]), pts[n - 2], mid(pts[n - 2], pts[n - 1]), pts[n - 2][2]);
   }
 });
 function endStroke(e) {
   if (!cur) return;
+  if (cur.pts && cur.rx !== undefined) {
+    // 손떨림 보정 때문에 살짝 덜 그려진 끝부분을 펜을 뗀 자리까지 이어 줘요
+    const p = cur.pts, l = p[p.length - 1];
+    if (Math.hypot(cur.rx - l[0], cur.ry - l[1]) > 0.5) p.push([cur.rx, cur.ry, l[2]]);
+    if (cur.tool === 'hl') redraw();
+    else if (p.length > 1) {
+      const n = p.length; style(cur.tool);
+      if (n > 2) seg(mid(p[n - 3], p[n - 2]), p[n - 2], mid(p[n - 2], p[n - 1]), p[n - 2][2]);
+      seg(mid(p[n - 2], p[n - 1]), p[n - 1], p[n - 1], p[n - 1][2]);
+    }
+  }
   const tap = down && down.moved < 6 && Date.now() - down.t < 350;
   if (tap) {
     // 펜슬로 톡 누르면: 보기·버튼 위라면 그 버튼을 누른 것으로 처리
