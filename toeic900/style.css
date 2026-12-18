@@ -571,3 +571,11 @@ body{word-break:keep-all;overflow-wrap:break-word}
 
 /* 손가락 확대 막기: 두 번 톡톡 확대도 꺼요 (스크롤은 그대로) */
 html,body{touch-action:pan-x pan-y}
+
+/* RC Part 5 1000제로 가는 링크 */
+.p5link{display:inline-block;margin-top:8px;padding:6px 12px;border:1px solid var(--teal);color:var(--teal);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+.p5link:hover{background:var(--teal);color:#fff}
+@media (max-width:860px){
+  .ttl{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .ttl .p5link{margin-top:0;padding:0 8px;font-size:12px;line-height:16px}
+}

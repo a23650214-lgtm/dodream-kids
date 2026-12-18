@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>RC Part 5 1000제</title>
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="theme-color" content="#e3120b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Part5 1000제">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="p5.css">
+<script>try{var t=localStorage.getItem('toeic900_theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-view="home">
+
+<!-- ===== 목록 화면 ===== -->
+<main id="home" class="wrap">
+  <header class="top">
+    <a class="back" href="../">‹ 토익 900 달력</a>
+    <h1>RC Part 5 <b>1000제</b></h1>
+    <p class="lead">원하는 문제를 골라 풀어요. 아이패드에서는 애플펜슬로 문제 위에 바로 필기할 수 있어요.</p>
+  </header>
+
+  <section class="cards" id="cards" aria-label="풀이 현황"></section>
+
+  <section class="actions">
+    <button type="button" class="primary" id="btnGo">이어서 풀기</button>
+    <button type="button" id="btnRand">랜덤 10문제</button>
+    <button type="button" id="btnWrong">틀린 문제</button>
+    <button type="button" id="btnStar">별표 문제</button>
+  </section>
+
+  <section class="cats" id="cats" aria-label="유형 고르기"></section>
+
+  <section class="gridbox">
+    <div class="pages" id="pages" aria-label="번호 묶음"></div>
+    <div class="grid" id="grid"></div>
+    <p class="legend"><span><i class="lg ok"></i>맞힘</span><span><i class="lg no"></i>틀림</span><span><i class="lg"></i>안 푼 문제</span><span><i class="lg st">★</i>별표</span></p>
+  </section>
+
+  <p class="note">문제는 실제 토익 기출이 아니라, 토익 Part 5 유형에 맞춰 새로 만든 연습 문제예요. 풀이 기록은 이 기기의 브라우저에만 저장돼요.</p>
+</main>
+
+<!-- ===== 문제 풀이 화면 ===== -->
+<section id="solve" aria-label="문제 풀이">
+  <div class="bar">
+    <button type="button" class="ghost" id="btnList">‹ 목록</button>
+    <div class="where" id="where"></div>
+    <button type="button" class="ghost star" id="btnFav" aria-pressed="false">☆ 별표</button>
+  </div>
+  <div class="tools" id="tools" role="toolbar" aria-label="필기 도구">
+    <button type="button" data-tool="ink" class="on"><i class="dot ink"></i>펜</button>
+    <button type="button" data-tool="red"><i class="dot red"></i>빨강</button>
+    <button type="button" data-tool="hl"><i class="dot hl"></i>형광펜</button>
+    <button type="button" data-tool="eraser">지우개</button>
+    <button type="button" id="btnUndo">되돌리기</button>
+    <button type="button" id="btnClear">모두 지우기</button>
+    <label class="finger"><input type="checkbox" id="chkFinger"> 손가락으로도 쓰기</label>
+  </div>
+  <div class="sheet" id="sheet">
+    <div class="paper" id="paper">
+      <div id="qbox"></div>
+      <canvas id="ink"></canvas>
+    </div>
+  </div>
+  <div class="foot">
+    <button type="button" id="btnPrev">‹ 이전</button>
+    <button type="button" class="primary" id="btnNext">다음 ›</button>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="questions.js"></script>
+<script src="p5.js"></script>
+</body>
+</html>

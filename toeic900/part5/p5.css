@@ -1,0 +1,109 @@
+/* RC Part 5 1000제: 아이패드에서 풀고 애플펜슬로 필기하는 화면 */
+:root{
+  --bg:#fff;--ink:#121212;--mut:#5b6670;--line:#d9dee3;--soft:#f3f5f7;
+  --red:#e3120b;--teal:#2e6f8e;--teal-soft:#e4eef3;--ok:#1f7a4d;--ok-soft:#e3f3ea;--no-soft:#fde8e7;
+  --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#121417;--ink:#eef1f4;--mut:#9aa6b2;--line:#2c3238;--soft:#1b1f24;--teal:#6fb1d1;--teal-soft:#1d2b33;--ok:#5cc792;--ok-soft:#173026;--no-soft:#3a1a19;
+}}
+:root[data-theme=dark]{
+  --bg:#121417;--ink:#eef1f4;--mut:#9aa6b2;--line:#2c3238;--soft:#1b1f24;--teal:#6fb1d1;--teal-soft:#1d2b33;--ok:#5cc792;--ok-soft:#173026;--no-soft:#3a1a19;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);word-break:keep-all;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px calc(28px + env(safe-area-inset-bottom))}
+body[data-view=home] #solve{display:none}
+body[data-view=solve] #home{display:none}
+
+/* ---------- 목록 화면 ---------- */
+.top{border-top:6px solid var(--red);padding-top:18px}
+.back{color:var(--teal);text-decoration:none;font-weight:600;font-size:15px}
+.top h1{font-size:30px;letter-spacing:-.03em;margin:10px 0 6px}
+.top h1 b{color:var(--red)}
+.lead{color:var(--mut);margin:0 0 18px;line-height:1.55}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.card{background:var(--teal-soft);padding:14px 16px}
+.card b{display:block;font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.card span{color:var(--mut);font-size:13px}
+.actions{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;margin-top:14px}
+.actions button,.foot button{min-height:52px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:16px;white-space:nowrap}
+button.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.cats button{border:1px solid var(--line);background:var(--bg);padding:8px 14px;font-size:14px;font-weight:600;border-radius:999px}
+.cats button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.cats button small{color:inherit;opacity:.65;font-weight:500;margin-left:3px}
+.gridbox{margin-top:16px}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:4px}
+.pages button{border:0;background:var(--soft);padding:8px 12px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.pages button[aria-pressed=true]{background:var(--teal);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:8px}
+.grid button{position:relative;aspect-ratio:1.35;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;padding:0}
+.grid button.ok{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.grid button.no{background:var(--no-soft);border-color:transparent;color:var(--red)}
+.grid button.st::after{content:"★";position:absolute;top:1px;right:3px;font-size:10px;color:#e0a100}
+.legend{display:flex;flex-wrap:wrap;gap:14px;color:var(--mut);font-size:13px;margin:12px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.lg{display:inline-grid;place-items:center;width:16px;height:14px;border:1px solid var(--line);font-style:normal;font-size:10px}
+.lg.ok{background:var(--ok-soft);border-color:transparent}.lg.no{background:var(--no-soft);border-color:transparent}.lg.st{color:#e0a100;border:0}
+.note{color:var(--mut);font-size:13px;line-height:1.6;margin-top:22px}
+.empty{grid-column:1/-1;color:var(--mut);padding:20px 0}
+
+/* ---------- 풀이 화면 ---------- */
+#solve{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.bar{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:4px solid var(--red);border-bottom:1px solid var(--line)}
+.bar .where{flex:1;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.bar .where small{display:block;color:var(--mut);font-weight:500;font-size:12px}
+.ghost{border:0;background:transparent;font-weight:700;font-size:16px;min-height:44px;padding:0 6px;color:var(--teal)}
+.ghost.star{color:var(--mut)}
+.ghost.star[aria-pressed=true]{color:#e0a100}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--soft)}
+.tools button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:600;border-radius:999px}
+.tools button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.dot.ink{background:var(--ink)}.dot.red{background:var(--red)}.dot.hl{background:#ffd400}
+.finger{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}
+.finger input{width:20px;height:20px;accent-color:var(--teal)}
+.sheet{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body.draw-finger .sheet{touch-action:none}
+.paper{position:relative;min-height:100%;padding:26px 28px 60px;max-width:920px;margin:0 auto}
+#ink{position:absolute;left:0;top:0;pointer-events:none}
+.qno{display:flex;align-items:center;gap:10px;color:var(--mut);font-weight:700;font-size:15px}
+.qno .cat{background:var(--soft);color:var(--mut);font-size:12px;padding:3px 9px;border-radius:999px;font-weight:600}
+.qtext{font-size:25px;line-height:1.6;margin:12px 0 22px;letter-spacing:-.005em;font-weight:500}
+.blank{display:inline-block;min-width:110px;border-bottom:2px solid var(--ink);text-align:center;color:var(--teal);font-weight:700}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.choices button{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px;border:1.5px solid var(--line);background:var(--bg);font-size:21px;text-align:left}
+.choices button b{flex:0 0 auto;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--soft);font-size:16px}
+.choices button.pick{border-color:var(--red);background:var(--no-soft)}
+.choices button.right{border-color:var(--ok);background:var(--ok-soft)}
+.choices button.right b{background:var(--ok);color:#fff}
+.choices button.pick b{background:var(--red);color:#fff}
+.result{margin-top:18px;border-left:5px solid var(--ok);background:var(--ok-soft);padding:14px 18px}
+.result.no{border-color:var(--red);background:var(--no-soft)}
+.result h3{margin:0 0 6px;font-size:20px}
+.result.no h3{color:var(--red)}
+.result:not(.no) h3{color:var(--ok)}
+.result p{margin:6px 0 0;font-size:18px;line-height:1.6}
+.result .full{color:var(--mut);font-size:16px}
+.result .again{margin-top:10px;border:1px solid var(--line);background:var(--bg);min-height:40px;padding:0 14px;font-weight:700;font-size:14px}
+.hint{color:var(--mut);font-size:14px;margin-top:16px}
+.foot{display:grid;grid-template-columns:1fr 2fr;gap:8px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-size:15px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+
+/* 좁은 화면(휴대폰) */
+@media (max-width:700px){
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .actions{grid-template-columns:1fr 1fr}
+  .actions .primary{grid-column:1/-1}
+  .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .paper{padding:18px 16px 50px}
+  .qtext{font-size:20px}
+  .choices{grid-template-columns:1fr}
+  .choices button{font-size:18px;min-height:52px}
+  .finger{margin-left:0}
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) button.primary,:root:not([data-theme=light]) .pages button[aria-pressed=true]{color:#0d1b22}}
+:root[data-theme=dark] button.primary,:root[data-theme=dark] .pages button[aria-pressed=true]{color:#0d1b22}
