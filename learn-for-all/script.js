@@ -4,7 +4,7 @@
 const UI = {
   ko: {
     goal: "학습목표",
-    info: "약 15분 · 3단원 · 3문제",
+    info: "3단원 · 3문제",
     start: "시작하기",
     unitProgress: (n, all) => `${n}/${all} 단원`,
     quizProgress: (n, all) => `문제 ${n}/${all}`,
@@ -71,7 +71,22 @@ const UI = {
     voiceFail: "음성을 읽지 못했어요. 글로 볼 수 있어요.",
     glossary: "용어 도움말",
     original: "한국어 원문 보기",
-    summary: "핵심 정리"
+    summary: "핵심 정리",
+    lead: "같은 수업을, 나에게 편한 방법으로",
+    points: ["필요한 도움을 섞어서 골라요", "쉬었다가 이어서 배워요", "모두 같은 문제로 확인해요"],
+    steps: { source: "출처", evidence: "근거", date: "작성일", quiz: "문제" },
+    here: "지금 위치: ",
+    stepDone: "완료",
+    stepNow: "지금",
+    find: "직접 찾아보기",
+    found: "찾았어요",
+    findAgain: "다시 찾아보세요",
+    skip: "건너뛰기",
+    finishUnits: "3단원 마치기",
+    unitsAllDone: "3단원을 모두 배웠어요",
+    quizLeft: "이제 3문제만 남았어요.",
+    allDone: "수업을 모두 마쳤어요",
+    reading: "읽는 중"
   },
   // 쉬운 한국어: 한국어 메뉴에서 어려운 말만 바꾼다 (아래 Object.assign)
   easy: {
@@ -88,11 +103,13 @@ const UI = {
     draft: "검토 중인 초안",
     review: "지난번에 배운 한 줄",
     glossary: "어려운 말 풀이",
-    summary: "꼭 기억할 내용"
+    summary: "꼭 기억할 내용",
+    steps: { source: "쓴 사람", evidence: "근거", date: "쓴 날", quiz: "문제" },
+    here: "지금 배우는 곳: "
   },
   en: {
     goal: "Learning goal",
-    info: "About 15 minutes · 3 units · 3 questions",
+    info: "3 units · 3 questions",
     start: "Start",
     unitProgress: (n, all) => `Unit ${n}/${all}`,
     quizProgress: (n, all) => `Question ${n}/${all}`,
@@ -159,11 +176,26 @@ const UI = {
     voiceFail: "The voice could not be played. You can read the text.",
     glossary: "Word help",
     original: "Show Korean original",
-    summary: "Summary"
+    summary: "Summary",
+    lead: "The same lesson, in the way that suits you",
+    points: ["Mix and choose the help you need", "Take a break and continue later", "Everyone checks with the same questions"],
+    steps: { source: "Source", evidence: "Evidence", date: "Date", quiz: "Questions" },
+    here: "You are at: ",
+    stepDone: "Done",
+    stepNow: "Now",
+    find: "Find it yourself",
+    found: "You found it",
+    findAgain: "Please look again",
+    skip: "Skip",
+    finishUnits: "Finish the 3 units",
+    unitsAllDone: "You learned all 3 units",
+    quizLeft: "Only 3 questions are left.",
+    allDone: "You finished the whole lesson",
+    reading: "Reading"
   },
   vi: {
     goal: "Mục tiêu học tập",
-    info: "Khoảng 15 phút · 3 bài · 3 câu hỏi",
+    info: "3 bài · 3 câu hỏi",
     start: "Bắt đầu",
     unitProgress: (n, all) => `Bài ${n}/${all}`,
     quizProgress: (n, all) => `Câu hỏi ${n}/${all}`,
@@ -230,7 +262,22 @@ const UI = {
     voiceFail: "Không phát được giọng đọc. Bạn có thể đọc bằng chữ.",
     glossary: "Giải thích từ khó",
     original: "Xem bản gốc tiếng Hàn",
-    summary: "Tóm tắt"
+    summary: "Tóm tắt",
+    lead: "Cùng một bài học, theo cách phù hợp với bạn",
+    points: ["Chọn và kết hợp những hỗ trợ bạn cần", "Nghỉ rồi học tiếp sau", "Mọi người kiểm tra bằng cùng câu hỏi"],
+    steps: { source: "Nguồn", evidence: "Bằng chứng", date: "Ngày đăng", quiz: "Câu hỏi" },
+    here: "Vị trí hiện tại: ",
+    stepDone: "Xong",
+    stepNow: "Đang học",
+    find: "Tự tìm thử",
+    found: "Bạn đã tìm thấy",
+    findAgain: "Hãy tìm lại",
+    skip: "Bỏ qua",
+    finishUnits: "Hoàn thành 3 bài",
+    unitsAllDone: "Bạn đã học xong cả 3 bài",
+    quizLeft: "Bây giờ chỉ còn 3 câu hỏi.",
+    allDone: "Bạn đã hoàn thành toàn bộ bài học",
+    reading: "Đang đọc"
   }
 };
 UI.easy = Object.assign({}, UI.ko, UI.easy);
@@ -254,6 +301,7 @@ let started = false; // 수업을 시작했는지
 let done = [];       // 끝낸 단원. 예: ["source"]
 let answers = {};    // 문제별로 확인을 마친 답. 예: { q1: 1 }
 let picks = {};      // 골랐지만 아직 확인하지 않은 답 (저장하지 않음)
+let found = {};      // 직접 찾아보기에서 찾은 단원 (저장하지 않고 점수에도 넣지 않음)
 let current = null;  // 지금 화면을 다시 그리는 함수
 
 const STORE_KEY = "learn-for-all-v1";
@@ -370,9 +418,11 @@ const synth = window.speechSynthesis;
 let speaking = [];          // 읽는 중인 문장들
 let voicesWaited = !synth;  // 음성 목록을 충분히 기다렸는지
 let updateReader = () => {};
+let readingNote = null;     // "읽는 중"을 보여 주는 칸
 
 function stopReading() {
   speaking = [];
+  if (readingNote) readingNote.textContent = "";
   if (synth) synth.cancel();
 }
 
@@ -398,6 +448,7 @@ function reader(getTexts) {
   if (!help.voice) return [];
   const notice = el("p", { className: "notice" });
   notice.setAttribute("role", "status");
+  const reading = el("p", { className: "reading" });
 
   function read() {
     stopReading();
@@ -420,6 +471,11 @@ function reader(getTexts) {
       };
       return u;
     });
+    mine.forEach((u) => {
+      u.onstart = () => { if (speaking === mine) reading.textContent = ui().reading; };
+    });
+    mine[mine.length - 1].onend = () => { if (speaking === mine) reading.textContent = ""; };
+    readingNote = reading;
     speaking = mine;
     mine.forEach((u) => synth.speak(u));
   }
@@ -435,7 +491,7 @@ function reader(getTexts) {
 
   return [el("div", { className: "reader" },
     el("div", { className: "buttons" }, readButton, button(ui().stop, stopReading)),
-    notice)];
+    reading, notice)];
 }
 
 // ---------- 이어 하기 ----------
@@ -456,6 +512,11 @@ function nextStep() {
   return { name: ui().resultTitle, go: showResult };
 }
 
+// 고른 시간의 한 묶음이 이 단원에서 끝나는지
+function endsGroup(id) {
+  return TIME_PLANS[help.time].some((group) => group[group.length - 1] === id);
+}
+
 // 단원을 끝냈을 때. 고른 시간의 한 묶음이 끝났으면 쉬는 화면을 보여 준다.
 function finishUnit(index) {
   const id = LESSON.units[index].id;
@@ -463,8 +524,7 @@ function finishUnit(index) {
   if (done.includes(id)) return go();
   done.push(id);
   save();
-  const groupEnded = TIME_PLANS[help.time].some((group) => group[group.length - 1] === id);
-  if (groupEnded) showBreak();
+  if (endsGroup(id)) showBreak();
   else go();
 }
 
@@ -473,6 +533,7 @@ function resetProgress() {
   done = [];
   answers = {};
   picks = {};
+  found = {};
 }
 
 function restart() {
@@ -516,14 +577,32 @@ const isRight = (q) => answers[q.id] === q.answer;
 
 // ---------- 1. 시작 ----------
 
-function showStart() {
-  current = showStart;
-  show(LESSON.title[lang], [],
+// focusId: 방금 누른 언어 버튼. 화면을 다시 그린 뒤 초점을 그대로 둔다.
+function showStart(focusId = null) {
+  current = () => showStart();
+  const languages = el("div", { className: "languages" }, ...Object.keys(LANGS).map((key) => {
+    const b = button(LANGS[key].name, () => {
+      lang = key;
+      save();
+      showStart(b.id);
+    });
+    b.id = `start-${key}`;
+    b.lang = LANGS[key].html;
+    b.setAttribute("aria-pressed", String(key === lang));
+    return b;
+  }));
+  languages.setAttribute("role", "group");
+  languages.setAttribute("aria-label", ui().language);
+
+  show(LESSON.title[lang], [languages],
+    el("p", { className: "lead" }, ui().lead),
+    el("ul", { className: "points" }, ...ui().points.map((text) => el("li", {}, text))),
     el("h2", {}, ui().goal),
     el("p", {}, LESSON.goal[lang]),
     el("p", {}, ui().info),
     el("div", { className: "buttons" }, button(ui().start, () => showHelp(null), true))
   );
+  if (focusId) document.getElementById(focusId).focus();
 }
 
 // ---------- 도움 고르기 ----------
@@ -596,8 +675,9 @@ document.getElementById("change").onclick = () => showHelp(current);
 function showBreak() {
   current = showBreak;
   const next = nextStep();
-  show(ui().breakTitle, [],
-    el("p", {}, ui().nextUp + next.name),
+  const onlyQuizLeft = done.length === LESSON.units.length;
+  show(onlyQuizLeft ? ui().unitsAllDone : ui().breakTitle, [],
+    el("p", {}, onlyQuizLeft ? ui().quizLeft : ui().nextUp + next.name),
     el("div", { className: "buttons" },
       button(ui().rest, () => showResume(true)),
       button(ui().goOn, next.go, true))
@@ -608,6 +688,13 @@ function showBreak() {
 function showResume(resting = false) {
   current = () => showResume(resting);
   const next = nextStep();
+  if (next.go === showResult) { // 이미 다 끝낸 사람
+    show(ui().allDone, [],
+      el("div", { className: "buttons" },
+        button(ui().toResult, showResult, true),
+        button(ui().restart, restart)));
+    return;
+  }
   const last = LESSON.units.filter((u) => done.includes(u.id)).pop();
   show(resting ? ui().restTitle : ui().resumeTitle, [],
     ...(resting && storageOK ? [el("p", {}, ui().restSaved)] : []),
@@ -626,6 +713,68 @@ function showResume(resting = false) {
 
 // ---------- 2. 수업 ----------
 
+// 진도 막대와 지금 위치. now는 단원 id 또는 "quiz"
+function progressBar(now, detail) {
+  const items = [...LESSON.units.map((u) => u.id), "quiz"].map((id) => {
+    const state = id === now ? "now" : done.includes(id) ? "done" : "";
+    const label = { now: ui().stepNow, done: ui().stepDone }[state];
+    const item = el("li", { className: state }, el("span", {}, ui().steps[id]));
+    if (label) item.append(el("span", {}, state === "done" ? `✓ ${label}` : label));
+    if (state === "now") item.setAttribute("aria-current", "step");
+    return item;
+  });
+  return [
+    el("ol", { className: "steps" }, ...items),
+    el("p", { className: "progress" }, `${ui().here}${ui().steps[now]} · ${detail}`)
+  ];
+}
+
+// 직접 찾아보기: 예시 글을 네 버튼으로 나누어 보여 준다
+function findActivity(unit, bodyHeading) {
+  const task = LESSON.find[unit.id];
+  const result = el("p", { className: "find-result" });
+  result.setAttribute("role", "status");
+  const skip = button(ui().skip, () => bodyHeading.focus());
+
+  const parts = LESSON.sampleParts.map((part) => {
+    const b = button(part.text[lang], () => {
+      if (found[unit.id]) return;
+      if (part.id === task.answer) {
+        found[unit.id] = true;
+        drawFound();
+      } else {
+        result.textContent = ui().findAgain;
+      }
+    });
+    b.dataset.part = part.id;
+    return b;
+  });
+
+  function drawFound() {
+    parts.forEach((b) => {
+      if (b.dataset.part === task.answer) {
+        b.classList.add("found");
+        b.append(` (✓ ${ui().found})`);
+      } else {
+        b.setAttribute("aria-disabled", "true");
+      }
+    });
+    result.textContent = `${ui().found}. ${ui().key}: ${unit.key[lang]}`;
+    skip.hidden = true;
+  }
+  if (found[unit.id]) drawFound();
+
+  const box = el("div", { className: "sample parts" }, el("p", {}, LESSON.sampleKind[lang]), ...parts);
+  box.setAttribute("role", "group");
+  box.setAttribute("aria-label", ui().sample);
+  return [
+    el("h2", {}, ui().find),
+    el("p", {}, task.ask[lang]),
+    box, result,
+    el("div", { className: "buttons" }, skip)
+  ];
+}
+
 // returnTo: [다시 배우기]로 왔을 때 돌아갈 문제 번호
 function showUnit(index, returnTo = null) {
   current = () => showUnit(index, returnTo);
@@ -636,24 +785,26 @@ function showUnit(index, returnTo = null) {
   const unit = LESSON.units[index];
   const isLast = index === LESSON.units.length - 1;
   const buttons = el("div", { className: "buttons" });
+  const bodyHeading = el("h2", { tabIndex: -1 }, ui().body);
+  // 5분 학습에서는 3단원 다음에 바로 문제가 아니라 쉬는 화면이 나온다
+  const lastLabel = endsGroup(unit.id) && !done.includes(unit.id) ? ui().finishUnits : ui().toQuiz;
 
   if (returnTo !== null) {
     buttons.append(button(ui().backToQuestion, () => showQuestion(returnTo), true));
   } else {
     buttons.append(
       button(ui().prev, () => (index === 0 ? showStart() : showUnit(index - 1))),
-      button(isLast ? ui().toQuiz : ui().next,
+      button(isLast ? lastLabel : ui().next,
         () => finishUnit(index), true)
     );
   }
 
   show(unit.title[lang],
-    [el("p", { className: "progress" }, ui().unitProgress(index + 1, LESSON.units.length))],
-    ...reader(() => [unit.title[lang], LESSON.sample[lang], ...unit.body[lang],
+    progressBar(unit.id, ui().unitProgress(index + 1, LESSON.units.length)),
+    ...reader(() => [unit.title[lang], LESSON.find[unit.id].ask[lang], LESSON.sample[lang], ...unit.body[lang],
       unit.key[lang], unit.think[lang]]),
-    el("h2", {}, ui().sample),
-    el("p", { className: "sample" }, LESSON.sample[lang]),
-    el("h2", {}, ui().body),
+    ...findActivity(unit, bodyHeading),
+    bodyHeading,
     ...unit.body[lang].map((text) => el("p", {}, text)),
     el("h2", {}, ui().key),
     el("p", { className: "key" }, unit.key[lang]),
@@ -670,7 +821,7 @@ function showUnit(index, returnTo = null) {
 function koreanOriginal(unit) {
   return el("section", { lang: "ko" },
     el("h3", {}, unit.title.ko),
-    ...[LESSON.sample.ko, ...unit.body.ko, `${UI.ko.key}: ${unit.key.ko}`,
+    ...[`${UI.ko.find}: ${LESSON.find[unit.id].ask.ko}`, LESSON.sample.ko, ...unit.body.ko, `${UI.ko.key}: ${unit.key.ko}`,
       `${UI.ko.think}: ${unit.think.ko}`].map((text) => el("p", {}, text)));
 }
 
@@ -746,7 +897,7 @@ function showQuestion(index) {
   else buttons.append(prevButton(), button(ui().check, check, true));
 
   show(ui().quizTitle,
-    [el("p", { className: "progress" }, ui().quizProgress(index + 1, LESSON.quiz.length))],
+    progressBar("quiz", ui().quizProgress(index + 1, LESSON.quiz.length)),
     ...reader(() => [q.question[lang], ...q.options[lang],
       ...(q.id in answers
         ? [isRight(q) ? ui().right : ui().wrong, ui().answerIs + q.options[lang][q.answer], q.explain[lang]]

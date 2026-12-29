@@ -110,15 +110,38 @@ legend { padding: 0; margin-bottom: 1rem; font-size: 1.2rem; font-weight: 700; }
 .preview h3 { margin: 1rem 0 0.25rem; font-size: 1rem; }
 .preview ol { margin: 0; padding-left: 1.5rem; }
 @media (min-width: 60em) {
-  main:has(.help) { max-width: 64rem; }
+  body:has(.help) :is(.top, main, .bottom) { max-width: 64rem; }
   .help { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
   .preview { position: sticky; top: 1rem; }
 }
+
+/* 첫 화면 */
+.languages { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.lead { font-size: 1.2rem; font-weight: 700; }
+.points { margin: 0; padding-left: 1.5rem; }
+
+/* 진도 막대 */
+.steps { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.steps li { flex: 1 1 auto; padding-top: 0.25rem; border-top: 8px solid var(--rule); font-size: 0.9rem; line-height: 1.4; }
+.steps li.done, .steps li.now { border-color: var(--accent); }
+.steps li.now { font-weight: 700; }
+.steps span { display: block; }
+.big .steps li { font-size: 1rem; }
+.contrast .steps li:not(.done, .now) { border-top-style: dotted; }
+
+/* 직접 찾아보기 */
+.parts { display: flex; flex-direction: column; gap: 0.5rem; }
+.parts p { margin: 0; }
+.parts button { width: 100%; border-width: 1px; border-color: var(--line); color: var(--text); font-weight: 400; text-align: left; }
+.parts button.found { border: 3px solid var(--accent); font-weight: 700; }
+.find-result { margin-top: 0.75rem; font-weight: 700; }
 
 /* 음성 읽기, 펼쳐 보기 */
 .reader { margin-bottom: 1rem; }
 .reader .buttons { margin-top: 0; }
 .reader .notice { margin-top: 0.5rem; }
+.reading { margin: 0.5rem 0 0; font-weight: 700; }
 .toggle { margin-top: 1.25rem; }
 .toggle > div { margin-top: 0.75rem; padding: 1rem; border: 1px solid var(--line); background: var(--box); }
 .toggle h3 { margin: 0 0 0.5rem; font-size: 1.1rem; }

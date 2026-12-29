@@ -30,6 +30,38 @@ const LESSON = {
     en: "[Made-up blog post] \"Every student at our school gets a 1,000,000 won scholarship! All my friends got it.\" Author: HappyDay / Posted: 3 years ago",
     vi: "[Bài blog giả định] \"Mọi sinh viên trường mình đều được nhận học bổng 1.000.000 won! Bạn bè mình ai cũng nhận rồi.\" Người viết: HappyDay / Ngày đăng: 3 năm trước"
   },
+  // "직접 찾아보기" 활동: 위 예시 글(sample)을 네 부분으로 나눈 것. 글자는 예시 글과 같습니다.
+  sampleKind: { ko: "[가상의 블로그 글]", easy: "[연습용 가짜 글]", en: "[Made-up blog post]", vi: "[Bài blog giả định]" },
+  sampleParts: [
+    { id: "writer", text: { ko: "작성자: 행복한하루", easy: "쓴 사람: 행복한하루", en: "Author: HappyDay", vi: "Người viết: HappyDay" } },
+    { id: "claim", text: {
+      ko: "우리 학교 학생은 누구나 장학금 100만 원을 받습니다!",
+      easy: "우리 학교 학생은 모두 장학금 100만 원을 받아요!",
+      en: "Every student at our school gets a 1,000,000 won scholarship!",
+      vi: "Mọi sinh viên trường mình đều được nhận học bổng 1.000.000 won!" } },
+    { id: "evidence", text: {
+      ko: "친구들도 다 받았대요.", easy: "친구들도 다 받았대요.",
+      en: "All my friends got it.", vi: "Bạn bè mình ai cũng nhận rồi." } },
+    { id: "date", text: { ko: "작성일: 3년 전", easy: "쓴 날: 3년 전", en: "Posted: 3 years ago", vi: "Ngày đăng: 3 năm trước" } }
+  ],
+  // 단원별 활동 질문. answer는 sampleParts의 id (ko는 원문, 나머지는 AI가 쓴 초안)
+  find: {
+    source: { answer: "writer", ask: {
+      ko: "누가 썼는지 알 수 있는 곳을 눌러 보세요",
+      easy: "누가 썼는지 알 수 있는 곳을 눌러 보세요",
+      en: "Press the part that shows who wrote it",
+      vi: "Hãy nhấn vào phần cho biết ai đã viết" } },
+    evidence: { answer: "evidence", ask: {
+      ko: "주장을 뒷받침하려고 쓴 말을 눌러 보세요",
+      easy: "자기 말이 맞다고 보여 주려고 쓴 말을 눌러 보세요",
+      en: "Press the words used to support the claim",
+      vi: "Hãy nhấn vào câu được dùng để hỗ trợ cho khẳng định" } },
+    date: { answer: "date", ask: {
+      ko: "언제 쓴 글인지 알 수 있는 곳을 눌러 보세요",
+      easy: "언제 쓴 글인지 알 수 있는 곳을 눌러 보세요",
+      en: "Press the part that shows when it was written",
+      vi: "Hãy nhấn vào phần cho biết bài được viết khi nào" } }
+  },
   units: [
     {
       id: "source",
