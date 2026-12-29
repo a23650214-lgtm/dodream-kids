@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>배움의 사각지대</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <p id="brand">배움의 사각지대</p>
+  <div id="tools" hidden>
+    <span id="chosen"></span>
+    <button type="button" id="change"></button>
+  </div>
+  <p id="draft" hidden></p>
+  <p id="storage-note" role="status"></p>
+</header>
+
+<!-- 화면 내용은 script.js가 여기에 그립니다 -->
+<main id="screen">
+  <p>이 글이 계속 보이면 파일을 다 불러오지 못한 것입니다. 압축 파일(zip)이라면 먼저 압축을 풀고, 폴더 안의 index.html을 열어 주세요.</p>
+  <noscript>이 수업을 보려면 브라우저의 자바스크립트를 켜 주세요.</noscript>
+</main>
+
+<footer class="bottom" id="footer">AI로 초안을 만들고 선택에 따라 보여 주는 시범 웹입니다</footer>
+
+<script src="content.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
