@@ -16,6 +16,13 @@ const LESSON = {
     en: "You can choose the right way to check the source, evidence, and date of online information.",
     vi: "Bạn có thể chọn cách phù hợp để kiểm tra nguồn, bằng chứng và ngày đăng của thông tin trên mạng."
   },
+  // 결과 화면의 핵심 정리 (ko는 원문, 나머지는 AI가 쓴 초안)
+  summary: {
+    ko: "정보의 신뢰성을 판단하려면 작성 주체와 출처를 확인하고 제시된 근거를 다른 자료와 비교하며 작성일을 확인한다.",
+    easy: "믿을 수 있는 정보인지 알려면 누가 썼는지, 어디에서 나왔는지 확인하세요. 근거를 다른 자료와 비교하고, 언제 썼는지도 확인하세요.",
+    en: "To judge whether information is reliable, check who wrote it and its source, compare the evidence given with other sources, and check the date.",
+    vi: "Để đánh giá độ tin cậy của thông tin, hãy kiểm tra người viết và nguồn, so sánh bằng chứng được đưa ra với các nguồn khác và kiểm tra ngày đăng."
+  },
   // 세 단원에서 계속 함께 보는 예시 글 (가상의 글)
   sample: {
     ko: "[가상의 블로그 글] \"우리 학교 학생은 누구나 장학금 100만 원을 받습니다! 친구들도 다 받았대요.\" 작성자: 행복한하루 / 작성일: 3년 전",
